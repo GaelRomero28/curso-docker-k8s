@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curso Completo Docker & Kubernetes — Guía Visual Interactiva</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --card-hover: #263449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner { max-width: 1200px; margin: 0 auto; }
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+    .block-switcher {
+      display: inline-flex;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .block-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .block-btn.active { background: var(--cyan); color: #0b1120; }
+    .block-btn.k8s.active { background: var(--violet); color: #0b1120; }
+
+    .badge-top {
+      font-size: 0.75rem;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; }
+    .tabs.hidden { display: none; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.04); border-radius: 8px 8px 0 0; }
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+      border-radius: 8px 8px 0 0;
+    }
+    main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .panel { display: none; animation: fadeIn 0.2s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-lead {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 0.94rem;
+      color: #cbd5e1;
+    }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .pill-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { border-color: var(--cyan); color: var(--text); }
+    .pill-btn.active { background: var(--cyan); color: #0b1120; border-color: var(--cyan); }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tool-card:hover { border-color: var(--cyan); }
+    .tool-card.highlight { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25); }
+    .tool-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tool-name { font-size: 1.02rem; font-weight: 700; color: #fff; font-family: ui-monospace, Consolas, monospace; }
+    .tag { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase; }
+    .tag-core { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .tag-base { background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.4); }
+    .tag-addon { background: rgba(56,189,248,0.18); color: #38bdf8; border: 1px solid rgba(56,189,248,0.4); }
+    .tag-future { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .tag-ext { background: rgba(167,139,250,0.18); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.4); }
+    .tool-desc { font-size: 0.87rem; color: #cbd5e1; }
+    .tool-analogy { font-size: 0.81rem; color: var(--muted); background: rgba(15,23,42,0.55); padding: 8px 10px; border-radius: 8px; }
+    .tool-cmd { font-family: ui-monospace, Consolas, monospace; font-size: 0.77rem; color: var(--cyan); background: #090d16; padding: 6px 9px; border-radius: 6px; overflow-x: auto; }
+
+    .sim-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; background: var(--surface); border: 1px solid var(--border);
+      padding: 14px; border-radius: 12px; margin-bottom: 16px;
+    }
+    .btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--cyan); background: var(--card-hover); }
+    .btn.primary { background: var(--cyan); color: #0b1120; border-color: var(--cyan); }
+    .btn.active-mode { background: var(--amber); color: #0b1120; border-color: var(--amber); }
+
+    .sim-layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+    @media (max-width: 900px) { .sim-layout { grid-template-columns: 1fr; } }
+
+    .svg-wrap { background: #090f1d; border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow-x: auto; }
+    .step-detail {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .step-counter { font-size: 0.8rem; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.05em; }
+    .step-title { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+    .step-body { font-size: 0.92rem; color: #cbd5e1; margin-top: 8px; }
+    .step-say {
+      background: rgba(56, 189, 248, 0.1); border-left: 3px solid var(--cyan);
+      padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 0.85rem; color: #e0f2fe;
+    }
+    .step-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .dot-btn {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+    .dot-btn.active { background: var(--cyan); color: #0b1120; border-color: var(--cyan); }
+
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 880px) { .split-2 { grid-template-columns: 1fr; } }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .box h3 { font-size: 1.03rem; margin-bottom: 12px; color: #fff; }
+    .bridge-row {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 8px; cursor: pointer;
+    }
+    .bridge-row:hover, .bridge-row.active { border-color: var(--cyan); background: var(--card-hover); }
+    .bridge-left { font-size: 0.85rem; color: #93c5fd; font-weight: 600; }
+    .bridge-right { font-size: 0.85rem; color: #67e8f9; font-weight: 700; text-align: right; }
+    .yaml-code {
+      background: #070b14; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-family: ui-monospace, Consolas, monospace; font-size: 0.81rem; overflow-x: auto;
+    }
+    .yaml-block {
+      display: block; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+      border-left: 3px solid transparent; white-space: pre;
+    }
+    .yaml-block:hover { background: rgba(56,189,248,0.08); }
+    .yaml-block.active { background: rgba(56,189,248,0.16); border-left-color: var(--cyan); }
+    .explain-card {
+      margin-top: 12px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px; font-size: 0.89rem;
+    }
+
+    .cache-layer {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 12px; border-radius: 8px; margin-bottom: 6px; font-family: ui-monospace, Consolas, monospace; font-size: 0.81rem;
+      border: 1px solid var(--border); background: var(--card);
+    }
+    .cache-hit { border-color: var(--emerald); background: rgba(16,185,129,0.12); color: #a7f3d0; }
+    .cache-miss { border-color: var(--amber); background: rgba(245,158,11,0.14); color: #fde68a; }
+
+    .quiz-option {
+      display: block; width: 100%; text-align: left; background: var(--card); color: var(--text);
+      border: 1px solid var(--border); padding: 11px 14px; border-radius: 9px; margin-bottom: 8px; cursor: pointer; font-size: 0.89rem;
+    }
+    .quiz-option:hover { border-color: var(--cyan); }
+    .quiz-option.correct { background: rgba(16,185,129,0.18); border-color: var(--emerald); color: #a7f3d0; }
+    .quiz-option.wrong { background: rgba(244,63,94,0.18); border-color: var(--rose); color: #fecdd3; }
+    .terminal {
+      background: #05080f; border: 1px solid #334155; border-radius: 10px; padding: 14px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.81rem; color: #e2e8f0; white-space: pre-wrap; margin-top: 10px;
+    }
+    .term-cmd { color: #38bdf8; font-weight: 700; }
+    .term-err { color: #fb7185; }
+    .term-ok { color: #34d399; }
+    .workload-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .wl-card { background: var(--card); border: 2px solid var(--border); border-radius: 10px; padding: 14px; opacity: 0.55; transition: all 0.2s; }
+    .wl-card.winner { opacity: 1; border-color: var(--emerald); background: rgba(16,185,129,0.1); transform: translateY(-2px); }
+    code { color: #7dd3fc; font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title-row">
+        <h1><span>🚀</span> Curso Completo: Docker & Kubernetes (Estudio y Clase)</h1>
+        <div class="block-switcher">
+          <button class="block-btn active" id="blk-docker" onclick="switchBlock('docker')">🐳 Bloque 1: Docker (S1–S3)</button>
+          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S5+)</button>
+        </div>
+      </div>
+
+      <!-- TABS DOCKER -->
+      <div class="tabs" id="tabs-docker">
+        <button class="tab-btn active" onclick="openTab('d-engine', this)">1. Motor Docker (run) y Capas</button>
+        <button class="tab-btn" onclick="openTab('d-df', this)">2. Dockerfile, Caché y Puertos</button>
+        <button class="tab-btn" onclick="openTab('d-net', this)">3. Redes, Volúmenes y Compose</button>
+        <button class="tab-btn" onclick="openTab('d-quiz', this)">4. Quiz Docker (6 Preguntas)</button>
+      </div>
+
+      <!-- TABS K8S -->
+      <div class="tabs hidden" id="tabs-k8s">
+        <button class="tab-btn" onclick="openTab('tools', this)">1. Mapa de Herramientas</button>
+        <button class="tab-btn" onclick="openTab('sim', this)">2. Película de kubectl apply</button>
+        <button class="tab-btn" onclick="openTab('yaml', this)">3. Docker → K8s e Inspector YAML</button>
+        <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads y Errores (3 Capas)</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">5. Quiz K8s (8 Preguntas)</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== BLOQUE 1: DOCKER ==================== -->
+    <section id="tab-d-engine" class="panel active">
+      <div class="section-lead">
+        <strong>Cómo funciona Docker por dentro:</strong> Avanza paso a paso para ver quién ejecuta realmente <code>docker run</code> (y por qué <code>runC</code> desaparece), o cambia al modo <strong>Ciclo de vida</strong> para ver qué pasa con la capa escribible en <code>create → start → stop → rm</code>.
+      </div>
+      <div class="sim-controls">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn active-mode" id="d-mode-run" onclick="setDockerSimMode('run')">⚙️ Cadena de docker run (1→5)</button>
+          <button class="btn" id="d-mode-life" onclick="setDockerSimMode('life')">🔄 Ciclo de Vida overlay2 (1→4)</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="prevDockerStep()">◀ Anterior</button>
+          <button class="btn primary" onclick="nextDockerStep()">Siguiente ▶</button>
+        </div>
+      </div>
+      <div class="sim-layout">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 760 360" width="100%" style="min-width:580px;">
+            <defs>
+              <marker id="d-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <rect x="16" y="16" width="728" height="162" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="5 4"/>
+            <text x="30" y="36" fill="#94a3b8" font-size="12" font-weight="bold">CADENA DE EJECUCIÓN INTERNA (docker run -d alpine sleep 300)</text>
+
+            <line id="de-1" x1="138" y1="95" x2="168" y2="95" stroke="#334155" stroke-width="2.5" marker-end="url(#d-arrow)" />
+            <line id="de-2" x1="288" y1="95" x2="318" y2="95" stroke="#334155" stroke-width="2.5" marker-end="url(#d-arrow)" />
+            <line id="de-3" x1="448" y1="95" x2="478" y2="95" stroke="#334155" stroke-width="2.5" marker-end="url(#d-arrow)" />
+            <line id="de-4" x1="588" y1="95" x2="615" y2="95" stroke="#334155" stroke-width="2.5" marker-end="url(#d-arrow)" />
+
+            <g id="dn-cli"><rect x="24" y="62" width="112" height="66" rx="9" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="80" y="88" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">1. docker CLI</text>
+              <text x="80" y="106" text-anchor="middle" fill="#94a3b8" font-size="10">Mesero (REST)</text></g>
+            <g id="dn-dockerd"><rect x="170" y="62" width="116" height="66" rx="9" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="228" y="88" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">2. dockerd</text>
+              <text x="228" y="106" text-anchor="middle" fill="#94a3b8" font-size="10">Gerente (Daemon)</text></g>
+            <g id="dn-ctnd"><rect x="320" y="62" width="126" height="66" rx="9" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="383" y="88" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">3. containerd</text>
+              <text x="383" y="106" text-anchor="middle" fill="#94a3b8" font-size="10">+ shim (Niñera)</text></g>
+            <g id="dn-runc"><rect x="480" y="62" width="106" height="66" rx="9" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="533" y="88" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">4. runC</text>
+              <text x="533" y="106" text-anchor="middle" fill="#94a3b8" font-size="10">Efímero (OCI)</text></g>
+            <g id="dn-cont"><rect x="617" y="54" width="114" height="82" rx="9" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="674" y="80" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">5. Contenedor</text>
+              <text x="674" y="99" text-anchor="middle" fill="#38bdf8" font-size="10">namespaces (ve)</text>
+              <text x="674" y="116" text-anchor="middle" fill="#fbbf24" font-size="10">cgroups (gasta)</text></g>
+
+            <!-- Lifecycle zone -->
+            <rect x="16" y="196" width="728" height="148" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="5 4"/>
+            <text x="30" y="218" fill="#94a3b8" font-size="12" font-weight="bold">CICLO DE VIDA Y CAPA ESCRIBIBLE (overlay2 · 1 Imagen → N Contenedores)</text>
+
+            <g id="dl-create"><rect x="30" y="242" width="150" height="76" rx="9" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="105" y="272" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">docker create</text>
+              <text x="105" y="292" text-anchor="middle" fill="#94a3b8" font-size="10">Capa RW vacía</text></g>
+            <g id="dl-start"><rect x="210" y="242" width="150" height="76" rx="9" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="285" y="272" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">docker start</text>
+              <text x="285" y="292" text-anchor="middle" fill="#94a3b8" font-size="10">Arranca PID 1</text></g>
+            <g id="dl-stop"><rect x="390" y="242" width="150" height="76" rx="9" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="465" y="272" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">docker stop</text>
+              <text x="465" y="292" text-anchor="middle" fill="#94a3b8" font-size="10">Conserva capa RW</text></g>
+            <g id="dl-rm"><rect x="570" y="242" width="156" height="76" rx="9" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="648" y="272" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">docker rm</text>
+              <text x="648" y="292" text-anchor="middle" fill="#94a3b8" font-size="10">Borra RW; imagen OK</text></g>
+          </svg>
+        </div>
+        <div class="step-detail">
+          <div>
+            <div class="step-counter" id="d-sim-counter">Paso 1 de 5</div>
+            <div class="step-title" id="d-sim-title">...</div>
+            <div class="step-body" id="d-sim-body">...</div>
+          </div>
+          <div class="step-say" id="d-sim-say">...</div>
+          <div class="step-dots" id="d-sim-dots"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-d-df" class="panel">
+      <div class="section-lead">
+        <strong>Dockerfile sin misterios:</strong> A la izquierda inspecciona cada línea de un <code>Dockerfile</code> multi-stage seguro. A la derecha simula qué capas se reconstruyen según qué archivo editaste.
+      </div>
+      <div class="split-2">
+        <div class="box">
+          <h3>📄 Inspector Dockerfile Multi-Stage (Haz clic en cada bloque)</h3>
+          <div class="yaml-code" id="df-inspector"></div>
+          <div id="df-explain" class="explain-card">Haz clic en cualquier bloque del Dockerfile para ver su explicación y por qué se escribe así.</div>
+        </div>
+        <div class="box">
+          <h3>⚡ Simulador de Caché de Capas + Puertos</h3>
+          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">Simula qué archivo modificaste y mira qué capas reutiliza Docker:</p>
+          <div class="filter-bar">
+            <button class="pill-btn active" onclick="simCache('code', this)">Edité app.py (Código)</button>
+            <button class="pill-btn" onclick="simCache('reqs', this)">Edité requirements.txt</button>
+            <button class="pill-btn" onclick="simCache('base', this)">Cambié versión FROM</button>
+          </div>
+          <div id="cache-stack"></div>
+          <div id="cache-explain" class="explain-card"></div>
+
+          <div class="explain-card" style="border-color:var(--blue); margin-top:14px;">
+            <strong style="color:#93c5fd;">🔌 Regla de Puertos (3 piezas distintas):</strong><br>
+            1. <code>EXPOSE 8000</code> → Solo documentación (no abre puertos).<br>
+            2. App en <code>0.0.0.0:8000</code> → El puerto real adentro (nunca <code>127.0.0.1</code>).<br>
+            3. <code>-p 18080:8000</code> → Izquierda = tu laptop; Derecha = puerto real del contenedor.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-d-net" class="panel">
+      <div class="section-lead">
+        <strong>Redes, Volúmenes y Docker Compose:</strong> Prueba la contención entre <code>red-frontend</code> y <code>red-backend</code>, y comprueba la diferencia entre matar el contenedor de BD vs borrar volúmenes con <code>down -v</code>.
+      </div>
+      <div class="sim-controls">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn active-mode" onclick="simCompose('api', this)">🌐 proxy → http://api:8000 (OK)</button>
+          <button class="btn" onclick="simCompose('block', this)">🛡️ proxy → db:5432 (BLOQUEADO)</button>
+          <button class="btn" onclick="simCompose('killdb', this)">💥 docker rm -f db (Dato sobrevive)</button>
+          <button class="btn" onclick="simCompose('downv', this)">☠️ docker compose down -v (Borra todo)</button>
+        </div>
+      </div>
+      <div class="split-2">
+        <div class="box">
+          <h3>🕸️ Topología Multi-Contenedor</h3>
+          <div id="compose-diagram" style="background:#070b14; border:1px solid var(--border); border-radius:10px; padding:16px; font-family:ui-monospace,Consolas,monospace; font-size:0.84rem; line-height:1.8;">
+            <div>👤 Usuario (:18080) ──▶ <span style="color:#38bdf8;">[red-frontend]</span></div>
+            <div style="padding-left:20px;">├── 🟢 <strong>proxy</strong> (nginx)</div>
+            <div style="padding-left:20px;">└── 🌉 <strong>api</strong> (puente: 0.0.0.0:8000) ◀── conectado a AMBAS redes</div>
+            <div style="margin-top:6px;">🔒 <span style="color:#60a5fa;">[red-backend (DNS 127.0.0.11)]</span></div>
+            <div style="padding-left:20px;">├── 🌉 <strong>api</strong></div>
+            <div style="padding-left:20px;">└── 🐘 <strong>db</strong> (postgres:5432) ──▶ 💾 <strong>Named Volume: datos_db</strong></div>
+          </div>
+          <div id="compose-result" class="terminal" style="margin-top:12px;"></div>
+        </div>
+        <div class="box">
+          <h3>💾 ¿Qué almacenamiento elijo? + Puente kompose</h3>
+          <div class="explain-card" style="margin-top:0;">
+            <strong>1. Named Volume (<code>datos_db:/var/lib/postgresql/data</code>):</strong><br>
+            Lo administra Docker. Ideal para <strong>bases de datos</strong>. Sobrevive a <code>docker rm -f</code> y <code>docker compose down</code>.
+          </div>
+          <div class="explain-card">
+            <strong>2. Bind Mount (<code>./src:/app</code>):</strong><br>
+            Carpeta real de tu PC. Ideal para editar código en vivo. <em>Cuidado:</em> puede chocar permisos con <code>USER 10001</code>.
+          </div>
+          <div class="explain-card">
+            <strong>3. tmpfs (<code>--tmpfs /tmp</code>):</strong><br>
+            Vive solo en RAM. Ideal para secretos temporales o contenedores con <code>read_only: true</code>.
+          </div>
+          <div class="explain-card" style="border-color:var(--violet);">
+            <strong style="color:#c4b5fd;">🌉 Puente a Kubernetes (<code>kompose convert</code>):</strong><br>
+            <code>services</code> → Deployment · <code>ports</code> → Service · <code>volumes</code> → PVC.<br>
+            <em>Úsalo para aprender equivalencias, no directo en producción.</em>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-d-quiz" class="panel">
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Prueba de Fuego de Docker:</strong> 6 preguntas clave para asegurar que ya puedes enseñar S1–S3 sin trabarte.</span>
+        <span id="d-quiz-score" class="badge-top">Puntaje: 0 / 6</span>
+      </div>
+      <div id="d-quiz-container" style="display:grid; gap:16px;"></div>
+    </section>
+
+    <!-- ==================== BLOQUE 2: KUBERNETES ==================== -->
+    <section id="tab-tools" class="panel">
+      <div class="section-lead">
+        <strong>¿Por qué sentiste ruido en S4?</strong> En el curso instalaron 14+ herramientas juntas, pero <strong>solo 2 mandan hoy en S4–S5</strong>. Usa los filtros para separar qué debes entender hoy y qué pertenece a sesiones futuras.
+      </div>
+      <div class="filter-bar">
+        <button class="pill-btn active" onclick="filterTools('all', this)">Todas (14)</button>
+        <button class="pill-btn" onclick="filterTools('core', this)">⭐ Enfócate Aquí Hoy (S4–S5)</button>
+        <button class="pill-btn" onclick="filterTools('base', this)">Base (WSL2 / Docker)</button>
+        <button class="pill-btn" onclick="filterTools('addon', this)">Addons K8s (S6–S8)</button>
+        <button class="pill-btn" onclick="filterTools('future', this)">Seguridad y Paquetes (B2–B3)</button>
+        <button class="pill-btn" onclick="filterTools('ext', this)">Extras (floci, kompose, hey, glab)</button>
+      </div>
+      <div id="tools-grid" class="grid-cards"></div>
+    </section>
+
+    <section id="tab-sim" class="panel">
+      <div class="section-lead">
+        <strong>La película completa de Kubernetes:</strong> Selecciona un escenario y avanza paso a paso para ver quién habla con quién cuando corres <code>kubectl apply</code>, qué pasó cuando borraron <code>kube-scheduler</code> en S4, o cómo rebota <code>PSS restricted</code> en S5.
+      </div>
+      <div class="sim-controls">
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button class="btn active-mode" id="mode-normal" onclick="setSimMode('normal')">🎬 Flujo Normal (1→8)</button>
+          <button class="btn" id="mode-sched" onclick="setSimMode('sched')">🧪 Experimento S4 (Sin Scheduler)</button>
+          <button class="btn" id="mode-pss" onclick="setSimMode('pss')">🛡️ Bloqueo S5 (PSS / Quota)</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="prevStep()">◀ Anterior</button>
+          <button class="btn primary" onclick="nextStep()">Siguiente ▶</button>
+        </div>
+      </div>
+
+      <div class="sim-layout">
+        <div class="svg-wrap">
+          <svg viewBox="0 0 760 440" width="100%" style="min-width:600px;">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+              </marker>
+            </defs>
+            <rect x="200" y="16" width="540" height="190" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="5 4"/>
+            <text x="215" y="36" fill="#94a3b8" font-size="12" font-weight="bold">CONTROL PLANE (El Cerebro · namespace kube-system)</text>
+            <rect x="200" y="232" width="350" height="190" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="5 4"/>
+            <text x="215" y="252" fill="#94a3b8" font-size="12" font-weight="bold">NODO WORKER (Los Obreros)</text>
+            <rect x="16" y="232" width="166" height="190" rx="12" fill="#0f172a" stroke="#334155" stroke-dasharray="5 4"/>
+            <text x="28" y="252" fill="#94a3b8" font-size="12" font-weight="bold">RED Y TRÁFICO</text>
+
+            <line id="edge-1" x1="168" y1="95" x2="220" y2="95" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
+            <line id="edge-2" x1="305" y1="125" x2="305" y2="144" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
+            <line id="edge-3" x1="390" y1="95" x2="425" y2="95" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
+            <line id="edge-4" x1="560" y1="95" x2="590" y2="95" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
+            <line id="edge-5" x1="655" y1="125" x2="655" y2="295" stroke="#334155" stroke-width="2.5" />
+            <line id="edge-5b" x1="655" y1="295" x2="532" y2="295" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
+            <line id="edge-6" x1="405" y1="295" x2="352" y2="295" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
+            <line id="edge-7" x1="280" y1="325" x2="280" y2="352" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
+            <line id="edge-8" x1="182" y1="382" x2="215" y2="382" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)" />
+
+            <g id="node-kubectl"><rect x="16" y="65" width="150" height="60" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="91" y="90" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">1. kubectl</text>
+              <text x="91" y="108" text-anchor="middle" fill="#94a3b8" font-size="11">Tu terminal (:6443)</text></g>
+            <g id="node-apiserver"><rect x="222" y="65" width="166" height="60" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="305" y="90" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">2. kube-apiserver</text>
+              <text x="305" y="108" text-anchor="middle" fill="#94a3b8" font-size="11">Ventanilla + PSS/Quota</text></g>
+            <g id="node-etcd"><rect x="222" y="146" width="166" height="48" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="305" y="168" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">3. etcd</text>
+              <text x="305" y="184" text-anchor="middle" fill="#94a3b8" font-size="11">Memoria oficial (BD)</text></g>
+            <g id="node-ctrl"><rect x="427" y="65" width="132" height="60" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="493" y="90" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">4. controller-mgr</text>
+              <text x="493" y="108" text-anchor="middle" fill="#94a3b8" font-size="11">Crea Pods Pending</text></g>
+            <g id="node-sched"><rect x="592" y="65" width="134" height="60" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="659" y="90" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">5. kube-scheduler</text>
+              <text x="659" y="108" text-anchor="middle" fill="#94a3b8" font-size="11">Elige Worker libre</text></g>
+            <g id="node-kubelet"><rect x="407" y="266" width="124" height="58" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="469" y="290" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">6. kubelet</text>
+              <text x="469" y="308" text-anchor="middle" fill="#94a3b8" font-size="11">Agente del Worker</text></g>
+            <g id="node-containerd"><rect x="218" y="266" width="132" height="58" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="284" y="290" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">7. containerd</text>
+              <text x="284" y="308" text-anchor="middle" fill="#94a3b8" font-size="11">Baja imagen y corre</text></g>
+            <g id="node-pod"><rect x="218" y="354" width="132" height="56" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="284" y="378" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">Pod (Running)</text>
+              <text id="pod-sub" x="284" y="396" text-anchor="middle" fill="#94a3b8" font-size="11">Contenedor vivo</text></g>
+            <g id="node-svc"><rect x="28" y="300" width="144" height="106" rx="10" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+              <text x="100" y="330" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">8. Service + DNS</text>
+              <text x="100" y="352" text-anchor="middle" fill="#94a3b8" font-size="11">CoreDNS + kube-proxy</text>
+              <text x="100" y="372" text-anchor="middle" fill="#38bdf8" font-size="11">IP fija → Pods sanos</text></g>
+          </svg>
+        </div>
+
+        <div class="step-detail">
+          <div>
+            <div class="step-counter" id="sim-counter">Paso 1 de 8</div>
+            <div class="step-title" id="sim-title">...</div>
+            <div class="step-body" id="sim-body">...</div>
+          </div>
+          <div class="step-say" id="sim-say">...</div>
+          <div class="step-dots" id="sim-dots"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-yaml" class="panel">
+      <div class="section-lead">
+        <strong>Traducción directa y lectura sin miedo:</strong> A la izquierda ves la equivalencia con lo que ya sabes de Docker Compose. A la derecha, haz clic en cualquier bloque del YAML para entender qué hace y qué pasa si te equivocas en él.
+      </div>
+      <div class="split-2">
+        <div class="box">
+          <h3>🔄 De Docker Compose a Kubernetes</h3>
+          <div id="bridge-list"></div>
+          <div id="bridge-explain" class="explain-card">Haz clic en cualquier fila arriba para ver la explicación completa.</div>
+        </div>
+        <div class="box">
+          <h3>📄 Inspector Interactivo de YAML (Haz clic en cada bloque)</h3>
+          <div class="yaml-code" id="yaml-inspector"></div>
+          <div id="yaml-explain" class="explain-card">Haz clic sobre cualquier bloque del YAML.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-debug" class="panel">
+      <div class="split-2">
+        <div class="box">
+          <h3>🧭 Selector Interactivo: ¿Qué Workload uso?</h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Elige la característica principal de tu carga:</p>
+          <div class="filter-bar">
+            <button class="pill-btn active" onclick="pickWorkload('dep', this)">API / Web sin estado</button>
+            <button class="pill-btn" onclick="pickWorkload('sts', this)">Base de datos / Estado</button>
+            <button class="pill-btn" onclick="pickWorkload('ds', this)">Agente en cada servidor</button>
+            <button class="pill-btn" onclick="pickWorkload('job', this)">Tarea que termina / Horario</button>
+          </div>
+          <div class="workload-grid">
+            <div class="wl-card winner" id="wl-dep">
+              <strong>Deployment</strong> <span class="tag tag-addon">Meseros clonables</span>
+              <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Nombres aleatorios, réplicas intercambiables, actualizaciones sin caída y rollback.</p>
+            </div>
+            <div class="wl-card" id="wl-sts">
+              <strong>StatefulSet</strong> <span class="tag tag-ext">Escritorio numerado</span>
+              <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Nombres ordenados (<code>db-0</code>, <code>db-1</code>) + su propio disco PVC persistente por réplica.</p>
+            </div>
+            <div class="wl-card" id="wl-ds">
+              <strong>DaemonSet</strong> <span class="tag tag-future">Guardia por puerta</span>
+              <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Coloca exactamente 1 Pod en cada Nodo Worker del clúster (logs, monitoreo).</p>
+            </div>
+            <div class="wl-card" id="wl-job">
+              <strong>Job / CronJob</strong> <span class="tag tag-core">Mensajero</span>
+              <p style="font-size:0.82rem; color:#cbd5e1; margin-top:6px;">Corre una tarea hasta que termina (<code>Completed</code>) 1 vez o según cron.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <h3>🩺 Simulador de Diagnóstico en 3 Capas</h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Haz clic en un estado de error para ver dónde buscar y qué imprime la terminal:</p>
+          <div class="filter-bar">
+            <button class="pill-btn active" onclick="showErr('pending', this)">Pending</button>
+            <button class="pill-btn" onclick="showErr('img', this)">ImagePullBackOff</button>
+            <button class="pill-btn" onclick="showErr('crash', this)">CrashLoopBackOff</button>
+            <button class="pill-btn" onclick="showErr('oom', this)">OOMKilled (137)</button>
+            <button class="pill-btn" onclick="showErr('forb', this)">Forbidden</button>
+          </div>
+          <div id="err-output" class="terminal"></div>
+          <div id="err-fix" class="explain-card"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-quiz" class="panel">
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Prueba de Fuego K8s:</strong> 8 preguntas reales. Si sacas 7/8 o 8/8, ya tienes la claridad mental para explicarlo.</span>
+        <span id="quiz-score" class="badge-top">Puntaje: 0 / 8</span>
+      </div>
+      <div id="quiz-container" style="display:grid; gap:16px;"></div>
+    </section>
+  </main>
+
+  <script>
+    function switchBlock(blk, btn) {
+      document.getElementById('blk-docker').classList.toggle('active', blk === 'docker');
+      document.getElementById('blk-k8s').classList.toggle('active', blk === 'k8s');
+      document.getElementById('tabs-docker').classList.toggle('hidden', blk !== 'docker');
+      document.getElementById('tabs-k8s').classList.toggle('hidden', blk !== 'k8s');
+      const firstBtn = document.querySelector(`#tabs-${blk} .tab-btn`);
+      firstBtn.click();
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // ==================== BLOQUE 1: DOCKER JS ====================
+    const dockerSimScenarios = {
+      run: [
+        { active: ["dn-cli"], edges: [], life: [], title: "1. docker CLI envía el recado",
+          body: "Escribes <code>docker run -d alpine sleep 300</code>. El comando <code>docker</code> no crea contenedores: traduce tu orden a una petición HTTP/REST hacia <code>/var/run/docker.sock</code>.",
+          say: "Qué decir en clase: 'Por eso pertenecer al grupo docker equivale a ser root: puedes mandar órdenes al socket del gerente.'" },
+        { active: ["dn-cli", "dn-dockerd"], edges: ["de-1"], life: [], title: "2. dockerd (El Gerente) prepara todo",
+          body: "<code>dockerd</code> revisa si la imagen <code>alpine</code> ya está en disco (si no, la descarga), crea red/volúmenes y le pide a <code>containerd</code> por gRPC que cree el contenedor.",
+          say: "Qué decir en clase: 'dockerd gestiona lo de alto nivel: build, push, redes y volúmenes.'" },
+        { active: ["dn-dockerd", "dn-ctnd"], edges: ["de-2"], life: [], title: "3. containerd + shim (El Supervisor)",
+          body: "<code>containerd</code> levanta un proceso ligero llamado <code>containerd-shim</code> exclusivo para este contenedor. Este shim captura logs, guarda su código de salida y lo mantiene vivo.",
+          say: "Qué decir en clase: 'containerd también es el motor que luego usa Kubernetes en sus Workers.'" },
+        { active: ["dn-ctnd", "dn-runc"], edges: ["de-3"], life: [], title: "4. runC (El Instalador Relámpago)",
+          body: "<code>runC</code> habla directo con el kernel Linux para crear los <code>namespaces</code> y <code>cgroups</code>, arranca <code>sleep 300</code> <strong>y termina al instante</strong>.",
+          say: "Demostración en vivo: cuando corras ps -ef, verás containerd-shim y sleep 300, ¡pero runC ya no aparece!" },
+        { active: ["dn-runc", "dn-cont"], edges: ["de-4"], life: [], title: "5. Contenedor vivo y aislado",
+          body: "Tu app corre como un proceso normal de Linux, pero encerrado: <code>namespaces</code> limita qué ve (PID 1 propio, red propia, carpeta / propia) y <code>cgroups</code> limita cuánta RAM y CPU gasta.",
+          say: "Resumen en 1 frase: 'No es una máquina virtual: es un proceso Linux con lentes de realidad virtual y tope de presupuesto.'" }
+      ],
+      life: [
+        { active: [], edges: [], life: ["dl-create"], title: "1. docker create: nace la capa escribible",
+          body: "Prepara metadatos en <code>/var/lib/docker/containers/</code> y coloca una capa escribible vacía (<code>upperdir</code>) sobre las capas de solo lectura de la imagen (<code>lowerdir</code>). El proceso aún NO arranca.",
+          say: "Analogía: 'Sacaste una copia del molde y le pusiste encima una hoja en blanco, pero aún no enciendes la máquina.'" },
+        { active: [], edges: [], life: ["dl-start"], title: "2. docker start: arranca el PID 1",
+          body: "Monta la vista unificada <code>overlay2</code> y arranca tu aplicación. Cualquier archivo creado o editado (ej. <code>/tmp/hola</code>) se escribe en la hoja escribible (<em>Copy-on-Write</em>).",
+          say: "Tip: Con <code>docker diff</code> puedes ver exactamente qué archivos creó (A), cambió (C) o borró (D) en esa hoja." },
+        { active: [], edges: [], life: ["dl-stop"], title: "3. docker stop: se apaga pero conserva archivos",
+          body: "Envía <code>SIGTERM</code> al proceso (y si no responde en 10s, <code>SIGKILL</code>). El contenedor pasa a <code>Exited</code>, pero <strong>su capa escribible y logs siguen intactos</strong> en disco.",
+          say: "Pregunta de clase: '¿Si paro un contenedor pierdo lo que escribió en /tmp?' → NO hasta que hagas docker rm." },
+        { active: [], edges: [], life: ["dl-rm"], title: "4. docker rm: elimina la capa escribible",
+          body: "Destruye el contenedor y borra su capa escribible (<code>upperdir</code>). La <strong>imagen base permanece intacta</strong> para crear 100 contenedores nuevos.",
+          say: "Por eso tus datos importantes (BD) jamás se guardan adentro del contenedor, sino en un Named Volume." }
+      ]
+    };
+
+    let dSimMode = 'run';
+    let dSimIndex = 0;
+    function setDockerSimMode(m) {
+      dSimMode = m; dSimIndex = 0;
+      document.getElementById('d-mode-run').className = 'btn ' + (m==='run' ? 'active-mode' : '');
+      document.getElementById('d-mode-life').className = 'btn ' + (m==='life' ? 'active-mode' : '');
+      renderDockerSim();
+    }
+    function prevDockerStep() { if (dSimIndex > 0) { dSimIndex--; renderDockerSim(); } }
+    function nextDockerStep() { if (dSimIndex < dockerSimScenarios[dSimMode].length - 1) { dSimIndex++; renderDockerSim(); } }
+    function renderDockerSim() {
+      const steps = dockerSimScenarios[dSimMode];
+      const s = steps[dSimIndex];
+      document.getElementById('d-sim-counter').textContent = `Paso ${dSimIndex + 1} de ${steps.length}`;
+      document.getElementById('d-sim-title').innerHTML = s.title;
+      document.getElementById('d-sim-body').innerHTML = s.body;
+      document.getElementById('d-sim-say').textContent = s.say;
+
+      ["dn-cli","dn-dockerd","dn-ctnd","dn-runc","dn-cont","dl-create","dl-start","dl-stop","dl-rm"].forEach(id => {
+        const rect = document.querySelector(`#${id} rect`);
+        rect.setAttribute('stroke', '#334155'); rect.setAttribute('fill', '#1e293b');
+      });
+      ["de-1","de-2","de-3","de-4"].forEach(id => {
+        const ln = document.getElementById(id);
+        ln.setAttribute('stroke', '#334155'); ln.setAttribute('stroke-width', '2');
+      });
+      s.active.forEach(id => {
+        const rect = document.querySelector(`#${id} rect`);
+        rect.setAttribute('stroke', '#38bdf8'); rect.setAttribute('fill', '#0c2c47');
+      });
+      s.edges.forEach(id => {
+        const ln = document.getElementById(id);
+        ln.setAttribute('stroke', '#38bdf8'); ln.setAttribute('stroke-width', '3.5');
+      });
+      s.life.forEach(id => {
+        const rect = document.querySelector(`#${id} rect`);
+        rect.setAttribute('stroke', '#10b981'); rect.setAttribute('fill', '#0b3025');
+      });
+      document.getElementById('d-sim-dots').innerHTML = steps.map((_, idx) =>
+        `<button class="dot-btn ${idx===dSimIndex ? 'active' : ''}" onclick="dSimIndex=${idx};renderDockerSim();">${idx+1}</button>`
+      ).join('');
+    }
+    renderDockerSim();
+
+    // TAB 2 DOCKER: DOCKERFILE & CACHE
+    const dfBlocks = [
+      { code: `FROM python:3.12-alpine AS builder\nWORKDIR /build\nRUN apk add --no-cache gcc musl-dev`,
+        title: "Etapa 1: builder (Compilación temporal)",
+        text: "Aquí sí instalamos compiladores (gcc) como root para compilar dependencias Python en archivos .whl. Esta etapa pesada NO llegará a producción." },
+      { code: `COPY requirements.txt .\nRUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt`,
+        title: "Precompilación de dependencias (wheels)",
+        text: "Primero copiamos solo requirements.txt para aprovechar la caché. Mientras no agregues librerías nuevas, esta capa pesada se reutiliza en 0.1s." },
+      { code: `FROM python:3.12-alpine\nWORKDIR /app\nCOPY --from=builder /wheels /tmp/wheels\nCOPY requirements.txt /tmp/requirements.txt`,
+        title: "Etapa 2: Imagen Final Limpia",
+        text: "Arrancamos de cero desde una imagen Alpine limpia y traemos únicamente los .whl ya compilados usando COPY --from=builder." },
+      { code: `RUN pip install --no-cache-dir --no-index --find-links=/tmp/wheels -r /tmp/requirements.txt \\\n    && rm -rf /tmp/wheels /tmp/requirements.txt`,
+        title: "Instalar y limpiar en la MISMA capa",
+        text: "El truco && rm -rf borra los temporales antes de cerrar la capa. Si lo pusieras en otro RUN separado, el peso ya habría quedado atrapado en la capa anterior." },
+      { code: `COPY app.py .\nRUN addgroup -g 10001 -S appgroup && adduser -u 10001 -S appuser -G appgroup \\\n    && chown -R 10001:10001 /app`,
+        title: "Código + Usuario numérico no-root",
+        text: "Copiamos la app al final (lo que más cambia) y creamos el usuario 10001 para no correr como root." },
+      { code: `EXPOSE 8000\nHEALTHCHECK --interval=10s CMD python -c "..."\nUSER 10001\nCMD ["python", "-m", "gunicorn", "-b", "0.0.0.0:8000", "app:app"]`,
+        title: "Puerto, Salud, USER 10001 y CMD Exec",
+        text: "USER 10001 numérico pasa directo PSS restricted en Kubernetes. CMD en formato JSON [] permite que docker stop apague la app al instante sin esperar 10s." }
+    ];
+    document.getElementById('df-inspector').innerHTML = dfBlocks.map((b, i) =>
+      `<span class="yaml-block ${i===0?'active':''}" onclick="selectDf(${i}, this)">${b.code}</span>`
+    ).join('');
+    function selectDf(i, el) {
+      document.querySelectorAll('#df-inspector .yaml-block').forEach(x => x.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('df-explain').innerHTML = `<strong style="color:var(--cyan);">${dfBlocks[i].title}</strong><br>${dfBlocks[i].text}`;
+    }
+    selectDf(0, document.querySelector('#df-inspector .yaml-block'));
+
+    const cacheLayers = [
+      { txt: "1. FROM python:3.12-alpine", lvl: "base" },
+      { txt: "2. COPY requirements.txt .", lvl: "reqs" },
+      { txt: "3. RUN pip install ... (LENTO)", lvl: "reqs" },
+      { txt: "4. COPY app.py .", lvl: "code" },
+      { txt: "5. USER 10001 + CMD [...]", lvl: "code" }
+    ];
+    function simCache(trigger, btn) {
+      if (btn) {
+        document.querySelectorAll('#tab-d-df .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const breakAt = trigger === 'base' ? 0 : (trigger === 'reqs' ? 1 : 3);
+      document.getElementById('cache-stack').innerHTML = cacheLayers.map((l, idx) => {
+        const hit = idx < breakAt;
+        return `<div class="cache-layer ${hit ? 'cache-hit' : 'cache-miss'}">
+          <span>${l.txt}</span>
+          <strong>${hit ? 'CACHED (0.0s)' : 'REBUILD'}</strong>
+        </div>`;
+      }).join('');
+      const msgs = {
+        code: "<strong>Editaste solo app.py:</strong> Las capas 1, 2 y 3 (instalar librerías) salen de caché al instante. Solo se reconstruyen la 4 y 5.",
+        reqs: "<strong>Agregaste una librería en requirements.txt:</strong> Se invalida desde la capa 2 hacia abajo (reinstala pip y recopia app.py).",
+        base: "<strong>Cambiaste la imagen base:</strong> Se invalida todo el Dockerfile desde la línea 1."
+      };
+      document.getElementById('cache-explain').innerHTML = msgs[trigger];
+    }
+    simCache('code');
+
+    // TAB 3 DOCKER: NETWORKS & COMPOSE
+    const composeCases = {
+      api: `<span class="term-cmd">$ docker exec proxy wget -qO- http://api:8000/healthz</span>
+<span class="term-ok">{"env":"compose-endurecido","status":"ok"}</span>
+
+✔ proxy y api comparten red-frontend. El DNS interno de Docker (127.0.0.11) resuelve "api" sin usar IPs manuales.`,
+      block: `<span class="term-cmd">$ docker exec proxy wget -qO- --timeout=3 http://db:5432</span>
+<span class="term-err">wget: download timed out / bad address 'db'
+BLOQUEADO: db no alcanzable desde frontend (correcto)</span>
+
+✔ Contención real: aunque alguien comprometa al proxy web, NO puede tocar la base de datos en red-backend.`,
+      killdb: `<span class="term-cmd">$ docker rm -f db</span>
+<span class="term-cmd">$ docker run -d --name db --network red-backend -v datos_db:/var/lib/postgresql/data ...</span>
+<span class="term-cmd">$ docker exec db psql -U appuser -d appdb -c "SELECT * FROM prueba;"</span>
+<span class="term-ok"> id 
+----
+  1
+(1 row)</span>
+
+✔ El contenedor murió, pero sus datos vivían en el Named Volume "datos_db".`,
+      downv: `<span class="term-cmd">$ docker compose -f compose.endurecido.yaml down -v</span>
+<span class="term-err">[+] Running 4/4
+ ✔ Container api      Removed
+ ✔ Container db       Removed
+ ✔ Network red-...    Removed
+ ✔ Volume datos_db    Removed   <-- ¡CUIDADO!</span>
+
+✖ A diferencia de "down" (que conserva volúmenes), "down -v" DESTRUYE los volúmenes y borra la base de datos.`
+    };
+    function simCompose(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#tab-d-net .btn').forEach(b => b.classList.remove('active-mode'));
+        btn.classList.add('active-mode');
+      }
+      document.getElementById('compose-result').innerHTML = composeCases[k];
+    }
+    simCompose('api');
+
+    // TAB 4 DOCKER: QUIZ
+    const dockerQuizData = [
+      { q: "1. Si corres 'ps -ef' justo después de 'docker run -d alpine sleep 300', ¿por qué ves a containerd-shim y sleep 300, pero NO ves a runC?",
+        opts: ["Porque runC solo configura namespaces/cgroups, arranca el proceso y sale al instante", "Porque runC solo existe en Windows", "Porque dockerd borró runC"],
+        ans: 0, exp: "runC es un ejecutor efímero OCI: crea el aislamiento en el kernel, lanza tu app y muere dejando a containerd-shim como padre." },
+      { q: "2. ¿Cuál es la ventaja práctica de usar formato JSON en CMD ([\"python\", \"app.py\"]) frente a 'CMD python app.py'?",
+        opts: ["Descarga menos MB de imagen", "Tu app es PID 1 directo, recibe SIGTERM y apaga al instante con docker stop", "Activa el DNS interno 127.0.0.11"],
+        ans: 1, exp: "En forma Shell (/bin/sh -c), sh no reenvía SIGTERM y Docker espera 10 segundos antes de matar el contenedor con SIGKILL." },
+      { q: "3. Tu API escucha en 0.0.0.0:8000 y pusiste EXPOSE 8000, pero lanzaste 'docker run -p 8080:8080'. ¿Qué pasa al entrar a localhost:8080?",
+        opts: ["Funciona normal porque EXPOSE 8000 lo redirige", "Falla (ERR_EMPTY_RESPONSE) porque el puerto derecho de -p apunta al 8080 interno donde nadie escucha", "Cambia el puerto de la app a 8080 automáticamente"],
+        ans: 1, exp: "EXPOSE es solo documentación. Debes mapear -p PUERTO_PC:PUERTO_REAL_APP (ej. -p 8080:8000)." },
+      { q: "4. ¿Por qué ordenamos el Dockerfile poniendo COPY requirements.txt + RUN pip install ANTES de COPY . .?",
+        opts: ["Para evitar usar .dockerignore", "Para aprovechar la caché de capas: si solo cambia tu código, no reinstala librerías", "Porque Python exige ese orden"],
+        ans: 1, exp: "Docker invalida la caché desde la primera línea que cambia hasta el final del Dockerfile." },
+      { q: "5. En un servidor con 'red-frontend' y 'red-backend', ¿por qué dos contenedores en 'docker0' (red default) no pueden hablarse por nombre?",
+        opts: ["Porque docker0 no activa DNS por nombre; solo las redes creadas por ti o Compose lo activan (127.0.0.11)", "Porque falta instalar kube-proxy", "Porque solo funciona con PostgreSQL"],
+        ans: 0, exp: "El DNS interno 127.0.0.11 solo existe en redes user-defined (docker network create) o generadas por Docker Compose." },
+      { q: "6. ¿Cuál comando de Docker Compose apaga tus contenedores PERO borra también tus datos de base de datos?",
+        opts: ["docker compose stop", "docker compose down", "docker compose down -v"],
+        ans: 2, exp: "La bandera -v (volumes) destruye los Named Volumes declarados; 'down' sin -v conserva los datos intactos." }
+    ];
+    let dQuizAnswered = new Array(dockerQuizData.length).fill(null);
+    function renderDockerQuiz() {
+      const container = document.getElementById('d-quiz-container');
+      container.innerHTML = dockerQuizData.map((item, qi) => `
+        <div class="box">
+          <div style="font-weight:700; margin-bottom:10px;">${item.q}</div>
+          <div>
+            ${item.opts.map((opt, oi) => {
+              let cls = "quiz-option";
+              if (dQuizAnswered[qi] !== null) {
+                if (oi === item.ans) cls += " correct";
+                else if (oi === dQuizAnswered[qi]) cls += " wrong";
+              }
+              return `<button class="${cls}" onclick="answerDQuiz(${qi}, ${oi})">${opt}</button>`;
+            }).join('')}
+          </div>
+          ${dQuizAnswered[qi] !== null ? `<div class="explain-card" style="margin-top:8px;"><strong>Explicación:</strong> ${item.exp}</div>` : ''}
+        </div>
+      `).join('');
+      const score = dQuizAnswered.filter((v, i) => v === dockerQuizData[i].ans).length;
+      document.getElementById('d-quiz-score').textContent = `Puntaje: ${score} / ${dockerQuizData.length}`;
+    }
+    function answerDQuiz(qi, oi) { dQuizAnswered[qi] = oi; renderDockerQuiz(); }
+    renderDockerQuiz();
+
+    // ==================== BLOQUE 2: KUBERNETES JS ====================
+    const toolsData = [
+      { name: "minikube", cat: "core", tag: "ENFÓCATE HOY", cls: "tag-core", hi: true,
+        desc: "Crea un clúster real de Kubernetes de 3 nodos dentro de tu laptop usando contenedores Docker.",
+        analogy: "Analogía: 'La maqueta de 3 edificios en tu escritorio' para probar caídas sin pagar AWS.",
+        cmd: "minikube start --nodes 3 --driver=docker --profile mi-cluster" },
+      { name: "kubectl", cat: "core", tag: "ENFÓCATE HOY", cls: "tag-core", hi: true,
+        desc: "El control remoto CLI oficial para hablar con el kube-apiserver (:6443) y operar Kubernetes.",
+        analogy: "Analogía: Reemplaza a 'docker' y 'docker compose' cuando ya estás en K8s.",
+        cmd: "kubectl get nodes -o wide" },
+      { name: "Oracle Linux 9 + WSL2", cat: "base", tag: "BASE", cls: "tag-base",
+        desc: "Subsistema Linux con systemd activo para poder correr Docker Engine nativo en Windows.",
+        analogy: "Analogía: El terreno y los cimientos donde viven Docker y Minikube.",
+        cmd: "ps -p 1 -o comm=   # Debe responder systemd" },
+      { name: "Docker Engine + Compose", cat: "base", tag: "BASE", cls: "tag-base",
+        desc: "Construye imágenes (Dockerfile) y levanta contenedores en 1 máquina. También corre los nodos de minikube.",
+        analogy: "Analogía: La fábrica de cajas (imágenes) y su patio de pruebas local.",
+        cmd: "docker ps --format 'table {{.Names}}\\t{{.Status}}'" },
+      { name: "metrics-server", cat: "addon", tag: "ADDON S6–S8", cls: "tag-addon",
+        desc: "Recolecta CPU y RAM real de Nodos y Pods. Requerido para 'kubectl top' y autoescalado (HPA).",
+        analogy: "Analogía: El termómetro del edificio.",
+        cmd: "kubectl top nodes" },
+      { name: "ingress (NGINX)", cat: "addon", tag: "ADDON S6–S8", cls: "tag-addon",
+        desc: "Enrutador HTTP/HTTPS que recibe dominios (ej. demo.local/api) y reparte a Services internos.",
+        analogy: "Analogía: El recepcionista web de todo el edificio.",
+        cmd: "kubectl get ingress -A" },
+      { name: "metallb", cat: "addon", tag: "ADDON S6–S8", cls: "tag-addon",
+        desc: "Simula un LoadBalancer en redes locales/on-premise asignando IPs dedicadas sin estar en AWS/GCP.",
+        analogy: "Analogía: La oficina local que reparte números IP públicos simulados.",
+        cmd: "kubectl get pods -n metallb-system" },
+      { name: "trivy", cat: "future", tag: "SEGURIDAD", cls: "tag-future",
+        desc: "Escáner de vulnerabilidades (CVEs), secretos expuestos y malas configuraciones en imágenes y YAML.",
+        analogy: "Analogía: El arco detector de metales antes de dejar pasar una imagen.",
+        cmd: "trivy image --severity HIGH,CRITICAL --exit-code 1 demo-segura:v1" },
+      { name: "kubeseal", cat: "future", tag: "BLOQUE 3", cls: "tag-future",
+        desc: "Cifra un Secret de Kubernetes en un SealedSecret seguro para poder subirlo a Git sin filtrar claves.",
+        analogy: "Analogía: El sobre blindado (Secret normal solo usa Base64, no cifra).",
+        cmd: "kubeseal --format yaml < secret.yaml > sealed-secret.yaml" },
+      { name: "helm", cat: "future", tag: "BLOQUE 3", cls: "tag-future",
+        desc: "Gestor de paquetes (Charts) para instalar stacks completos (Postgres, Prometheus) en 1 comando.",
+        analogy: "Analogía: El 'apt' o 'npm' de Kubernetes.",
+        cmd: "helm list -A" },
+      { name: "cosign", cat: "future", tag: "BLOQUE 3", cls: "tag-future",
+        desc: "Firma criptográficamente imágenes de contenedor para probar quién las compiló y que no fueron alteradas.",
+        analogy: "Analogía: El sello notarial lacrado en la caja de la imagen.",
+        cmd: "cosign verify <imagen>" },
+      { name: "floci", cat: "ext", tag: "EXTERNA AWS", cls: "tag-ext",
+        desc: "Emulador local de servicios cloud (AWS S3, registros, etc.). NO es parte de Kubernetes.",
+        analogy: "Analogía: Un 'AWS falso' en tu laptop para practicar sin tarjeta de crédito.",
+        cmd: "floci aws status" },
+      { name: "kompose", cat: "ext", tag: "PUENTE", cls: "tag-ext",
+        desc: "Traduce un compose.yaml a YAML iniciales de K8s para aprender equivalencias (no apto directo para prod).",
+        analogy: "Analogía: Rueditas de entrenamiento para pasar de Compose a K8s.",
+        cmd: "kompose convert -f compose.yaml -o /tmp/kompose-out/" },
+      { name: "hey & glab", cat: "ext", tag: "CARGA & CI", cls: "tag-ext",
+        desc: "'hey' genera miles de peticiones HTTP para probar escalado; 'glab' opera pipelines de GitLab desde CLI.",
+        analogy: "Analogía: Simulador de hora pico (hey) + tablero remoto de CI/CD (glab).",
+        cmd: "hey -n 500 -c 20 http://localhost:18080/" }
+    ];
+
+    function renderTools(cat) {
+      const grid = document.getElementById('tools-grid');
+      const items = cat === 'all' ? toolsData : toolsData.filter(t => t.cat === cat);
+      grid.innerHTML = items.map(t => `
+        <div class="tool-card ${t.hi ? 'highlight' : ''}">
+          <div class="tool-top">
+            <span class="tool-name">${t.name}</span>
+            <span class="tag ${t.cls}">${t.tag}</span>
+          </div>
+          <div class="tool-desc">${t.desc}</div>
+          <div class="tool-analogy">${t.analogy}</div>
+          <div class="tool-cmd">${t.cmd}</div>
+        </div>
+      `).join('');
+    }
+    function filterTools(cat, btn) {
+      document.querySelectorAll('#tab-tools .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTools(cat);
+    }
+    renderTools('all');
+
+    const simScenarios = {
+      normal: [
+        { active: ["node-kubectl"], edges: [], status: "ok", title: "1. Tu terminal envía la orden",
+          body: "Ejecutas <code>kubectl apply -f 01-deployment-service.yaml</code>. kubectl convierte el YAML a JSON y lo manda por HTTPS al puerto 6443.",
+          say: "Qué decir en clase: 'kubectl nunca toca contenedores directo; solo entrega un oficio en la ventanilla del clúster.'" },
+        { active: ["node-kubectl", "node-apiserver"], edges: ["edge-1"], status: "ok", title: "2. kube-apiserver valida en la puerta",
+          body: "El kube-apiserver verifica quién eres y pasa el YAML por los filtros de admisión: ¿cumple PSS restricted? ¿declaró requests para ResourceQuota?",
+          say: "Qué decir en clase: 'Es la ventanilla única. Si algo viola reglas de seguridad o presupuesto, aquí mismo rebota con Forbidden.'" },
+        { active: ["node-apiserver", "node-etcd"], edges: ["edge-2"], status: "ok", title: "3. etcd guarda el estado deseado",
+          body: "El apiserver escribe en etcd: 'El usuario desea un Deployment demo-api con 2 réplicas'. Si está en etcd, oficialmente existe para Kubernetes.",
+          say: "Qué decir en clase: 'Si no está guardado en etcd, para Kubernetes no existe.'" },
+        { active: ["node-apiserver", "node-ctrl"], edges: ["edge-3"], status: "ok", title: "4. controller-manager crea el ReplicaSet y Pods Pending",
+          body: "El controlador de Deployments detecta el nuevo objeto en etcd, crea el ReplicaSet, y este crea 2 objetos Pod en estado Pending (sin servidor asignado todavía).",
+          say: "Qué decir en clase: 'El supervisor solo anota en la libreta: faltan 2 Pods, pero él no decide en qué máquina van.'" },
+        { active: ["node-ctrl", "node-sched"], edges: ["edge-4"], status: "ok", title: "5. kube-scheduler asigna cada Pod a un Worker",
+          body: "El scheduler detecta Pods Pending sin nodo, revisa sus requests (50m CPU / 64Mi RAM), busca un Worker con espacio libre y escribe el nodo elegido en etcd.",
+          say: "Qué decir en clase: 'El scheduler es el acomodador de mesas del restaurante.'" },
+        { active: ["node-sched", "node-kubelet"], edges: ["edge-5", "edge-5b"], status: "ok", title: "6. kubelet del Worker toma el pedido",
+          body: "El agente kubelet que vive dentro del Worker elegido ve que le asignaron ese Pod y toma el control para hacerlo realidad en su máquina.",
+          say: "Qué decir en clase: 'Cada Worker tiene su propio kubelet vigilando qué Pods le tocaron.'" },
+        { active: ["node-kubelet", "node-containerd", "node-pod"], edges: ["edge-6", "edge-7"], status: "ok", title: "7. containerd descarga la imagen y arranca el Pod",
+          body: "kubelet ordena a containerd descargar nginx-unprivileged, crear los namespaces/cgroups y arrancar el proceso. El Pod pasa de ContainerCreating a Running 1/1.",
+          say: "Qué decir en clase: 'Aquí abajo es donde ocurre el trabajo tipo Docker que ya conoces.'" },
+        { active: ["node-pod", "node-svc"], edges: ["edge-8"], status: "ok", title: "8. Service + CoreDNS + kube-proxy habilitan el tráfico",
+          body: "Como el Pod tiene la etiqueta app=demo-api y pasó su readinessProbe, el Service demo-api registra su IP y kube-proxy/CoreDNS ya permiten llegar por http://demo-api.",
+          say: "Qué decir en clase: 'Aunque mañana muera este Pod y nazca otro con otra IP, nadie cambia la URL http://demo-api.'" }
+      ],
+      sched: [
+        { active: ["node-sched"], edges: [], status: "warn", title: "1. Eliminas el Pod de kube-scheduler en kube-system",
+          body: "Ejecutas <code>kubectl -n kube-system delete pod -l component=kube-scheduler</code>. El acomodador desaparece temporalmente del Control Plane.",
+          say: "Pregunta al grupo: '¿Se apagan las apps que ya estaban corriendo?' → NO, porque ya están asignadas en los Workers." },
+        { active: ["node-kubectl", "node-apiserver", "node-etcd", "node-ctrl"], edges: ["edge-1", "edge-2", "edge-3"], status: "warn", title: "2. Lanzas 'experimento' y SÍ se guarda en etcd",
+          body: "Corres <code>kubectl run experimento --image=...</code>. Como apiserver y etcd siguen vivos, el Pod se crea sin problema y queda guardado.",
+          say: "Ojo: El comando NO marca error porque la ventanilla y la memoria están vivas." },
+        { active: ["node-pod"], edges: [], status: "pending", title: "3. El Pod se queda atascado en PENDING",
+          body: "El Pod aparece como <code>0/1 Pending</code>. No hay nadie que decida en qué Worker ponerlo porque kube-scheduler está muerto.",
+          say: "Esta es la prueba visual de qué hace exactamente el scheduler." },
+        { active: ["node-sched", "node-kubelet", "node-containerd", "node-pod"], edges: ["edge-5", "edge-5b", "edge-6", "edge-7"], status: "ok", title: "4. kubelet revive el Static Pod y experimento pasa a Running",
+          body: "En ~60–90s, el kubelet del Control Plane nota que falta el archivo <code>/etc/kubernetes/manifests/kube-scheduler.yaml</code>, lo levanta solo, y el scheduler asigna el Pod al instante.",
+          say: "Moraleja: Así es como el Control Plane se autorrepara usando Static Pods." }
+      ],
+      pss: [
+        { active: ["node-kubectl"], edges: [], status: "ok", title: "1. Intentas lanzar un Pod con nginx estándar (root)",
+          body: "El namespace demo-dev tiene <code>enforce=restricted</code> o <code>ResourceQuota</code>, y alguien intenta correr <code>nginx:1.27-alpine</code> o <code>runAsUser: 0</code>.",
+          say: "Caso típico de S5 cuando vuelven a correr el comando viejo de nginx después de activar PSS." },
+        { active: ["node-kubectl", "node-apiserver"], edges: ["edge-1"], status: "err", title: "2. El kube-apiserver RECHAZA en la puerta (Forbidden)",
+          body: "El filtro de admisión del apiserver detecta que corre como root (UID 0) o que falta declarar requests. Devuelve <code>Error from server (Forbidden)</code> de inmediato.",
+          say: "Fíjate bien: nunca tocó etcd, nunca fue al scheduler y no creó ningún Pod ni siquiera en Pending." },
+        { active: ["node-kubectl", "node-apiserver", "node-etcd"], edges: ["edge-1", "edge-2"], status: "ok", title: "3. Solución: imagen unprivileged + securityContext + requests",
+          body: "Al usar <code>nginxinc/nginx-unprivileged:1.27-alpine</code> con <code>runAsNonRoot: true</code> y <code>requests</code>, el apiserver aprueba el ingreso y lo guarda en etcd.",
+          say: "Regla práctica: si el error dice Forbidden en el apply, el problema está en la puerta (PSS, Quota o RBAC)." }
+      ]
+    };
+
+    let simMode = 'normal';
+    let simIndex = 0;
+    function setSimMode(m) {
+      simMode = m; simIndex = 0;
+      document.getElementById('mode-normal').className = 'btn ' + (m==='normal' ? 'active-mode' : '');
+      document.getElementById('mode-sched').className = 'btn ' + (m==='sched' ? 'active-mode' : '');
+      document.getElementById('mode-pss').className = 'btn ' + (m==='pss' ? 'active-mode' : '');
+      renderSim();
+    }
+    function prevStep() { if (simIndex > 0) { simIndex--; renderSim(); } }
+    function nextStep() { if (simIndex < simScenarios[simMode].length - 1) { simIndex++; renderSim(); } }
+    function renderSim() {
+      const steps = simScenarios[simMode];
+      const s = steps[simIndex];
+      document.getElementById('sim-counter').textContent = `Paso ${simIndex + 1} de ${steps.length}`;
+      document.getElementById('sim-title').innerHTML = s.title;
+      document.getElementById('sim-body').innerHTML = s.body;
+      document.getElementById('sim-say').textContent = s.say;
+
+      ["node-kubectl","node-apiserver","node-etcd","node-ctrl","node-sched","node-kubelet","node-containerd","node-pod","node-svc"].forEach(id => {
+        const rect = document.querySelector(`#${id} rect`);
+        rect.setAttribute('stroke', '#334155'); rect.setAttribute('fill', '#1e293b');
+      });
+      ["edge-1","edge-2","edge-3","edge-4","edge-5","edge-5b","edge-6","edge-7","edge-8"].forEach(id => {
+        const ln = document.getElementById(id);
+        ln.setAttribute('stroke', '#334155'); ln.setAttribute('stroke-width', '2');
+      });
+      const strokeColor = s.status === 'err' ? '#f43f5e' : (s.status === 'warn' || s.status === 'pending' ? '#f59e0b' : '#38bdf8');
+      const fillColor = s.status === 'err' ? '#3f1220' : (s.status === 'warn' || s.status === 'pending' ? '#382609' : '#0c2c47');
+      s.active.forEach(id => {
+        const rect = document.querySelector(`#${id} rect`);
+        rect.setAttribute('stroke', strokeColor); rect.setAttribute('fill', fillColor);
+      });
+      s.edges.forEach(id => {
+        const ln = document.getElementById(id);
+        ln.setAttribute('stroke', strokeColor); ln.setAttribute('stroke-width', '3.5');
+      });
+      const podSub = document.getElementById('pod-sub');
+      if (simMode === 'sched' && simIndex === 2) podSub.textContent = "0/1 Pending (Sin nodo)";
+      else if (simMode === 'pss' && simIndex === 1) podSub.textContent = "Rechazado (No creado)";
+      else podSub.textContent = "Contenedor vivo";
+      document.getElementById('sim-dots').innerHTML = steps.map((_, idx) =>
+        `<button class="dot-btn ${idx===simIndex ? 'active' : ''}" onclick="simIndex=${idx};renderSim();">${idx+1}</button>`
+      ).join('');
+    }
+    renderSim();
+
+    const bridgeData = [
+      { l: "Contenedor (docker run)", r: "Pod", ex: "Un Pod envuelve tu contenedor y le da una IP interna temporal. Regla de oro: los Pods son desechables; si muere uno, nace otro con nombre e IP nuevos." },
+      { l: "Servicio en compose.yaml", r: "Deployment + ReplicaSet", ex: "En Compose levantas 1 copia en 1 PC. En K8s un Deployment maneja un ReplicaSet para mantener N copias vivas entre varios servidores y actualizarlas sin caída." },
+      { l: "Red interna (api:8000)", r: "Service + CoreDNS", ex: "Como los Pods cambian de IP al morir, el Service te da una IP fija y un nombre DNS estable (http://demo-api) buscando Pods mediante etiquetas (labels)." },
+      { l: "Volumen (pgdata)", r: "PersistentVolumeClaim (PVC)", ex: "Ticket para pedir disco persistente que sobrevive aunque borres el Pod. En StatefulSet, cada réplica recibe su propio PVC." },
+      { l: "Archivo .env / -e", r: "ConfigMap y Secret", ex: "ConfigMap guarda variables normales; Secret guarda contraseñas (en Base64, por eso luego usas kubeseal para cifrarlo en Git)." },
+      { l: "Proyecto separado", r: "Namespace", ex: "Carpetas lógicas dentro del clúster (demo-dev, demo-qa, demo-prod) para separar nombres, ResourceQuota y seguridad PSS." }
+    ];
+    document.getElementById('bridge-list').innerHTML = bridgeData.map((b, i) => `
+      <div class="bridge-row ${i===0?'active':''}" onclick="selectBridge(${i}, this)">
+        <div class="bridge-left">${b.l}</div>
+        <div style="color:var(--muted);">→</div>
+        <div class="bridge-right">${b.r}</div>
+      </div>
+    `).join('');
+    function selectBridge(i, el) {
+      document.querySelectorAll('.bridge-row').forEach(r => r.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('bridge-explain').innerHTML = `<strong>${bridgeData[i].l} → ${bridgeData[i].r}:</strong><br>${bridgeData[i].ex}`;
+    }
+    selectBridge(0, document.querySelector('.bridge-row'));
+
+    const yamlBlocks = [
+      { code: `apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: demo-api\n  namespace: demo-dev`,
+        title: "Cabecera estándar (3 de las 4 llaves)",
+        text: "Define qué tipo de recurso es (Deployment), en qué versión de API vive y en qué Namespace se guardará dentro de etcd." },
+      { code: `spec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: demo-api`,
+        title: "Control y Selector",
+        text: "Pide 2 copias vivas. El selector busca Pods que tengan exactamente la etiqueta 'app: demo-api'. Si cambias una letra, no coinciden." },
+      { code: `  template:\n    metadata:\n      labels:\n        app: demo-api`,
+        title: "Etiqueta de nacimiento del Pod",
+        text: "Cada Pod que nazca recibirá la etiqueta 'app: demo-api'. Es el pegamento invisible con el Deployment y con el Service." },
+      { code: `    spec:\n      securityContext:\n        runAsNonRoot: true\n        runAsUser: 101`,
+        title: "Filtro de seguridad (PSS restricted)",
+        text: "Obligatorio en namespaces con enforce=restricted. Garantiza que el proceso NO corre como root (UID 0). Por eso nginx estándar falla y nginx-unprivileged (UID 101) sí pasa." },
+      { code: `      containers:\n        - name: nginx\n          image: nginxinc/nginx-unprivileged:1.27-alpine\n          ports:\n            - containerPort: 8080`,
+        title: "Contenedor y puerto interno real",
+        text: "Imagen no-root escuchando en el puerto 8080. Debe coincidir con el 'targetPort' del Service." },
+      { code: `          resources:\n            requests: { cpu: 50m, memory: 64Mi }\n            limits:   { cpu: 200m, memory: 128Mi }`,
+        title: "Recursos (requests vs limits)",
+        text: "requests = mínimo garantizado para que el scheduler lo acomode (obligatorio cuando hay ResourceQuota). limits = tope máximo (si pasa RAM: OOMKilled)." },
+      { code: `---\napiVersion: v1\nkind: Service\nmetadata:\n  name: demo-api\n  namespace: demo-dev\nspec:\n  selector:\n    app: demo-api\n  ports:\n    - port: 80\n      targetPort: 8080`,
+        title: "Service (El teléfono fijo)",
+        text: "Expone http://demo-api en el puerto 80 dentro del clúster y reenvía el tráfico al puerto 8080 de todos los Pods que tengan app=demo-api." }
+    ];
+    document.getElementById('yaml-inspector').innerHTML = yamlBlocks.map((y, i) =>
+      `<span class="yaml-block ${i===0?'active':''}" onclick="selectYaml(${i}, this)">${y.code}</span>`
+    ).join('');
+    function selectYaml(i, el) {
+      document.querySelectorAll('#yaml-inspector .yaml-block').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('yaml-explain').innerHTML = `<strong style="color:var(--cyan);">${yamlBlocks[i].title}</strong><br>${yamlBlocks[i].text}`;
+    }
+    selectYaml(0, document.querySelector('#yaml-inspector .yaml-block'));
+
+    function pickWorkload(id, btn) {
+      document.querySelectorAll('#tab-debug .box:first-child .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.wl-card').forEach(c => c.classList.remove('winner'));
+      document.getElementById('wl-' + id).classList.add('winner');
+    }
+
+    const errCases = {
+      pending: {
+        term: `<span class="term-cmd">$ kubectl get pods -n demo-dev</span>
+NAME          READY   STATUS    RESTARTS   AGE
+experimento   0/1     <span class="term-err">Pending</span>   0          45s
+
+<span class="term-cmd">$ kubectl describe pod experimento -n demo-dev | tail -5</span>
+Events:
+  Warning  FailedScheduling  ...  0/3 nodes are available: Insufficient memory (o sin kube-scheduler)`,
+        fix: "<strong>¿Qué pasó?</strong> Se guardó en etcd, pero ningún Worker pudo recibirlo. Revisa si pediste demasiados <code>requests</code> o si el <code>kube-scheduler</code> está caído."
+      },
+      img: {
+        term: `<span class="term-cmd">$ kubectl get pods -n demo-dev</span>
+NAME               READY   STATUS             RESTARTS   AGE
+pod-roto-practica  0/1     <span class="term-err">ImagePullBackOff</span>   0          30s
+
+<span class="term-cmd">$ kubectl describe pod pod-roto-practica -n demo-dev | tail -5</span>
+Events:
+  Warning  Failed  ...  Failed to pull image "nginxinc/nginx-unprivileged:tag-que-no-existe": not found`,
+        fix: "<strong>¿Qué pasó?</strong> containerd en el Worker no encontró la imagen o le faltaron credenciales. Si es una imagen local construida con Docker, cárgala con <code>minikube image load &lt;img&gt; -p mi-cluster</code>."
+      },
+      crash: {
+        term: `<span class="term-cmd">$ kubectl get pods -n demo-dev</span>
+NAME       READY   STATUS             RESTARTS      AGE
+mi-app-1   0/1     <span class="term-err">CrashLoopBackOff</span>   4 (18s ago)   3m
+
+<span class="term-cmd">$ kubectl logs mi-app-1 -n demo-dev --previous</span>
+ModuleNotFoundError: No module named 'gunicorn'  (o error de variable/puerto)`,
+        fix: "<strong>¿Qué pasó?</strong> La imagen SÍ descargó y el contenedor arrancó, pero tu aplicación tronó y salió con error. El comando clave siempre es <code>kubectl logs &lt;pod&gt; --previous</code>."
+      },
+      oom: {
+        term: `<span class="term-cmd">$ kubectl describe pod mi-app-1 -n demo-dev</span>
+Last State:     Terminated
+  Reason:       <span class="term-err">OOMKilled</span>
+  Exit Code:    137`,
+        fix: "<strong>¿Qué pasó?</strong> Tu app intentó usar más RAM que su <code>limits.memory</code> y el kernel Linux la mató al instante (Exit Code 137). Sube el límite de memoria o corrige la fuga en tu app."
+      },
+      forb: {
+        term: `<span class="term-cmd">$ kubectl apply -f root-pod.yaml -n demo-dev</span>
+<span class="term-err">Error from server (Forbidden): error when creating "root-pod.yaml":
+pods "root-pod" is forbidden: violates PodSecurity "restricted:latest":
+allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
+        fix: "<strong>¿Qué pasó?</strong> El <code>kube-apiserver</code> rechazó el YAML en la puerta antes de guardarlo en etcd. Cambia a imagen no-root (como <code>nginxinc/nginx-unprivileged</code>) o agrega <code>securityContext</code> compatible con PSS restricted (o <code>requests</code> si fue por ResourceQuota)."
+      }
+    };
+    function showErr(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#tab-debug .box:last-child .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('err-output').innerHTML = errCases[k].term;
+      document.getElementById('err-fix').innerHTML = errCases[k].fix;
+    }
+    showErr('pending');
+
+    const quizData = [
+      { q: "1. Si corres 'docker ps' y ves 3 contenedores aunque no hayas desplegado ninguna app todavía, ¿qué son?",
+        opts: ["Tres réplicas de nginx ocultas", "Los 3 Nodos (1 Control Plane + 2 Workers) que minikube creó con Docker", "El historial de Docker Compose"],
+        ans: 1, exp: "Con --driver=docker, minikube usa contenedores de Docker para simular servidores completos (Nodos) de Kubernetes." },
+      { q: "2. ¿Qué componente es la 'ventanilla única' que valida PSS restricted y ResourceQuota antes de guardar en etcd?",
+        opts: ["kubelet", "kube-scheduler", "kube-apiserver"],
+        ans: 2, exp: "Todo pasa por kube-apiserver (:6443). Si el YAML viola PSS o ResourceQuota, ahí mismo responde Forbidden sin tocar etcd." },
+      { q: "3. Borraste kube-scheduler en S4 y lanzaste un Pod nuevo llamado 'experimento'. ¿Por qué quedó en Pending y luego pasó a Running solo?",
+        opts: ["Porque kubelet lo revivió leyendo /etc/kubernetes/manifests/ (Static Pod)", "Porque Docker Compose lo reinició", "Porque etcd asignó el nodo automáticamente"],
+        ans: 0, exp: "Sin scheduler nadie asigna el nodo (Pending), pero el kubelet del Control Plane vigila /etc/kubernetes/manifests/ y revive los Static Pods automáticamente." },
+      { q: "4. Un Service existe y los Pods están 'Running 1/1', pero no llega tráfico al Service. ¿Qué revisas primero?",
+        opts: ["Que metadata.labels del Pod coincida con spec.selector del Service, y targetPort", "El número de nodos de etcd", "Si floci está encendido"],
+        ans: 0, exp: "Labels/selector son el pegamento invisible: si difieren por una letra, Kubernetes no marca error de YAML pero el Service apunta a 0 Endpoints." },
+      { q: "5. Un Pod dice 'CrashLoopBackOff'. ¿En qué capa del diagnóstico encuentras la causa exacta?",
+        opts: ["Capa 1: kubectl get nodes", "Capa 3: kubectl logs <pod> --previous", "Revisar el Dockerfile del vecino"],
+        ans: 1, exp: "CrashLoopBackOff significa que el contenedor sí arrancó pero la app falló por dentro; --previous te muestra el último mensaje antes de morir." },
+      { q: "6. ¿Por qué falló 'kubectl create deployment api --image=nginx' después de activar PSS enforce=restricted en el namespace?",
+        opts: ["Porque nginx estándar arranca como root (UID 0)", "Porque nginx no soporta HTTP", "Porque faltó instalar Helm"],
+        ans: 0, exp: "El perfil restricted prohíbe contenedores corriendo como UID 0. Debes usar nginxinc/nginx-unprivileged o una imagen propia con USER 10001." },
+      { q: "7. ¿Qué pasa si un contenedor rebasa 'limits.memory' vs si rebasa 'limits.cpu'?",
+        opts: ["En ambos casos lo borra el Deployment", "RAM lo mata con OOMKilled (137); CPU solo lo frena (throttling)", "CPU lo mata y RAM solo lo frena"],
+        ans: 1, exp: "CPU es elástica (se alenta), pero RAM es incompresible: el kernel mata el proceso con OOMKilled (exit code 137)." },
+      { q: "8. ¿Por qué necesitas un StatefulSet (y no Deployment) para una base de datos como PostgreSQL?",
+        opts: ["Porque Deployment no permite usar Service", "Porque StatefulSet da identidad ordenada (db-0, db-1) y un disco PVC propio e independiente por réplica", "Porque StatefulSet cifra contraseñas como kubeseal"],
+        ans: 1, exp: "Las BDs necesitan identidad fija y que cada réplica conserve su propio disco persistente al reiniciarse." }
+    ];
+
+    let quizAnswered = new Array(quizData.length).fill(null);
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizData.map((item, qi) => `
+        <div class="box">
+          <div style="font-weight:700; margin-bottom:10px;">${item.q}</div>
+          <div>
+            ${item.opts.map((opt, oi) => {
+              let cls = "quiz-option";
+              if (quizAnswered[qi] !== null) {
+                if (oi === item.ans) cls += " correct";
+                else if (oi === quizAnswered[qi]) cls += " wrong";
+              }
+              return `<button class="${cls}" onclick="answerQuiz(${qi}, ${oi})">${opt}</button>`;
+            }).join('')}
+          </div>
+          ${quizAnswered[qi] !== null ? `<div class="explain-card" style="margin-top:8px;"><strong>Explicación:</strong> ${item.exp}</div>` : ''}
+        </div>
+      `).join('');
+      const score = quizAnswered.filter((v, i) => v === quizData[i].ans).length;
+      document.getElementById('quiz-score').textContent = `Puntaje: ${score} / ${quizData.length}`;
+    }
+    function answerQuiz(qi, oi) { quizAnswered[qi] = oi; renderQuiz(); }
+    renderQuiz();
+  </script>
+</body>
+</html>

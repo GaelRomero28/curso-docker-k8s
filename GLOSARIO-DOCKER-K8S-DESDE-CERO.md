@@ -1,0 +1,70 @@
+# Glosario Vivo: Docker y Kubernetes desde Cero
+
+> **Cómo usar este archivo:** Consúltalo cada vez que aparezca una palabra en inglés o una sigla rara en clase. Está agrupado por bloque y explicado en español simple.
+
+---
+
+## Bloque 1 — Contenedores y Docker
+
+| Término | Qué significa en español simple | Ejemplo / Dónde aparece |
+| --- | --- | --- |
+| **Contenedor** | Proceso normal de Linux aislado (cree tener su propio disco, red y usuarios), mucho más ligero que una Máquina Virtual. | `docker run alpine` |
+| **Imagen** | Plantilla congelada de solo lectura con todo lo necesario para arrancar una app (sistema mínimo + librerías + tu código). | `python:3.12-alpine`, `flota-api:segura` |
+| **Capa (Layer)** | Cada instrucción (`FROM`, `RUN`, `COPY`) agrega una capa de solo lectura apilada. Se cachean para acelerar builds. | `docker history flota-api:segura` |
+| **Copy-on-Write (CoW)** | Al arrancar un contenedor, Docker pone 1 sola capa escribible arriba de las capas congeladas. Si borras el contenedor (`rm`), solo se borra esa capa. | `docker diff <contenedor>` |
+| **Namespaces (Linux)** | Lentes de aislamiento: controlan **qué puede ver** un contenedor (`pid` procesos, `net` red, `mnt` archivos, `uts` hostname, `user` usuarios). | `docker top` |
+| **Cgroups (Linux)** | Presupuesto de recursos: limitan **cuánta RAM, CPU y disco puede gastar** un contenedor. | `--memory="64m" --cpus="0.5"` |
+| **OOMKilled (Exit 137)** | *Out Of Memory Killed*: el kernel mató tu contenedor porque rebasó su límite máximo de RAM. | `limits.memory` |
+| **Daemon (`dockerd`)** | Programa que corre en segundo plano atendiendo peticiones. | `sudo systemctl status docker` |
+| **`containerd` y `shim`** | Motor estándar que gestiona el ciclo de vida del contenedor; el `shim` cuida logs/exit code por cada contenedor. | `ps -ef \| grep containerd` |
+| **`runC` (OCI)** | Herramienta relámpago que crea los `namespaces`/`cgroups`, arranca el proceso y sale al instante. | Estándar OCI |
+| **Dockerfile** | Receta paso a paso en texto plano para construir **una** imagen (`docker build`). | `app/Dockerfile` |
+| **`.dockerignore`** | Lista de archivos que NO quieres enviar al build (`.git`, `.env`, `.venv`) para acelerar y evitar filtrar secretos. | Junto al `Dockerfile` |
+| **Multi-stage Build** | `Dockerfile` con 2+ `FROM`: la primera etapa compila con herramientas pesadas y la última copia solo el resultado final limpio. | `FROM ... AS builder` |
+| **Registry** | Almacén remoto de imágenes (como GitHub pero para imágenes Docker: Docker Hub, Harbor, GitLab Registry o Floci en el lab). | `docker push ...` |
+| **Tag** | Etiqueta de versión de una imagen (`:v1`, `:3.20`). Evita `:latest` en producción porque cambia sin avisar. | `flota-api:v1` |
+| **UID / GID** | Número identificador de usuario y grupo en Linux. `0` es `root` (administrador); `10001` es un usuario sin privilegios. | `USER 10001` |
+| **CVE** | Código oficial de una vulnerabilidad pública conocida en un software. | `CVE-2024-...` |
+| **Gate de seguridad** | Candado automático: si falla (`--exit-code 1`), bloquea que una imagen vulnerable o con secretos avance a producción. | `trivy image --exit-code 1` |
+| **Healthcheck** | Prueba automática que verifica si tu app realmente responde (ej. `/healthz`), no solo si el proceso sigue vivo. | `STATUS: (healthy)` |
+| **Volume (Named Volume)** | Carpeta persistente administrada por Docker fuera del contenedor: sobrevive si borras el contenedor. | `-v pgdata:/var/lib/...` |
+| **Bind Mount** | Conecta una carpeta real de tu PC dentro del contenedor (útil en desarrollo, no en producción). | `-v ./src:/app` |
+| **Docker Compose** | Herramienta para levantar y conectar **varios** contenedores juntos desde un solo YAML (`compose.yaml`). | `docker compose up -d` |
+| **`Floci`** | Emulador local de servicios cloud (AWS/Azure/GCP/OCI) usado en el curso para tener registro privado y laboratorio sin nube real. | `floci aws start` |
+| **`Kompose`** | Traductor que convierte un `compose.yaml` en YAML iniciales de Kubernetes (útil como punto de partida educativo). | `kompose convert` |
+
+---
+
+## Bloque 2 — Kubernetes (K8s)
+
+| Término | Qué significa en español simple | Ejemplo / Dónde aparece |
+| --- | --- | --- |
+| **Clúster** | Conjunto de servidores (**Nodos**) trabajando coordinados como un solo sistema. | `minikube start --nodes 3` |
+| **Control Plane** | Los componentes "cerebro" del clúster que deciden, guardan estado y vigilan. | `kube-system` |
+| **Worker Node** | Los servidores "obreros" donde corren realmente tus aplicaciones (Pods). | `kubectl get nodes` |
+| **`kube-apiserver`** | Única puerta de entrada de Kubernetes (puerto `6443`). Todo pasa por aquí. | `kubectl` habla con él |
+| **`etcd`** | Base de datos clave-valor donde vive toda la memoria oficial del clúster. | `Static Pod` en Control Plane |
+| **Quórum (Raft)** | Mayoría mínima (`N/2 + 1`) que necesita `etcd` para seguir tomando decisiones sin dividirse. Exige número impar de nodos (`3`, `5`). | `3` nodos toleran `1` caída |
+| **`kube-scheduler`** | El "acomodador": busca Pods en `Pending` y decide en qué Worker tienen espacio (CPU/RAM). | Si muere, Pods nuevos quedan `Pending` |
+| **`kube-controller-manager`** | El supervisor en bucle infinito: compara *"lo que pediste"* vs *"lo que hay"* y corrige diferencias. | Recrea Pods borrados |
+| **`kubelet`** | Agente instalado en cada nodo que obedece al `apiserver` y vigila sus Pods locales. | Corre en cada nodo |
+| **`kube-proxy`** | Configura las reglas de red de cada nodo para que los `Services` encuentren a los Pods. | Enrutamiento interno |
+| **Pod** | Unidad mínima de K8s: cápsula con IP temporal que envuelve a 1 (o más) contenedores. Es desechable. | `kubectl get pods` |
+| **ReplicaSet** | Vigila que siempre existan exactamente `N` copias iguales de un Pod vivas. | Creado por el `Deployment` |
+| **Deployment** | Objeto estándar para apps sin estado (APIs): maneja versiones, *rolling updates* y *rollbacks*. | `kind: Deployment` |
+| **StatefulSet** | Como `Deployment`, pero para apps con estado (bases de datos): nombres fijos (`db-0`, `db-1`) y un disco (`PVC`) propio por réplica. | `kind: StatefulSet` |
+| **DaemonSet** | Pone automáticamente **1 Pod en cada nodo** del clúster (agentes de monitoreo, logs o red). | `kind: DaemonSet` |
+| **Job / CronJob** | `Job` corre una tarea hasta terminar (`Completed`); `CronJob` la programa por horario. | `kind: CronJob` |
+| **Service** | Da **IP y nombre DNS fijos** delante de un grupo de Pods cuyas IPs cambian al recrearse. | `http://api:8000` |
+| **Labels y Selector** | Etiquetas (`app: mi-api`) en los Pods y filtros (`matchLabels`) en `Deployment`/`Service` para emparejarlos. | Pegamento de K8s |
+| **Namespace** | División lógica del clúster por área o entorno (`dev`, `qa`, `prod`). Por sí solo no bloquea tráfico de red. | `-n flota-dev` |
+| **PVC (`PersistentVolumeClaim`)** | Solicitud de disco persistente en Kubernetes (equivalente al volumen de Docker). | `kind: PersistentVolumeClaim` |
+| **`requests` vs `limits`** | `requests` = mínimo garantizado para agendar el Pod; `limits` = techo máximo antes de frenar CPU o matar RAM (`OOMKilled`). | `cpu: 50m`, `memory: 64Mi` |
+| **`ResourceQuota`** | Presupuesto máximo total de CPU, RAM y cantidad de objetos permitido dentro de un Namespace. | `kubectl describe quota` |
+| **`LimitRange`** | Valores por defecto y topes individuales por cada Pod/Contenedor dentro de un Namespace. | `kubectl describe limitrange` |
+| **PSS (`Pod Security Standards`)** | Reglas de seguridad aplicadas en la puerta del Namespace (`privileged`, `baseline`, **`restricted`** que prohíbe `root`). | `enforce=restricted` |
+| **PDB (`PodDisruptionBudget`)** | Garantiza un mínimo de réplicas vivas durante mantenimientos planeados (`kubectl drain`). | `minAvailable: 1` |
+| **Idempotente** | Operación que puedes ejecutar 1 o 10 veces seguidas y deja el mismo resultado sin fallar. | `kubectl apply -f` |
+| **`ImagePullBackOff`** | K8s no pudo descargar la imagen del contenedor (nombre mal escrito, tag inexistente o falta login). | `kubectl describe pod` |
+| **`CrashLoopBackOff`** | El contenedor arrancó, falló y salió con error; K8s lo reinicia esperando cada vez más tiempo. | `kubectl logs <pod> --previous` |
+| **`Pending`** | El Pod fue aceptado pero ningún nodo lo puede correr aún (falta CPU/RAM o falta `scheduler`). | `kubectl describe pod` |

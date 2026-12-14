@@ -1,0 +1,51 @@
+# Curso Completo Docker & Kubernetes (De Cero a Instructor)
+
+> **Empieza aquí cuando regreses:** Esta carpeta reúne todo el curso (**Bloque 1: Docker `S1–S3`** + **Bloque 2: Kubernetes `S4–S5` + puente `L17–L20`**) unificado, sin saltos y con material visual listo para dos propósitos: **1) que tú lo entiendas al 100%**, y **2) que tengas el guion, códigos y láminas listas para impartir tu propia capacitación**.
+
+---
+
+## 1. Lo Visual Primero (Para Estudiar y Proyectar en Clase)
+
+1. **[`CURSO-VISUAL-INTERACTIVO.html`](./CURSO-VISUAL-INTERACTIVO.html)** — Aplicación web **100% offline** (ábrela con doble clic en tu navegador). Tiene selector arriba para cambiar entre:
+   - **🐳 Bloque 1 (Docker):** Simulador animado de `docker run` y ciclo de vida, Inspector de `Dockerfile` multi-stage + simulador de caché de capas, topología interactiva de redes/volúmenes/`Compose`, y Quiz Docker.
+   - **☸️ Bloque 2 (Kubernetes):** Mapa de las 14 herramientas, película animada paso a paso de `kubectl apply` (+ experimento `kube-scheduler` y bloqueo `PSS restricted`), traductor Docker → K8s e Inspector YAML, selector de Workloads + errores en 3 capas, y Quiz K8s.
+
+2. **7 Infografías en `./assets/`** (integradas en los documentos y listas para diapositivas):
+   - Docker:
+     - [`05-docker-engine-y-ciclo-vida.jpg`](./assets/05-docker-engine-y-ciclo-vida.jpg)
+     - [`06-dockerfile-multistage-y-seguridad.jpg`](./assets/06-dockerfile-multistage-y-seguridad.jpg)
+     - [`07-redes-volumenes-y-compose.jpg`](./assets/07-redes-volumenes-y-compose.jpg)
+   - Kubernetes y Ecosistema:
+     - [`01-mapa-herramientas-curso.jpg`](./assets/01-mapa-herramientas-curso.jpg)
+     - [`02-pelicula-kubectl-apply.jpg`](./assets/02-pelicula-kubectl-apply.jpg)
+     - [`03-puente-docker-a-kubernetes.jpg`](./assets/03-puente-docker-a-kubernetes.jpg)
+     - [`04-workloads-y-diagnostico-k8s.jpg`](./assets/04-workloads-y-diagnostico-k8s.jpg)
+
+---
+
+## 2. Ruta de Lectura Completa (De Principio a Fin)
+
+### Bloque 0 — Bases para Principiantes Absolutos
+- [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](./M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md) — WSL2, comandos esenciales de terminal, `127.0.0.1` vs `0.0.0.0`, puertos, YAML y Git.
+- [`GLOSARIO-DOCKER-K8S-DESDE-CERO.md`](./GLOSARIO-DOCKER-K8S-DESDE-CERO.md) — Diccionario en español simple de todos los términos del curso.
+
+### Bloque 1 — Docker (`S1–S3` / Lecciones 0–8)
+1. **[`DOCKER-01-CONTEXTO-Y-ARQUITECTURA.md`](./DOCKER-01-CONTEXTO-Y-ARQUITECTURA.md)** — VM vs Contenedor, `namespaces` + `cgroups`, qué pasa al correr `docker run` (`CLI → dockerd → containerd+shim → runC`) y los tropiezos reales de WSL2/Oracle Linux 9.
+2. **[`DOCKER-02-DE-CERO-A-DOMINAR-S1-S3.md`](./DOCKER-02-DE-CERO-A-DOMINAR-S1-S3.md)** — Capas `overlay2`, ciclo de vida, cómo diseñar un `Dockerfile` (regla de caché, `CMD` *exec* vs *shell*, `EXPOSE` vs `-p`), Multi-stage + `USER 10001` + `trivy`, redes aisladas (`proxy → api → db`), volúmenes, Compose endurecido y puente `kompose`.
+3. **[`DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase completo para las Lecciones 0 a 8 (qué decir en voz alta, qué dibujar, demos con salida esperada y retos sin plantilla).
+4. **[`DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md`](./DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md)** — Código fuente listo y comentado (`app.py`, `requirements.txt`, `.dockerignore`, `Dockerfile.basico`, `Dockerfile.antipatron`, `Dockerfile.seguro`, `compose.basico.yaml`, `compose.endurecido.yaml`).
+
+### Bloque 2 — Kubernetes (`S4–S5` + Puente `L17–L20`)
+1. **[`K8S-01-CONTEXTO-Y-HERRAMIENTAS.md`](./K8S-01-CONTEXTO-Y-HERRAMIENTAS.md)** — Separa las 14+ herramientas en 3 cubetas (qué importa hoy vs qué es para después, incluyendo `floci`, `metallb`, `ingress`, `helm`, `kubeseal`) y desarma `scripts/sandbox_floci.sh` línea por línea.
+2. **[`K8S-02-DE-CERO-A-DOMINAR-S4-S5.md`](./K8S-02-DE-CERO-A-DOMINAR-S4-S5.md)** — Reconstrucción en orden lógico de todo `S4` y `S5`: puente Compose→K8s, película en 8 pasos de `kubectl apply`, misterios de `Static Pods` y `kube-scheduler`, `jsonpath` sin miedo, diagnóstico en 3 capas, `ResourceQuota`/`LimitRange`, la trampa de `nginx` vs `PSS restricted`, `PDB`, Workloads y prueba de fuego.
+3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 20 (incluyendo puente hacia `ConfigMap`/`Secret`, `Ingress`/`MetalLB`, `Probes`/`Rollbacks`, `PV`/`PVC`/`StorageClass`) y acordeón de emergencias en vivo.
+4. **[`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md)** — Manifiestos YAML `00` a `06` comentados línea por línea y compatibles con `PSS restricted` y `ResourceQuota`.
+
+---
+
+## 3. Respaldo y Notas de Diagnóstico
+
+- [`S1-S3-DOCKER-PULIDO-ALUMNO.md`](./S1-S3-DOCKER-PULIDO-ALUMNO.md) — Resumen compacto del Bloque 1 para alumnos.
+- [`S4-S5-KUBERNETES-PULIDO-ALUMNO.md`](./S4-S5-KUBERNETES-PULIDO-ALUMNO.md) — Resumen compacto del Bloque 2 para alumnos.
+- [`00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md`](./00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md) — Auditoría original del material de oficina.
+- [`PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md`](./PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md) — Notas iniciales de mejora al Playbook.
