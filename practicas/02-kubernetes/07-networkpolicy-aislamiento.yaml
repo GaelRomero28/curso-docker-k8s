@@ -1,0 +1,21 @@
+# Ejemplo de aislamiento de red (equivalente a red-frontend / red-backend en Docker S3)
+# Solo los Pods con etiqueta app=demo-api pueden conectarse al puerto 5432 de demo-db.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: permitir-solo-api-a-db
+  namespace: demo-dev
+spec:
+  podSelector:
+    matchLabels:
+      app: demo-db               # A quién protege esta regla
+  policyTypes:
+    - Ingress                    # Controla tráfico ENTRANDO a demo-db
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: demo-api      # Solo permite entrar desde Pods con app=demo-api
+      ports:
+        - protocol: TCP
+          port: 5432

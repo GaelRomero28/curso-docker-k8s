@@ -755,12 +755,12 @@
     <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
     <section id="tab-gal" class="panel">
       <div class="section-lead">
-        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 8 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
+        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 9 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (8)</button>
+        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (9)</button>
         <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Docker (3)</button>
-        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (5)</button>
+        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (6)</button>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
@@ -1433,7 +1433,9 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       { cat: "k8s", src: "./assets/04-workloads-y-diagnostico-k8s.jpg", title: "K8s 04 — Los 4 Workloads y Diagnóstico en 3 Capas",
         desc: "Úsala en Lección 13 y 16 como acordeón visual de Deployment/StatefulSet/DaemonSet/CronJob y errores comunes." },
       { cat: "k8s", src: "./assets/08-pruebas-vs-onpremise-vs-cloud.jpg", title: "K8s 05 — Pruebas (minikube) vs On-Premise vs Cloud (EKS/AKS/GKE)",
-        desc: "Úsala al explicar cómo pasa el curso a producción y cómo cobra la nube por Control Plane vs Workers." }
+        desc: "Úsala al explicar cómo pasa el curso a producción y cómo cobra la nube por Control Plane vs Workers." },
+      { cat: "k8s", src: "./assets/09-sesion-6-redes-config-storage.jpg", title: "K8s 06 — Sesión 6: ConfigMap/Secret, Rollbacks, Ingress, Storage y NetworkPolicy",
+        desc: "Mapa completo del cierre de Bloque 2 (S6): tráfico HTTPS, variables/secretos sellados, discos Longhorn y firewall interno." }
     ];
     let currentGallery = galleryData;
     let lbIndex = 0;
@@ -1493,6 +1495,7 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 20 + puente S6–S8)." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Costos y arquitectura: minikube vs On-Premise vs EKS/AKS/GKE." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Guía previa para S6: ConfigMap/Secret/kubeseal, Rollbacks, Ingress+TLS, Longhorn y NetworkPolicy." },
       { tag: "EXTRA", cls: "tag-future", path: "S1-S3-DOCKER-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Docker)." },
       { tag: "EXTRA", cls: "tag-future", path: "S4-S5-KUBERNETES-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Kubernetes)." },
       { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original." },
@@ -1502,7 +1505,11 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/compose.endurecido.yaml", desc: "Docker Compose con redes aisladas y read_only." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/00-namespaces-cuotas.yaml", desc: "Namespaces + PSS restricted + ResourceQuota + LimitRange." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/01-deployment-service.yaml", desc: "Deployment no-root + Probes + Service ClusterIP." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/03-workloads.yaml", desc: "StatefulSet Postgres + DaemonSet + CronJob." }
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/03-workloads.yaml", desc: "StatefulSet Postgres + DaemonSet + CronJob." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/04-configmap-secret.yaml", desc: "ConfigMap + Secret con stringData (S6)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/05-ingress.yaml", desc: "Ingress NGINX para demo.local (S6)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/07-networkpolicy-aislamiento.yaml", desc: "NetworkPolicy: solo demo-api habla con demo-db (S6)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/08-pvc-y-config-montado.yaml", desc: "PVC + ConfigMap (env) + Secret (volumen) bajo PSS restricted (S6)." }
     ];
 
     let activeDocCat = 'all';

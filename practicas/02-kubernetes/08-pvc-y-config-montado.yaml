@@ -1,0 +1,64 @@
+# Ejemplo completo de Sesion 6: PVC + ConfigMap (env) + Secret (volumen) bajo PSS restricted
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: demo-datos-pvc
+  namespace: demo-dev
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app-config
+  namespace: demo-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-app-config
+  template:
+    metadata:
+      labels:
+        app: demo-app-config
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - "echo Entorno=$APP_ENV; ls -la /etc/secreto /data; sleep 3600"
+          envFrom:
+            - configMapRef:
+                name: demo-config        # Inyecta todas las llaves de demo-config como variables
+          volumeMounts:
+            - name: vol-secreto
+              mountPath: /etc/secreto    # Monta demo-secreto como archivos (read-only)
+              readOnly: true
+            - name: vol-datos
+              mountPath: /data           # Monta disco persistente PVC
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits:   { cpu: 50m, memory: 64Mi }
+      volumes:
+        - name: vol-secreto
+          secret:
+            secretName: demo-secreto
+        - name: vol-datos
+          persistentVolumeClaim:
+            claimName: demo-datos-pvc
