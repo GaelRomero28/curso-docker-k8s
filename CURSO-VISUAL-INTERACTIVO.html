@@ -269,20 +269,40 @@
 
     /* Markdown Reader */
     .reader-layout { display: grid; grid-template-columns: 310px 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 920px) { .reader-layout { grid-template-columns: 1fr; } }
-    .doc-sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; max-height: 76vh; overflow-y: auto; }
+    .doc-sidebar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; height: 74vh; min-height: 460px; overflow-y: auto;
+      scrollbar-width: thin; scrollbar-color: #334155 #0b1120;
+    }
     .doc-item {
       display: block; width: 100%; text-align: left; background: var(--card); color: var(--text);
       border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; margin-bottom: 7px; cursor: pointer;
     }
     .doc-item:hover { border-color: var(--cyan); background: var(--card-hover); }
     .doc-item.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
-    .md-reader { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; }
+    .md-reader {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; min-width: 0; display: flex; flex-direction: column;
+      height: 74vh; min-height: 460px;
+    }
     .md-toolbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 16px; background: #0d1526; border-bottom: 1px solid var(--border);
+      padding: 12px 16px; background: #0d1526; border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
-    .md-body { padding: 22px; font-size: 0.95rem; color: #e2e8f0; overflow-x: auto; }
+    .md-body {
+      padding: 22px; font-size: 0.95rem; color: #e2e8f0;
+      flex: 1; min-height: 0; overflow-y: auto; overflow-x: auto;
+      scrollbar-width: thin; scrollbar-color: #334155 #0b1120;
+    }
+    .doc-sidebar::-webkit-scrollbar, .md-body::-webkit-scrollbar { width: 8px; height: 8px; }
+    .doc-sidebar::-webkit-scrollbar-track, .md-body::-webkit-scrollbar-track { background: #0b1120; }
+    .doc-sidebar::-webkit-scrollbar-thumb, .md-body::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .doc-sidebar::-webkit-scrollbar-thumb:hover, .md-body::-webkit-scrollbar-thumb:hover { background: #475569; }
+    @media (max-width: 920px) {
+      .reader-layout { grid-template-columns: 1fr; }
+      .doc-sidebar { height: auto; min-height: 0; max-height: 40vh; }
+      .md-reader { height: 75vh; }
+    }
     .md-body h1 { font-size: 1.55rem; margin: 0 0 14px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
     .md-body h2 { font-size: 1.25rem; margin: 24px 0 10px; color: var(--cyan); }
     .md-body h3 { font-size: 1.06rem; margin: 18px 0 8px; color: #f8fafc; }
@@ -1755,9 +1775,7 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
           const idx = codeSnippets.push(txt) - 1;
           box.innerHTML = `<div class="code-wrap"><div class="code-head"><span>${escHtml(ext)}</span><button class="copy-btn" onclick="copySnippet(${idx}, this)">Copiar</button></div><pre><code>${escHtml(txt)}</code></pre></div>`;
         }
-        if (document.getElementById('tab-kit').classList.contains('active')) {
-          box.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        box.scrollTop = 0;
       } catch (err) {
         box.innerHTML = `<div class="explain-card" style="border-color:var(--amber);">
           <strong>No se pudo leer <code>${escHtml(path)}</code> automáticamente.</strong><br>
