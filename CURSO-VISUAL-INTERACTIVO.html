@@ -294,6 +294,7 @@
         <button class="tab-btn" onclick="openTab('yaml', this)">3. Docker → K8s e Inspector YAML</button>
         <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads y Errores (3 Capas)</button>
         <button class="tab-btn" onclick="openTab('quiz', this)">5. Quiz K8s (8 Preguntas)</button>
+        <button class="tab-btn" onclick="openTab('prod', this)">6. Pruebas vs Prod (Cloud/On-Prem)</button>
       </div>
 
       <!-- TABS MEDIA & KIT -->
@@ -643,15 +644,72 @@
       <div id="quiz-container" style="display:grid; gap:16px;"></div>
     </section>
 
+    <section id="tab-prod" class="panel">
+      <div class="section-lead">
+        <strong>¿Cómo funciona esto en producción real?</strong> Kubernetes es software gratuito (<code>$0</code> licencia), y <code>minikube</code> jamás se usa en producción. Selecciona un entorno o juega con la calculadora para entender qué se paga por <strong>clúster</strong> vs por <strong>Worker</strong>.
+      </div>
+      <div class="filter-bar">
+        <button class="pill-btn active" onclick="pickEnv('local', this)">💻 Laptop (minikube)</button>
+        <button class="pill-btn" onclick="pickEnv('onprem', this)">🏢 On-Premise (kubeadm / Servidores)</button>
+        <button class="pill-btn" onclick="pickEnv('cloud', this)">☁️ Cloud (AWS EKS / Azure AKS / GKE)</button>
+      </div>
+      <div id="env-detail" class="explain-card" style="margin-top:0; margin-bottom:18px;"></div>
+
+      <div class="split-2">
+        <div class="box">
+          <h3>💸 Calculadora Visual: ¿Qué se cobra en Producción?</h3>
+          <div style="display:grid; gap:12px;">
+            <label style="font-size:0.86rem; color:var(--muted);">
+              Proveedor / Modalidad:
+              <select id="calc-prov" onchange="calcCloud()" style="width:100%; margin-top:4px; padding:8px; background:#090f1d; color:#fff; border:1px solid var(--border); border-radius:8px;">
+                <option value="eks">AWS EKS ($0.10/h ≈ $73/mes por Control Plane)</option>
+                <option value="aks-std">Azure AKS Standard ($0.10/h ≈ $73/mes con SLA)</option>
+                <option value="aks-free">Azure AKS Free Tier ($0 Control Plane, sin SLA)</option>
+                <option value="gke">Google Cloud GKE ($0.10/h; 1 crédito de $74.40/mes)</option>
+                <option value="onprem">On-Premise kubeadm ($0 licencia K8s; tus servidores)</option>
+              </select>
+            </label>
+            <label style="font-size:0.86rem; color:var(--muted);">
+              Estrategia de Clústeres (por qué existen los Namespaces):
+              <select id="calc-clusters" onchange="calcCloud()" style="width:100%; margin-top:4px; padding:8px; background:#090f1d; color:#fff; border:1px solid var(--border); border-radius:8px;">
+                <option value="1">1 Clúster compartido (dev + qa + prod con Namespaces)</option>
+                <option value="2" selected>2 Clústeres: 1 No-Prod (dev/qa) + 1 Prod (Recomendado)</option>
+                <option value="3">3 Clústeres separados (dev + qa + prod)</option>
+              </select>
+            </label>
+            <label style="font-size:0.86rem; color:var(--muted);">
+              Total de Nodos Workers (máquinas): <strong id="calc-nodes-lbl" style="color:var(--cyan);">4</strong>
+              <input id="calc-nodes" type="range" min="2" max="15" value="4" oninput="calcCloud()" style="width:100%; margin-top:4px;" />
+            </label>
+            <label style="font-size:0.86rem; color:var(--muted);">
+              Costo estimado por VM Worker (CPU/RAM):
+              <select id="calc-vm" onchange="calcCloud()" style="width:100%; margin-top:4px; padding:8px; background:#090f1d; color:#fff; border:1px solid var(--border); border-radius:8px;">
+                <option value="35">Pequeña (2 vCPU / 4 GB) ≈ $35 USD/mes</option>
+                <option value="70" selected>Mediana (2 vCPU / 8 GB) ≈ $70 USD/mes</option>
+                <option value="140">Grande (4 vCPU / 16 GB) ≈ $140 USD/mes</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="box">
+          <h3>📊 Desglose Mensual Estimado</h3>
+          <div id="calc-result"></div>
+          <div style="margin-top:14px; cursor:pointer;" onclick="switchBlock('media')">
+            <img src="./assets/08-pruebas-vs-onpremise-vs-cloud.jpg" alt="Pruebas vs On-Premise vs Cloud" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
     <section id="tab-gal" class="panel">
       <div class="section-lead">
-        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 7 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
+        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 8 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (7)</button>
+        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (8)</button>
         <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Docker (3)</button>
-        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (4)</button>
+        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (5)</button>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
@@ -1311,7 +1369,9 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       { cat: "k8s", src: "./assets/02-pelicula-kubectl-apply.jpg", title: "K8s 03 — La Película de kubectl apply (Pasos 1 a 8)",
         desc: "Úsala en Lección 12 para mostrar Control Plane vs Workers paso a paso y explicar Static Pods + kube-scheduler." },
       { cat: "k8s", src: "./assets/04-workloads-y-diagnostico-k8s.jpg", title: "K8s 04 — Los 4 Workloads y Diagnóstico en 3 Capas",
-        desc: "Úsala en Lección 13 y 16 como acordeón visual de Deployment/StatefulSet/DaemonSet/CronJob y errores comunes." }
+        desc: "Úsala en Lección 13 y 16 como acordeón visual de Deployment/StatefulSet/DaemonSet/CronJob y errores comunes." },
+      { cat: "k8s", src: "./assets/08-pruebas-vs-onpremise-vs-cloud.jpg", title: "K8s 05 — Pruebas (minikube) vs On-Premise vs Cloud (EKS/AKS/GKE)",
+        desc: "Úsala al explicar cómo pasa el curso a producción y cómo cobra la nube por Control Plane vs Workers." }
     ];
     let currentGallery = galleryData;
     let lbIndex = 0;
@@ -1367,7 +1427,8 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       { tag: "K8S", cls: "tag-ext", name: "K8S-01-CONTEXTO-Y-HERRAMIENTAS.md", desc: "Mapa de las 14+ herramientas y script sandbox_floci.sh." },
       { tag: "K8S", cls: "tag-ext", name: "K8S-02-DE-CERO-A-DOMINAR-S4-S5.md", desc: "S4 y S5 en orden lógico: película 8 pasos, Static Pods, PSS y Workloads." },
       { tag: "K8S", cls: "tag-ext", name: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 20 + puente S6–S8)." },
-      { tag: "K8S", cls: "tag-ext", name: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." }
+      { tag: "K8S", cls: "tag-ext", name: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." },
+      { tag: "K8S", cls: "tag-ext", name: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Qué se paga en AWS EKS / Azure AKS / GKE vs On-Premise y por qué minikube no va a prod." }
     ];
     document.getElementById('docs-links').innerHTML = docsList.map(d => `
       <a class="doc-link-card" href="${repoBase}${d.name}" target="_blank" rel="noopener">
@@ -1379,6 +1440,91 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
         <span style="color:var(--cyan); font-weight:700;">↗</span>
       </a>
     `).join('');
+
+    // ==================== TAB 6 K8S: PRUEBAS VS PROD ====================
+    const envDetails = {
+      local: `<strong>💻 Laptop / Pruebas (<code>minikube</code>, <code>kind</code>):</strong><br>
+        • <strong>Uso:</strong> Solo aprendizaje y pruebas locales. <strong>Nunca va a producción.</strong><br>
+        • <strong>Cómo corre:</strong> 1 o 3 contenedores Docker simulando nodos en tu PC. Si apagas tu laptop, todo se detiene.<br>
+        • <strong>Costo:</strong> <code>$0</code> (usa la RAM/CPU de tu computadora).`,
+      onprem: `<strong>🏢 Producción On-Premise (<code>kubeadm</code>, <code>k3s</code>, servidores propios):</strong><br>
+        • <strong>Control Plane:</strong> Tú instalas mínimo <strong>3 servidores maestros dedicados</strong> (con <em>taint</em> para no correr apps ahí y tener quórum de <code>etcd</code>).<br>
+        • <strong>Addons que tú mantienes:</strong> <code>MetalLB</code> (LoadBalancer local), NGINX Ingress, y almacenamiento como Longhorn/Ceph/NFS.<br>
+        • <strong>Costo:</strong> <code>$0</code> de licencia K8s; pagas tus servidores, luz, datacenter y operación de tu equipo (salvo plataformas pagas como OpenShift).`,
+      cloud: `<strong>☁️ Producción en Cloud (<code>AWS EKS</code>, <code>Azure AKS</code>, <code>Google GKE</code>):</strong><br>
+        • <strong>Control Plane:</strong> <strong>100% administrado por la nube.</strong> Ellos cuidan <code>apiserver</code>, <code>etcd</code> y parches (tú ni ves esos servidores ni haces SSH a <code>/etc/kubernetes/manifests</code>).<br>
+        • <strong>Workers & Addons:</strong> Pagas por las VMs Workers (o por Pod en Fargate/Autopilot). LoadBalancer (ELB/ALB) y discos (EBS/Azure Disk) ya vienen integrados sin MetalLB.<br>
+        • <strong>Costo:</strong> Tarifa fija por Clúster (Control Plane) + costo de VMs Workers + Discos + Red.`
+    };
+    function pickEnv(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#tab-prod .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('env-detail').innerHTML = envDetails[k];
+    }
+    pickEnv('local');
+
+    function calcCloud() {
+      const prov = document.getElementById('calc-prov').value;
+      const clusters = parseInt(document.getElementById('calc-clusters').value, 10);
+      const nodes = parseInt(document.getElementById('calc-nodes').value, 10);
+      const vmCost = parseInt(document.getElementById('calc-vm').value, 10);
+      document.getElementById('calc-nodes-lbl').textContent = nodes;
+
+      let cpPerCluster = 73;
+      let cpTotal = 0;
+      let cpNote = "";
+      if (prov === 'eks' || prov === 'aks-std') {
+        cpPerCluster = 73;
+        cpTotal = clusters * 73;
+        cpNote = `${clusters} × $73/mes ($0.10/h por clúster)`;
+      } else if (prov === 'aks-free') {
+        cpPerCluster = 0;
+        cpTotal = 0;
+        cpNote = "$0/mes (Free Tier sin SLA financiero; igual pagas Workers)";
+      } else if (prov === 'gke') {
+        cpPerCluster = 74.4;
+        cpTotal = Math.max(0, (clusters - 1) * 74.4);
+        cpNote = clusters === 1 ? "$0/mes (cubierto por crédito mensual de $74.40)" : `1 gratis por crédito + ${clusters - 1} × $74.40/mes`;
+      } else {
+        cpTotal = 0;
+        cpNote = "$0 licencia K8s (requiere 3 servidores maestros propios)";
+      }
+
+      const workersTotal = prov === 'onprem' ? 0 : nodes * vmCost;
+      const total = Math.round((cpTotal + workersTotal) * 100) / 100;
+
+      let tip = "";
+      if (prov === 'onprem') {
+        tip = "💡 En On-Premise no pagas por clúster ni por hora de VM en factura cloud, pero recuerda sumar hardware (mínimo 3 Control Planes + Workers), discos, red y horas de mantenimiento.";
+      } else if (clusters === 3) {
+        tip = "💡 <strong>Tip de ahorro:</strong> Con 3 clústeres separados pagas Control Plane × 3. Si combinas <code>dev</code> y <code>qa</code> en un solo clúster usando <strong>Namespaces + ResourceQuota</strong> (y en AKS puedes usar Free para no-prod), reduces costos sin perder aislamiento.";
+      } else {
+        tip = "💡 <strong>Nota real:</strong> En producción también se suman discos persistentes (PVC/EBS), LoadBalancers e IP públicas, y transferencia de red.";
+      }
+
+      document.getElementById('calc-result').innerHTML = `
+        <div class="explain-card" style="margin-top:0;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span>Control Plane (por Clúster):</span>
+            <strong style="color:var(--amber);">$${cpTotal.toFixed(0)} USD/mes</strong>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;">${cpNote}</div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span>Workers (${nodes} nodos):</span>
+            <strong style="color:var(--cyan);">${prov === 'onprem' ? 'Hardware propio' : '$' + workersTotal + ' USD/mes'}</strong>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;">
+          <div style="display:flex; justify-content:space-between; font-size:1.1rem;">
+            <strong>Total estimado Cloud:</strong>
+            <strong style="color:var(--emerald);">${prov === 'onprem' ? '$0 licencia K8s' : '$' + total.toFixed(0) + ' USD/mes'}</strong>
+          </div>
+        </div>
+        <div class="explain-card">${tip}</div>
+      `;
+    }
+    calcCloud();
   </script>
 </body>
 </html>

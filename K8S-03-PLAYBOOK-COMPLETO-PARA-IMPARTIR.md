@@ -15,6 +15,7 @@ Para evitar mezclar dos repositorios distintos (como pasó con `flota-*` vs `dem
 - **Namespaces:** `demo-dev`, `demo-qa`, `demo-prod`. *(Equivale a `flota-dev`, `flota-qa`, `flota-prod`).*
 - **Imagen de ejemplo universal:** `nginxinc/nginx-unprivileged:1.27-alpine` (puerto interno **`8080`**, corre como usuario no-root `101`, así que pasa `PSS restricted` sin fallar; si tus alumnos ya construyeron su propia imagen `demo-segura:v1` del Bloque 1 en puerto `8000`, pueden cargarla con `minikube image load demo-segura:v1 -p mi-cluster`).
 - **Manifiestos listos:** Ejecutables directamente desde [`./practicas/02-kubernetes/`](./practicas/02-kubernetes/) y comentados línea por línea en [`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md). Scripts del clúster en [`./practicas/00-entorno/`](./practicas/00-entorno/).
+- **Pruebas vs Producción (On-Premise y Cloud):** Guía y calculadora de costos (`AWS EKS`, `Azure AKS`, `GKE` vs `kubeadm` vs `minikube`) en [`K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md).
 
 ---
 

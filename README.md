@@ -35,7 +35,7 @@ kubectl apply -f 01-deployment-service.yaml
    - **☸️ Bloque 2 (Kubernetes):** Mapa de las 14 herramientas, película animada paso a paso de `kubectl apply` (+ experimento `kube-scheduler` y bloqueo `PSS restricted`), traductor Docker → K8s e Inspector YAML, selector de Workloads + errores en 3 capas, y Quiz K8s.
    - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 7 infografías y enlaces directos a todo el kit.
 
-2. **7 Infografías en `./assets/`** (integradas en los documentos y listas para diapositivas):
+2. **8 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
    - Docker:
      - [`05-docker-engine-y-ciclo-vida.jpg`](./assets/05-docker-engine-y-ciclo-vida.jpg)
      - [`06-dockerfile-multistage-y-seguridad.jpg`](./assets/06-dockerfile-multistage-y-seguridad.jpg)
@@ -45,6 +45,7 @@ kubectl apply -f 01-deployment-service.yaml
      - [`02-pelicula-kubectl-apply.jpg`](./assets/02-pelicula-kubectl-apply.jpg)
      - [`03-puente-docker-a-kubernetes.jpg`](./assets/03-puente-docker-a-kubernetes.jpg)
      - [`04-workloads-y-diagnostico-k8s.jpg`](./assets/04-workloads-y-diagnostico-k8s.jpg)
+     - [`08-pruebas-vs-onpremise-vs-cloud.jpg`](./assets/08-pruebas-vs-onpremise-vs-cloud.jpg)
 
 ---
 
@@ -65,6 +66,7 @@ kubectl apply -f 01-deployment-service.yaml
 2. **[`K8S-02-DE-CERO-A-DOMINAR-S4-S5.md`](./K8S-02-DE-CERO-A-DOMINAR-S4-S5.md)** — Reconstrucción en orden lógico de todo `S4` y `S5`: puente Compose→K8s, película en 8 pasos de `kubectl apply`, misterios de `Static Pods` y `kube-scheduler`, `jsonpath` sin miedo, diagnóstico en 3 capas, `ResourceQuota`/`LimitRange`, la trampa de `nginx` vs `PSS restricted`, `PDB`, Workloads y prueba de fuego.
 3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 20 (incluyendo puente hacia `ConfigMap`/`Secret`, `Ingress`/`MetalLB`, `Probes`/`Rollbacks`, `PV`/`PVC`/`StorageClass`) y acordeón de emergencias en vivo.
 4. **[`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md)** — Manifiestos YAML `00` a `06` comentados línea por línea y compatibles con `PSS restricted` y `ResourceQuota`.
+5. **[`K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md)** — Por qué `minikube` no va a producción, cómo cobra la nube (`AWS EKS`, `Azure AKS`, `GKE`) por Control Plane vs Workers, On-Premise (`kubeadm`), y cómo los `Namespaces` ahorran dinero.
 
 ---
 
