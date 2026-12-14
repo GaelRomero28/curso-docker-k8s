@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Curso Completo Docker & Kubernetes — Guía Visual Interactiva</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -265,6 +266,56 @@
     .wl-card { background: var(--card); border: 2px solid var(--border); border-radius: 10px; padding: 14px; opacity: 0.55; transition: all 0.2s; }
     .wl-card.winner { opacity: 1; border-color: var(--emerald); background: rgba(16,185,129,0.1); transform: translateY(-2px); }
     code { color: #7dd3fc; font-family: ui-monospace, Consolas, monospace; font-size: 0.9em; }
+
+    /* Markdown Reader */
+    .reader-layout { display: grid; grid-template-columns: 310px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 920px) { .reader-layout { grid-template-columns: 1fr; } }
+    .doc-sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; max-height: 76vh; overflow-y: auto; }
+    .doc-item {
+      display: block; width: 100%; text-align: left; background: var(--card); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; margin-bottom: 7px; cursor: pointer;
+    }
+    .doc-item:hover { border-color: var(--cyan); background: var(--card-hover); }
+    .doc-item.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+    .md-reader { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 0; }
+    .md-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 12px 16px; background: #0d1526; border-bottom: 1px solid var(--border);
+    }
+    .md-body { padding: 22px; font-size: 0.95rem; color: #e2e8f0; overflow-x: auto; }
+    .md-body h1 { font-size: 1.55rem; margin: 0 0 14px; color: #fff; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .md-body h2 { font-size: 1.25rem; margin: 24px 0 10px; color: var(--cyan); }
+    .md-body h3 { font-size: 1.06rem; margin: 18px 0 8px; color: #f8fafc; }
+    .md-body h4 { font-size: 0.96rem; margin: 14px 0 6px; color: #cbd5e1; }
+    .md-body p { margin: 10px 0; }
+    .md-body ul, .md-body ol { margin: 10px 0 12px 22px; }
+    .md-body li { margin: 5px 0; }
+    .md-body hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .md-body blockquote, .md-body aside {
+      background: rgba(56, 189, 248, 0.08); border-left: 4px solid var(--cyan);
+      padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; color: #e0f2fe;
+    }
+    .md-body table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.87rem; display: block; overflow-x: auto; }
+    .md-body th, .md-body td { border: 1px solid var(--border); padding: 8px 11px; text-align: left; }
+    .md-body th { background: #1e293b; color: #fff; }
+    .md-body tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+    .md-body a { color: var(--cyan); text-decoration: underline; cursor: pointer; }
+    .md-body details { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 10px 14px; margin: 12px 0; }
+    .md-body summary { font-weight: 700; cursor: pointer; color: var(--emerald); }
+    .md-img { max-width: 100%; border-radius: 10px; border: 1px solid var(--border); margin: 12px 0; cursor: zoom-in; display: block; }
+    .code-wrap { position: relative; margin: 12px 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #070b14; }
+    .code-head {
+      display: flex; justify-content: space-between; align-items: center; padding: 6px 12px;
+      background: #111827; border-bottom: 1px solid var(--border); font-size: 0.75rem; color: var(--muted);
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .copy-btn {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      padding: 3px 9px; border-radius: 6px; font-size: 0.73rem; cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .code-wrap pre { padding: 12px 14px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.83rem; color: #e2e8f0; margin: 0; }
+    .mermaid-box { background: #0b1324; border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin: 12px 0; overflow-x: auto; text-align: center; }
   </style>
 </head>
 <body>
@@ -715,33 +766,44 @@
     </section>
 
     <section id="tab-kit" class="panel">
-      <div class="section-lead">
-        <strong>Todo el curso en tu repositorio:</strong> Clona el repositorio en WSL2 / Linux para correr todas las prácticas de <code>practicas/</code> sin copiar código a mano, o abre cualquier guía completa directamente en GitHub.
+      <div class="section-lead" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <span><strong>Lector Directo de Guías y Código:</strong> Selecciona cualquier guía (<code>.md</code>) o plantilla ejecutable (<code>practicas/</code>) para leerla renderizada aquí mismo sin salir de la página.</span>
+        <button class="btn" onclick="toggleQuickClone()">💻 Ver comandos git clone</button>
       </div>
-      <div class="split-2">
-        <div class="box">
-          <h3>💻 Comandos para Prácticas en Vivo (WSL2 / Linux)</h3>
-          <div class="terminal" style="margin-top:0;"><span class="term-cmd"># 1. Clonar el curso completo en tu carpeta home</span>
-cd ~ && git clone https://github.com/GaelRomero28/curso-docker-k8s.git
-cd curso-docker-k8s
-
-<span class="term-cmd"># 2. Verificar entorno (WSL2, systemd, Docker, kubectl, minikube)</span>
+      <div id="quick-clone-box" class="terminal" style="display:none; margin-bottom:16px;"><span class="term-cmd"># 1. Clonar el curso completo en WSL2 / Linux</span>
+cd ~ && git clone https://github.com/GaelRomero28/curso-docker-k8s.git && cd curso-docker-k8s
+<span class="term-cmd"># 2. Verificar entorno</span>
 bash practicas/00-entorno/verificar-entorno.sh
+<span class="term-cmd"># 3. Docker</span>
+cd practicas/01-docker && docker compose -f compose.endurecido.yaml up -d --build
+<span class="term-cmd"># 4. Kubernetes</span>
+cd ../00-entorno && bash crear-cluster.sh mi-cluster && cd ../02-kubernetes && kubectl apply -f 00-namespaces-cuotas.yaml</div>
 
-<span class="term-cmd"># 3. Prácticas Bloque 1: Docker & Compose</span>
-cd practicas/01-docker
-docker build -f Dockerfile.seguro -t demo-segura:v1 .
-docker compose -f compose.endurecido.yaml up -d --build
-
-<span class="term-cmd"># 4. Prácticas Bloque 2: Clúster Kubernetes 3 nodos</span>
-cd ../00-entorno && bash crear-cluster.sh mi-cluster
-cd ../02-kubernetes
-kubectl apply -f 00-namespaces-cuotas.yaml
-kubectl apply -f 01-deployment-service.yaml</div>
-        </div>
-        <div class="box">
-          <h3>📚 Ruta de Lectura Completa (GitHub)</h3>
+      <div class="reader-layout">
+        <div class="doc-sidebar">
+          <div class="filter-bar" style="margin-bottom:10px;">
+            <button class="pill-btn active" onclick="filterDocs('all', this)">Todo</button>
+            <button class="pill-btn" onclick="filterDocs('DOCKER', this)">Docker</button>
+            <button class="pill-btn" onclick="filterDocs('K8S', this)">K8s</button>
+            <button class="pill-btn" onclick="filterDocs('CODE', this)">Código</button>
+          </div>
           <div id="docs-links"></div>
+        </div>
+
+        <div class="md-reader">
+          <div class="md-toolbar">
+            <div>
+              <strong id="reader-title" style="color:#fff; font-size:0.95rem;">Selecciona un documento</strong>
+              <div id="reader-path" style="font-size:0.76rem; color:var(--muted); font-family:ui-monospace,Consolas,monospace;"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn" onclick="copyCurrentDoc(this)">📋 Copiar fuente</button>
+              <a id="reader-gh-link" class="btn primary" href="https://github.com/GaelRomero28/curso-docker-k8s" target="_blank" rel="noopener" style="text-decoration:none;">Ver en GitHub ↗</a>
+            </div>
+          </div>
+          <div id="reader-content" class="md-body">
+            <p style="color:var(--muted);">Cargando guía...</p>
+          </div>
         </div>
       </div>
     </section>
@@ -1417,29 +1479,308 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
     });
 
     const repoBase = "https://github.com/GaelRomero28/curso-docker-k8s/blob/main/";
-    const docsList = [
-      { tag: "BASES", cls: "tag-base", name: "M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md", desc: "WSL2, terminal, IPs, puertos y YAML desde cero." },
-      { tag: "BASES", cls: "tag-base", name: "GLOSARIO-DOCKER-K8S-DESDE-CERO.md", desc: "Diccionario en español simple de todos los términos." },
-      { tag: "DOCKER", cls: "tag-addon", name: "DOCKER-01-CONTEXTO-Y-ARQUITECTURA.md", desc: "VM vs Contenedor, namespaces/cgroups y motor docker run." },
-      { tag: "DOCKER", cls: "tag-addon", name: "DOCKER-02-DE-CERO-A-DOMINAR-S1-S3.md", desc: "Capas, Dockerfile seguro, Multi-stage, redes, volúmenes y Compose." },
-      { tag: "DOCKER", cls: "tag-addon", name: "DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion para dar clase de Docker (Lecciones 0 a 8)." },
-      { tag: "DOCKER", cls: "tag-addon", name: "DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md", desc: "Código comentado línea por línea de practicas/01-docker." },
-      { tag: "K8S", cls: "tag-ext", name: "K8S-01-CONTEXTO-Y-HERRAMIENTAS.md", desc: "Mapa de las 14+ herramientas y script sandbox_floci.sh." },
-      { tag: "K8S", cls: "tag-ext", name: "K8S-02-DE-CERO-A-DOMINAR-S4-S5.md", desc: "S4 y S5 en orden lógico: película 8 pasos, Static Pods, PSS y Workloads." },
-      { tag: "K8S", cls: "tag-ext", name: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 20 + puente S6–S8)." },
-      { tag: "K8S", cls: "tag-ext", name: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." },
-      { tag: "K8S", cls: "tag-ext", name: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Qué se paga en AWS EKS / Azure AKS / GKE vs On-Premise y por qué minikube no va a prod." }
+    const rawBase = "https://raw.githubusercontent.com/GaelRomero28/curso-docker-k8s/main/";
+    let docsList = [
+      { tag: "INICIO", cls: "tag-core", path: "README.md", desc: "Portada y ruta de lectura completa." },
+      { tag: "BASES", cls: "tag-base", path: "M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md", desc: "WSL2, terminal, IPs, puertos y YAML desde cero." },
+      { tag: "BASES", cls: "tag-base", path: "GLOSARIO-DOCKER-K8S-DESDE-CERO.md", desc: "Diccionario en español simple de todos los términos." },
+      { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-01-CONTEXTO-Y-ARQUITECTURA.md", desc: "VM vs Contenedor, namespaces/cgroups y motor docker run." },
+      { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-02-DE-CERO-A-DOMINAR-S1-S3.md", desc: "Capas, Dockerfile seguro, Multi-stage, redes, volúmenes y Compose." },
+      { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion para dar clase de Docker (Lecciones 0 a 8)." },
+      { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md", desc: "Código comentado línea por línea de practicas/01-docker." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-01-CONTEXTO-Y-HERRAMIENTAS.md", desc: "Mapa de las 14+ herramientas y script sandbox_floci.sh." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-02-DE-CERO-A-DOMINAR-S4-S5.md", desc: "S4 y S5 en orden lógico: película 8 pasos, Static Pods, PSS y Workloads." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 20 + puente S6–S8)." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Costos y arquitectura: minikube vs On-Premise vs EKS/AKS/GKE." },
+      { tag: "EXTRA", cls: "tag-future", path: "S1-S3-DOCKER-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Docker)." },
+      { tag: "EXTRA", cls: "tag-future", path: "S4-S5-KUBERNETES-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Kubernetes)." },
+      { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/00-entorno/crear-cluster.sh", desc: "Script transparente para crear mi-cluster (3 nodos)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/app.py", desc: "API Flask de ejemplo (/healthz y /api/unidades)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/Dockerfile.seguro", desc: "Dockerfile multi-stage con wheels y USER 10001." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/compose.endurecido.yaml", desc: "Docker Compose con redes aisladas y read_only." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/00-namespaces-cuotas.yaml", desc: "Namespaces + PSS restricted + ResourceQuota + LimitRange." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/01-deployment-service.yaml", desc: "Deployment no-root + Probes + Service ClusterIP." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/03-workloads.yaml", desc: "StatefulSet Postgres + DaemonSet + CronJob." }
     ];
-    document.getElementById('docs-links').innerHTML = docsList.map(d => `
-      <a class="doc-link-card" href="${repoBase}${d.name}" target="_blank" rel="noopener">
-        <div>
-          <span class="tag ${d.cls}" style="margin-right:8px;">${d.tag}</span>
-          <strong style="font-size:0.88rem;">${d.name}</strong>
-          <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">${d.desc}</div>
-        </div>
-        <span style="color:var(--cyan); font-weight:700;">↗</span>
-      </a>
-    `).join('');
+
+    let activeDocCat = 'all';
+    let currentDocPath = 'README.md';
+    let currentDocRaw = '';
+    const codeSnippets = [];
+
+    function toggleQuickClone() {
+      const box = document.getElementById('quick-clone-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function filterDocs(cat, btn) {
+      activeDocCat = cat;
+      if (btn) {
+        document.querySelectorAll('#tab-kit .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      renderDocsList();
+    }
+
+    function renderDocsList() {
+      const items = activeDocCat === 'all' ? docsList : docsList.filter(d => d.tag === activeDocCat);
+      document.getElementById('docs-links').innerHTML = items.map(d => `
+        <button class="doc-item ${d.path === currentDocPath ? 'active' : ''}" onclick="loadDoc('${d.path}')">
+          <div style="display:flex; align-items:center; gap:6px; margin-bottom:3px;">
+            <span class="tag ${d.cls}">${d.tag}</span>
+            <strong style="font-size:0.81rem; word-break:break-word;">${d.path.split('/').pop()}</strong>
+          </div>
+          <div style="font-size:0.76rem; color:var(--muted);">${d.desc}</div>
+        </button>
+      `).join('');
+    }
+
+    function escHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function inlineFormat(txt) {
+      const codes = [];
+      let out = txt.replace(/`([^`]+)`/g, (_, c) => {
+        codes.push(`<code>${escHtml(c)}</code>`);
+        return `@@ICODE_${codes.length - 1}@@`;
+      });
+      out = escHtml(out);
+      out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+        const cleanSrc = src.startsWith('./') || src.startsWith('assets/') ? src : src;
+        return `<img class="md-img" src="${cleanSrc}" alt="${alt}" onclick="openLightboxUrl('${cleanSrc}', '${alt.replace(/'/g, "\\'")}')">`;
+      });
+      out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
+        if (href.startsWith('./') && (href.endsWith('.md') || href.includes('.md#'))) {
+          const clean = href.replace(/^\.\//, '').split('#')[0];
+          return `<a href="#${clean}" onclick="event.preventDefault(); loadDoc('${clean}')">${label}</a>`;
+        }
+        return `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+      });
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      out = out.replace(/@@ICODE_(\d+)@@/g, (_, i) => codes[Number(i)]);
+      return out;
+    }
+
+    function renderMarkdown(md) {
+      codeSnippets.length = 0;
+      const lines = md.replace(/\r\n/g, '\n').split('\n');
+      let html = '';
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+
+        // Code fence
+        const fence = line.match(/^```([\w-]*)/);
+        if (fence) {
+          const lang = (fence[1] || 'text').toLowerCase();
+          i++;
+          const buf = [];
+          while (i < lines.length && !lines[i].startsWith('```')) {
+            buf.push(lines[i]);
+            i++;
+          }
+          i++;
+          const rawCode = buf.join('\n');
+          if (lang === 'mermaid') {
+            html += `<div class="mermaid-box"><div class="mermaid">${escHtml(rawCode)}</div></div>`;
+          } else {
+            const idx = codeSnippets.push(rawCode) - 1;
+            html += `<div class="code-wrap"><div class="code-head"><span>${escHtml(lang)}</span><button class="copy-btn" onclick="copySnippet(${idx}, this)">Copiar</button></div><pre><code>${escHtml(rawCode)}</code></pre></div>`;
+          }
+          continue;
+        }
+
+        // Raw HTML blocks we intentionally use (<details>, </details>, <summary>, <aside>, </aside>)
+        if (/^<\/?(details|summary|aside)(\s|>|$)/i.test(line.trim())) {
+          if (line.trim().startsWith('<summary>')) {
+            html += line.trim();
+          } else if (/^<\/?aside>/i.test(line.trim())) {
+            html += line.trim().startsWith('</') ? '</aside>' : '<aside>';
+          } else {
+            html += line.trim();
+          }
+          i++;
+          continue;
+        }
+
+        // Blank
+        if (!line.trim()) { i++; continue; }
+
+        // HR
+        if (/^---+$/.test(line.trim())) { html += '<hr>'; i++; continue; }
+
+        // Heading
+        const hd = line.match(/^(#{1,4})\s+(.*)$/);
+        if (hd) {
+          const lvl = hd[1].length;
+          html += `<h${lvl}>${inlineFormat(hd[2])}</h${lvl}>`;
+          i++;
+          continue;
+        }
+
+        // Blockquote
+        if (line.startsWith('>')) {
+          const qLines = [];
+          while (i < lines.length && lines[i].startsWith('>')) {
+            qLines.push(lines[i].replace(/^>\s?/, ''));
+            i++;
+          }
+          html += `<blockquote>${qLines.map(l => inlineFormat(l)).join('<br>')}</blockquote>`;
+          continue;
+        }
+
+        // Table
+        if (line.includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
+          const parseRow = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+          const headers = parseRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].includes('|') && lines[i].trim()) {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          html += `<table><thead><tr>${headers.map(h => `<th>${inlineFormat(h)}</th>`).join('')}</tr></thead><tbody>`;
+          html += rows.map(r => `<tr>${r.map(c => `<td>${inlineFormat(c)}</td>`).join('')}</tr>`).join('');
+          html += `</tbody></table>`;
+          continue;
+        }
+
+        // Unordered list
+        if (/^\s*[-*]\s+/.test(line)) {
+          html += '<ul>';
+          while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+            let item = lines[i].replace(/^\s*[-*]\s+/, '');
+            item = item.replace(/^\[ \]\s*/, '⬜ ').replace(/^\[x\]\s*/i, '✅ ');
+            html += `<li>${inlineFormat(item)}</li>`;
+            i++;
+          }
+          html += '</ul>';
+          continue;
+        }
+
+        // Ordered list
+        if (/^\s*\d+\.\s+/.test(line)) {
+          html += '<ol>';
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            const item = lines[i].replace(/^\s*\d+\.\s+/, '');
+            html += `<li>${inlineFormat(item)}</li>`;
+            i++;
+          }
+          html += '</ol>';
+          continue;
+        }
+
+        // Paragraph
+        const pLines = [];
+        while (
+          i < lines.length && lines[i].trim() &&
+          !/^(#{1,4}\s|```|>|---+$|\s*[-*]\s|\s*\d+\.\s|<\/?(details|summary|aside))/i.test(lines[i]) &&
+          !(lines[i].includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1]))
+        ) {
+          pLines.push(lines[i]);
+          i++;
+        }
+        html += `<p>${pLines.map(l => inlineFormat(l)).join(' ')}</p>`;
+      }
+      return html;
+    }
+
+    function copySnippet(idx, btn) {
+      navigator.clipboard.writeText(codeSnippets[idx]).then(() => {
+        const old = btn.textContent;
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+
+    function copyCurrentDoc(btn) {
+      if (!currentDocRaw) return;
+      navigator.clipboard.writeText(currentDocRaw).then(() => {
+        const old = btn.textContent;
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    }
+
+    function openLightboxUrl(src, title) {
+      document.getElementById('lb-img').src = src;
+      document.getElementById('lb-title').textContent = title || src;
+      document.getElementById('lb-desc').textContent = '';
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    async function fetchTextWithFallback(path) {
+      try {
+        const res = await fetch('./' + path);
+        if (res.ok) return await res.text();
+      } catch (_) {}
+      const rawRes = await fetch(rawBase + path);
+      if (!rawRes.ok) throw new Error('HTTP ' + rawRes.status);
+      return await rawRes.text();
+    }
+
+    async function loadDoc(path) {
+      currentDocPath = path;
+      renderDocsList();
+      document.getElementById('reader-title').textContent = path.split('/').pop();
+      document.getElementById('reader-path').textContent = path;
+      document.getElementById('reader-gh-link').href = repoBase + path;
+      const box = document.getElementById('reader-content');
+      box.innerHTML = '<p style="color:var(--muted);">Cargando documento...</p>';
+
+      try {
+        const txt = await fetchTextWithFallback(path);
+        currentDocRaw = txt;
+        if (path.endsWith('.md')) {
+          box.innerHTML = renderMarkdown(txt);
+          if (window.mermaid) {
+            try {
+              window.mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+              await window.mermaid.run({ nodes: box.querySelectorAll('.mermaid') });
+            } catch (_) {}
+          }
+        } else {
+          const ext = path.split('.').pop();
+          const idx = codeSnippets.push(txt) - 1;
+          box.innerHTML = `<div class="code-wrap"><div class="code-head"><span>${escHtml(ext)}</span><button class="copy-btn" onclick="copySnippet(${idx}, this)">Copiar</button></div><pre><code>${escHtml(txt)}</code></pre></div>`;
+        }
+        if (document.getElementById('tab-kit').classList.contains('active')) {
+          box.parentElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } catch (err) {
+        box.innerHTML = `<div class="explain-card" style="border-color:var(--amber);">
+          <strong>No se pudo leer <code>${escHtml(path)}</code> automáticamente.</strong><br>
+          Si abriste este archivo HTML directo con doble clic (<code>file:///</code>) y sin conexión a internet, los navegadores bloquean leer otros archivos locales por seguridad.<br><br>
+          • <strong>En la web pública:</strong> Ábrelo en <a href="https://gaelromero28.github.io/curso-docker-k8s/" target="_blank" rel="noopener">GitHub Pages</a>.<br>
+          • <strong>Offline en tu PC:</strong> Ejecuta <code>python -m http.server 8000</code> en la carpeta del curso y abre <code>http://localhost:8000</code>.
+        </div>`;
+      }
+    }
+
+    async function discoverExtraDocs() {
+      try {
+        const res = await fetch('./docs-manifest.json');
+        if (!res.ok) return;
+        const manifest = await res.json();
+        const known = new Set(docsList.map(d => d.path));
+        (manifest.files || []).forEach(f => {
+          if (!known.has(f)) {
+            const isCode = f.startsWith('practicas/');
+            const tag = isCode ? 'CODE' : (f.startsWith('DOCKER') ? 'DOCKER' : (f.startsWith('K8S') ? 'K8S' : 'EXTRA'));
+            const cls = tag === 'DOCKER' ? 'tag-addon' : (tag === 'K8S' ? 'tag-ext' : 'tag-future');
+            docsList.push({ tag, cls, path: f, desc: 'Archivo detectado automáticamente en el repositorio.' });
+          }
+        });
+        renderDocsList();
+      } catch (_) {}
+    }
+
+    renderDocsList();
+    discoverExtraDocs().then(() => loadDoc('README.md'));
 
     // ==================== TAB 6 K8S: PRUEBAS VS PROD ====================
     const envDetails = {
