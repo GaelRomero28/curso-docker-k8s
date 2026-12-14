@@ -1,0 +1,56 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-demo123}
+      POSTGRES_DB: appdb
+    volumes:
+      - datos_db:/var/lib/postgresql/data
+    networks:
+      - red-backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U appuser -d appdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.50"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.seguro
+    user: "10001"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APP_ENV: "compose-endurecido"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18080:8000"
+    networks:
+      - red-frontend
+      - red-backend
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+          cpus: "0.25"
+
+networks:
+  red-frontend:
+    driver: bridge
+  red-backend:
+    driver: bridge
+
+volumes:
+  datos_db:

@@ -6,7 +6,7 @@
 
 ## Convención Unificada del Bloque 1
 
-- **Carpeta de trabajo local:** `~/docker-practica/` (con los archivos listos de [`DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md`](./DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md)).
+- **Carpeta de trabajo local:** [`./practicas/01-docker/`](./practicas/01-docker/) (archivos ejecutables listos en este repo, comentados línea por línea en [`DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md`](./DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md)). Scripts de entorno en [`./practicas/00-entorno/`](./practicas/00-entorno/).
 - **Imagen segura de clase:** `demo-segura:v1` (Python + Flask/Gunicorn escuchando en `0.0.0.0:8000`, `USER 10001`). *(Equivale a `flota-api:segura` en tu curso de oficina).*
 - **Puertos de prueba:** En tu laptop `18080:8000` (y `80:80` para el proxy NGINX).
 - **Redes y volumen:** `red-frontend`, `red-backend`, volumen `datos_db`. *(Equivalen a `fa-frontend`, `fa-backend` y `pgdata`).*

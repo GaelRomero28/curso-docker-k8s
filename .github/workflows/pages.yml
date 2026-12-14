@@ -27,6 +27,7 @@ jobs:
           cp CURSO-VISUAL-INTERACTIVO.html _site/index.html
           cp CURSO-VISUAL-INTERACTIVO.html _site/CURSO-VISUAL-INTERACTIVO.html
           cp -r assets _site/assets
+          cp -r practicas _site/practicas
           cp *.md _site/
 
       - name: Configurar GitHub Pages

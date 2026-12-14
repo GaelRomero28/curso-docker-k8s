@@ -67,6 +67,30 @@
     }
     .block-btn.active { background: var(--cyan); color: #0b1120; }
     .block-btn.k8s.active { background: var(--violet); color: #0b1120; }
+    .block-btn.media.active { background: var(--emerald); color: #0b1120; }
+
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .gallery-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+      display: flex; flex-direction: column;
+    }
+    .gallery-card:hover { transform: translateY(-2px); border-color: var(--emerald); }
+    .gallery-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #070b14; }
+    .gallery-meta { padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(5, 8, 15, 0.94); padding: 20px;
+      flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 80vh; border-radius: 10px; border: 1px solid var(--border); object-fit: contain; }
+    .doc-link-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 8px; text-decoration: none; color: var(--text);
+    }
+    .doc-link-card:hover { border-color: var(--cyan); background: var(--card-hover); }
 
     .badge-top {
       font-size: 0.75rem;
@@ -251,6 +275,7 @@
         <div class="block-switcher">
           <button class="block-btn active" id="blk-docker" onclick="switchBlock('docker')">🐳 Bloque 1: Docker (S1–S3)</button>
           <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S5+)</button>
+          <button class="block-btn media" id="blk-media" onclick="switchBlock('media')">🖼️ Láminas y Guías</button>
         </div>
       </div>
 
@@ -269,6 +294,12 @@
         <button class="tab-btn" onclick="openTab('yaml', this)">3. Docker → K8s e Inspector YAML</button>
         <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads y Errores (3 Capas)</button>
         <button class="tab-btn" onclick="openTab('quiz', this)">5. Quiz K8s (8 Preguntas)</button>
+      </div>
+
+      <!-- TABS MEDIA & KIT -->
+      <div class="tabs hidden" id="tabs-media">
+        <button class="tab-btn" onclick="openTab('gal', this)">1. Galería de Infografías (Proyector)</button>
+        <button class="tab-btn" onclick="openTab('kit', this)">2. Guías Escritas y Kit Práctico</button>
       </div>
     </div>
   </header>
@@ -611,14 +642,74 @@
       </div>
       <div id="quiz-container" style="display:grid; gap:16px;"></div>
     </section>
+
+    <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
+    <section id="tab-gal" class="panel">
+      <div class="section-lead">
+        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 7 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
+      </div>
+      <div class="filter-bar">
+        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (7)</button>
+        <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Docker (3)</button>
+        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (4)</button>
+      </div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+
+    <section id="tab-kit" class="panel">
+      <div class="section-lead">
+        <strong>Todo el curso en tu repositorio:</strong> Clona el repositorio en WSL2 / Linux para correr todas las prácticas de <code>practicas/</code> sin copiar código a mano, o abre cualquier guía completa directamente en GitHub.
+      </div>
+      <div class="split-2">
+        <div class="box">
+          <h3>💻 Comandos para Prácticas en Vivo (WSL2 / Linux)</h3>
+          <div class="terminal" style="margin-top:0;"><span class="term-cmd"># 1. Clonar el curso completo en tu carpeta home</span>
+cd ~ && git clone https://github.com/GaelRomero28/curso-docker-k8s.git
+cd curso-docker-k8s
+
+<span class="term-cmd"># 2. Verificar entorno (WSL2, systemd, Docker, kubectl, minikube)</span>
+bash practicas/00-entorno/verificar-entorno.sh
+
+<span class="term-cmd"># 3. Prácticas Bloque 1: Docker & Compose</span>
+cd practicas/01-docker
+docker build -f Dockerfile.seguro -t demo-segura:v1 .
+docker compose -f compose.endurecido.yaml up -d --build
+
+<span class="term-cmd"># 4. Prácticas Bloque 2: Clúster Kubernetes 3 nodos</span>
+cd ../00-entorno && bash crear-cluster.sh mi-cluster
+cd ../02-kubernetes
+kubectl apply -f 00-namespaces-cuotas.yaml
+kubectl apply -f 01-deployment-service.yaml</div>
+        </div>
+        <div class="box">
+          <h3>📚 Ruta de Lectura Completa (GitHub)</h3>
+          <div id="docs-links"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <div class="lightbox" id="lightbox" onclick="if(event.target.id==='lightbox') closeLightbox()">
+    <div style="display:flex; justify-content:space-between; align-items:center; width:100%; max-width:1100px; gap:12px;">
+      <strong id="lb-title" style="color:#fff; font-size:1rem;"></strong>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" onclick="navLightbox(-1)">◀ Anterior</button>
+        <button class="btn" onclick="navLightbox(1)">Siguiente ▶</button>
+        <button class="btn primary" onclick="closeLightbox()">✕ Cerrar (Esc)</button>
+      </div>
+    </div>
+    <img id="lb-img" src="" alt="Infografia ampliada" />
+    <div id="lb-desc" style="color:#cbd5e1; font-size:0.9rem; max-width:960px; text-align:center;"></div>
+  </div>
+
   <script>
-    function switchBlock(blk, btn) {
+    function switchBlock(blk) {
       document.getElementById('blk-docker').classList.toggle('active', blk === 'docker');
       document.getElementById('blk-k8s').classList.toggle('active', blk === 'k8s');
+      document.getElementById('blk-media').classList.toggle('active', blk === 'media');
       document.getElementById('tabs-docker').classList.toggle('hidden', blk !== 'docker');
       document.getElementById('tabs-k8s').classList.toggle('hidden', blk !== 'k8s');
+      document.getElementById('tabs-media').classList.toggle('hidden', blk !== 'media');
       const firstBtn = document.querySelector(`#tabs-${blk} .tab-btn`);
       firstBtn.click();
     }
@@ -1204,6 +1295,90 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
     }
     function answerQuiz(qi, oi) { quizAnswered[qi] = oi; renderQuiz(); }
     renderQuiz();
+
+    // ==================== BLOQUE 3: GALERIA Y GUÍAS ====================
+    const galleryData = [
+      { cat: "docker", src: "./assets/05-docker-engine-y-ciclo-vida.jpg", title: "Docker 01 — Cómo funciona docker run y Ciclo de Vida",
+        desc: "Úsala en Lección 2 y 3 para explicar CLI → dockerd → containerd+shim → runC y las capas lowerdir/upperdir." },
+      { cat: "docker", src: "./assets/06-dockerfile-multistage-y-seguridad.jpg", title: "Docker 02 — Dockerfile Seguro, Caché y Multi-stage",
+        desc: "Úsala en Lección 4 y 5 para explicar la regla de caché de capas y construir como root en builder → correr como USER 10001." },
+      { cat: "docker", src: "./assets/07-redes-volumenes-y-compose.jpg", title: "Docker 03 — Redes Aisladas, Volúmenes y Docker Compose",
+        desc: "Úsala en Lección 6, 7 y 8 para mostrar proxy → api → db, contención entre redes, datos_db y el puente kompose." },
+      { cat: "k8s", src: "./assets/01-mapa-herramientas-curso.jpg", title: "K8s 01 — Mapa Completo de las 14+ Herramientas",
+        desc: "Úsala al arrancar Kubernetes (Lección 10) para quitar el ruido mental y separar Core vs Addons vs Bloque 3." },
+      { cat: "k8s", src: "./assets/03-puente-docker-a-kubernetes.jpg", title: "K8s 02 — Tabla Traductora Docker Compose → Kubernetes",
+        desc: "Úsala en Lección 9 y 11 para conectar Pod, Deployment, Service, PVC, Namespace y el pegamento labels/selector." },
+      { cat: "k8s", src: "./assets/02-pelicula-kubectl-apply.jpg", title: "K8s 03 — La Película de kubectl apply (Pasos 1 a 8)",
+        desc: "Úsala en Lección 12 para mostrar Control Plane vs Workers paso a paso y explicar Static Pods + kube-scheduler." },
+      { cat: "k8s", src: "./assets/04-workloads-y-diagnostico-k8s.jpg", title: "K8s 04 — Los 4 Workloads y Diagnóstico en 3 Capas",
+        desc: "Úsala en Lección 13 y 16 como acordeón visual de Deployment/StatefulSet/DaemonSet/CronJob y errores comunes." }
+    ];
+    let currentGallery = galleryData;
+    let lbIndex = 0;
+
+    function filterGallery(cat, btn) {
+      if (btn) {
+        document.querySelectorAll('#tab-gal .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      currentGallery = cat === 'all' ? galleryData : galleryData.filter(g => g.cat === cat);
+      document.getElementById('gallery-grid').innerHTML = currentGallery.map((g, idx) => `
+        <div class="gallery-card" onclick="openLightbox(${idx})">
+          <img src="${g.src}" alt="${g.title}" loading="lazy" />
+          <div class="gallery-meta">
+            <span class="tag ${g.cat==='docker' ? 'tag-base' : 'tag-ext'}" style="align-self:flex-start;">${g.cat==='docker' ? 'Docker' : 'Kubernetes'}</span>
+            <strong style="font-size:0.95rem;">${g.title}</strong>
+            <span style="font-size:0.82rem; color:var(--muted);">${g.desc}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    filterGallery('all');
+
+    function openLightbox(idx) {
+      lbIndex = idx;
+      const g = currentGallery[lbIndex];
+      document.getElementById('lb-img').src = g.src;
+      document.getElementById('lb-title').textContent = g.title;
+      document.getElementById('lb-desc').textContent = g.desc;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+    function navLightbox(dir) {
+      lbIndex = (lbIndex + dir + currentGallery.length) % currentGallery.length;
+      openLightbox(lbIndex);
+    }
+    document.addEventListener('keydown', e => {
+      const lb = document.getElementById('lightbox');
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') navLightbox(1);
+      if (e.key === 'ArrowLeft') navLightbox(-1);
+    });
+
+    const repoBase = "https://github.com/GaelRomero28/curso-docker-k8s/blob/main/";
+    const docsList = [
+      { tag: "BASES", cls: "tag-base", name: "M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md", desc: "WSL2, terminal, IPs, puertos y YAML desde cero." },
+      { tag: "BASES", cls: "tag-base", name: "GLOSARIO-DOCKER-K8S-DESDE-CERO.md", desc: "Diccionario en español simple de todos los términos." },
+      { tag: "DOCKER", cls: "tag-addon", name: "DOCKER-01-CONTEXTO-Y-ARQUITECTURA.md", desc: "VM vs Contenedor, namespaces/cgroups y motor docker run." },
+      { tag: "DOCKER", cls: "tag-addon", name: "DOCKER-02-DE-CERO-A-DOMINAR-S1-S3.md", desc: "Capas, Dockerfile seguro, Multi-stage, redes, volúmenes y Compose." },
+      { tag: "DOCKER", cls: "tag-addon", name: "DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion para dar clase de Docker (Lecciones 0 a 8)." },
+      { tag: "DOCKER", cls: "tag-addon", name: "DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md", desc: "Código comentado línea por línea de practicas/01-docker." },
+      { tag: "K8S", cls: "tag-ext", name: "K8S-01-CONTEXTO-Y-HERRAMIENTAS.md", desc: "Mapa de las 14+ herramientas y script sandbox_floci.sh." },
+      { tag: "K8S", cls: "tag-ext", name: "K8S-02-DE-CERO-A-DOMINAR-S4-S5.md", desc: "S4 y S5 en orden lógico: película 8 pasos, Static Pods, PSS y Workloads." },
+      { tag: "K8S", cls: "tag-ext", name: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 20 + puente S6–S8)." },
+      { tag: "K8S", cls: "tag-ext", name: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." }
+    ];
+    document.getElementById('docs-links').innerHTML = docsList.map(d => `
+      <a class="doc-link-card" href="${repoBase}${d.name}" target="_blank" rel="noopener">
+        <div>
+          <span class="tag ${d.cls}" style="margin-right:8px;">${d.tag}</span>
+          <strong style="font-size:0.88rem;">${d.name}</strong>
+          <div style="font-size:0.8rem; color:var(--muted); margin-top:3px;">${d.desc}</div>
+        </div>
+        <span style="color:var(--cyan); font-weight:700;">↗</span>
+      </a>
+    `).join('');
   </script>
 </body>
 </html>

@@ -1,0 +1,31 @@
+# ==================== ETAPA 1: BUILDER ====================
+FROM python:3.12-alpine AS builder
+WORKDIR /build
+
+RUN apk add --no-cache gcc musl-dev
+
+COPY requirements.txt .
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+
+# ==================== ETAPA 2: FINAL ====================
+FROM python:3.12-alpine
+WORKDIR /app
+
+COPY --from=builder /wheels /tmp/wheels
+COPY requirements.txt /tmp/requirements.txt
+
+RUN pip install --no-cache-dir --no-index --find-links=/tmp/wheels -r /tmp/requirements.txt \
+    && rm -rf /tmp/wheels /tmp/requirements.txt
+
+COPY app.py .
+
+RUN addgroup -g 10001 -S appgroup && adduser -u 10001 -S appuser -G appgroup \
+    && chown -R 10001:10001 /app
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')" || exit 1
+
+USER 10001
+CMD ["python", "-m", "gunicorn", "-b", "0.0.0.0:8000", "app:app"]

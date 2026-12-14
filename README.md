@@ -1,14 +1,39 @@
 # Curso Completo Docker & Kubernetes (De Cero a Instructor)
 
-> **Empieza aquí cuando regreses:** Esta carpeta reúne todo el curso (**Bloque 1: Docker `S1–S3`** + **Bloque 2: Kubernetes `S4–S5` + puente `L17–L20`**) unificado, sin saltos y con material visual listo para dos propósitos: **1) que tú lo entiendas al 100%**, y **2) que tengas el guion, códigos y láminas listas para impartir tu propia capacitación**.
+> **Página Interactiva en Vivo:** **[https://gaelromero28.github.io/curso-docker-k8s/](https://gaelromero28.github.io/curso-docker-k8s/)** *(se actualiza automáticamente en cada `push` a `main`)*.  
+> **Empieza aquí:** Este repositorio reúne todo el curso (**Bloque 1: Docker `S1–S3`** + **Bloque 2: Kubernetes `S4–S5` + puente `L17–L20`**) unificado, sin saltos y con kit ejecutable en `practicas/`, ideal para **estudiar desde cero** y **proyectar en clase**.
+
+---
+
+## 0. Cómo usar este repo en vivo (WSL2 / Linux)
+
+```bash
+cd ~ && git clone https://github.com/GaelRomero28/curso-docker-k8s.git
+cd curso-docker-k8s
+
+# 1. Verificar tu entorno (WSL2, systemd, Docker, kubectl, minikube)
+bash practicas/00-entorno/verificar-entorno.sh
+
+# 2. Prácticas de Docker (Bloque 1)
+cd practicas/01-docker
+docker build -f Dockerfile.seguro -t demo-segura:v1 .
+docker compose -f compose.endurecido.yaml up -d --build
+
+# 3. Prácticas de Kubernetes (Bloque 2)
+cd ../00-entorno && bash crear-cluster.sh mi-cluster
+cd ../02-kubernetes
+kubectl apply -f 00-namespaces-cuotas.yaml
+kubectl apply -f 01-deployment-service.yaml
+```
 
 ---
 
 ## 1. Lo Visual Primero (Para Estudiar y Proyectar en Clase)
 
-1. **[`CURSO-VISUAL-INTERACTIVO.html`](./CURSO-VISUAL-INTERACTIVO.html)** — Aplicación web **100% offline** (ábrela con doble clic en tu navegador). Tiene selector arriba para cambiar entre:
+1. **[`CURSO-VISUAL-INTERACTIVO.html`](./CURSO-VISUAL-INTERACTIVO.html)** (publicado en **[GitHub Pages](https://gaelromero28.github.io/curso-docker-k8s/)** y 100% funcional offline):
    - **🐳 Bloque 1 (Docker):** Simulador animado de `docker run` y ciclo de vida, Inspector de `Dockerfile` multi-stage + simulador de caché de capas, topología interactiva de redes/volúmenes/`Compose`, y Quiz Docker.
    - **☸️ Bloque 2 (Kubernetes):** Mapa de las 14 herramientas, película animada paso a paso de `kubectl apply` (+ experimento `kube-scheduler` y bloqueo `PSS restricted`), traductor Docker → K8s e Inspector YAML, selector de Workloads + errores en 3 capas, y Quiz K8s.
+   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 7 infografías y enlaces directos a todo el kit.
 
 2. **7 Infografías en `./assets/`** (integradas en los documentos y listas para diapositivas):
    - Docker:
