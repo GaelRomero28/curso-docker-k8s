@@ -1,0 +1,44 @@
+# Sesion 6: ConfigMap como envFrom (visible en printenv) + Secret montado como archivo (0444 en RAM tmpfs)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-s6-app
+  namespace: demo-dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-s6-app
+  template:
+    metadata:
+      labels:
+        app: demo-s6-app
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: busybox:1.36
+          command: ["sh", "-c", "sleep 3600"]
+          envFrom:
+            - configMapRef:
+                name: demo-config
+          volumeMounts:
+            - name: vol-secrets
+              mountPath: /etc/secrets
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits:   { cpu: 50m, memory: 64Mi }
+      volumes:
+        - name: vol-secrets
+          secret:
+            secretName: demo-secreto
+            defaultMode: 0444

@@ -364,7 +364,7 @@
         <button class="tab-btn" onclick="openTab('sim', this)">2. Película de kubectl apply</button>
         <button class="tab-btn" onclick="openTab('yaml', this)">3. Docker → K8s e Inspector YAML</button>
         <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads y Errores (3 Capas)</button>
-        <button class="tab-btn" onclick="openTab('quiz', this)">5. Quiz K8s (8 Preguntas)</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">5. Quiz K8s (10 Preguntas)</button>
         <button class="tab-btn" onclick="openTab('prod', this)">6. Pruebas vs Prod (Cloud/On-Prem)</button>
       </div>
 
@@ -709,8 +709,8 @@
 
     <section id="tab-quiz" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span><strong>Prueba de Fuego K8s:</strong> 8 preguntas reales. Si sacas 7/8 o 8/8, ya tienes la claridad mental para explicarlo.</span>
-        <span id="quiz-score" class="badge-top">Puntaje: 0 / 8</span>
+        <span><strong>Prueba de Fuego K8s:</strong> 10 preguntas reales (`S4–S6`). Si sacas 8/10 o más, ya tienes el dominio para explicarlo.</span>
+        <span id="quiz-score" class="badge-top">Puntaje: 0 / 10</span>
       </div>
       <div id="quiz-container" style="display:grid; gap:16px;"></div>
     </section>
@@ -775,12 +775,12 @@
     <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
     <section id="tab-gal" class="panel">
       <div class="section-lead">
-        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 9 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
+        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 10 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (9)</button>
+        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (10)</button>
         <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Docker (3)</button>
-        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (6)</button>
+        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (7)</button>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
@@ -1408,7 +1408,13 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
         ans: 1, exp: "CPU es elástica (se alenta), pero RAM es incompresible: el kernel mata el proceso con OOMKilled (exit code 137)." },
       { q: "8. ¿Por qué necesitas un StatefulSet (y no Deployment) para una base de datos como PostgreSQL?",
         opts: ["Porque Deployment no permite usar Service", "Porque StatefulSet da identidad ordenada (db-0, db-1) y un disco PVC propio e independiente por réplica", "Porque StatefulSet cifra contraseñas como kubeseal"],
-        ans: 1, exp: "Las BDs necesitan identidad fija y que cada réplica conserve su propio disco persistente al reiniciarse." }
+        ans: 1, exp: "Las BDs necesitan identidad fija y que cada réplica conserve su propio disco persistente al reiniciarse." },
+      { q: "9. ¿Por qué NO debes subir un 'Secret' normal de Kubernetes a Git, y qué herramienta lo resuelve?",
+        opts: ["Porque usa Base64 (no cifrado, se lee con base64 -d); kubeseal crea un SealedSecret cifrado que solo descifra el clúster", "Porque los archivos YAML no soportan contraseñas", "Porque Git rechaza archivos kind: Secret automáticamente"],
+        ans: 0, exp: "Base64 es solo codificación. kubeseal cifra el YAML con la llave pública del controlador en el clúster, generando un SealedSecret seguro para Git." },
+      { q: "10. Rotaste una contraseña en un Secret que tu Deployment inyecta como variable de entorno (envFrom), pero la app sigue usando la vieja. ¿Qué faltó?",
+        opts: ["Borrar el Namespace", "Ejecutar 'kubectl rollout restart deploy/<nombre>' para recrear los Pods con el nuevo entorno", "Ejecutar docker system prune"],
+        ans: 1, exp: "Las variables de entorno se entregan al proceso solo cuando arranca el contenedor. Rotar un secreto = actualizar Secret + rollout restart." }
     ];
 
     let quizAnswered = new Array(quizData.length).fill(null);
@@ -1454,8 +1460,10 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
         desc: "Úsala en Lección 13 y 16 como acordeón visual de Deployment/StatefulSet/DaemonSet/CronJob y errores comunes." },
       { cat: "k8s", src: "./assets/08-pruebas-vs-onpremise-vs-cloud.jpg", title: "K8s 05 — Pruebas (minikube) vs On-Premise vs Cloud (EKS/AKS/GKE)",
         desc: "Úsala al explicar cómo pasa el curso a producción y cómo cobra la nube por Control Plane vs Workers." },
-      { cat: "k8s", src: "./assets/09-sesion-6-redes-config-storage.jpg", title: "K8s 06 — Sesión 6: ConfigMap/Secret, Rollbacks, Ingress, Storage y NetworkPolicy",
-        desc: "Mapa completo del cierre de Bloque 2 (S6): tráfico HTTPS, variables/secretos sellados, discos Longhorn y firewall interno." }
+      { cat: "k8s", src: "./assets/09-sesion-6-config-secrets-kubeseal.jpg", title: "K8s 06 — Sesión 6: ConfigMaps, Secrets, kubeseal y Rotación",
+        desc: "Muestra Base64 ≠ cifrado, env vs volumen 0444 en RAM (tmpfs), SealedSecrets y rollout restart." },
+      { cat: "k8s", src: "./assets/10-sesion-7-rollbacks-ingress-storage.jpg", title: "K8s 07 — Sesión 7: Rollbacks, Ingress, Storage y NetworkPolicy",
+        desc: "Adelanto visual del cierre de Bloque 2 (S7): tráfico HTTPS, Rollbacks, discos Longhorn y firewall interno." }
     ];
     let currentGallery = galleryData;
     let lbIndex = 0;
@@ -1515,7 +1523,8 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 20 + puente S6–S8)." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Costos y arquitectura: minikube vs On-Premise vs EKS/AKS/GKE." },
-      { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Guía previa para S6: ConfigMap/Secret/kubeseal, Rollbacks, Ingress+TLS, Longhorn y NetworkPolicy." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Sesión 6 real: ConfigMap, Secret (base64), env vs 0444, kubeseal y rotación." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-07-GUIA-PREVIA-SESION-7.md", desc: "Adelanto Sesión 7: Rollbacks, Ingress + TLS, Longhorn (PV/PVC) y NetworkPolicy." },
       { tag: "EXTRA", cls: "tag-future", path: "S1-S3-DOCKER-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Docker)." },
       { tag: "EXTRA", cls: "tag-future", path: "S4-S5-KUBERNETES-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Kubernetes)." },
       { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original." },
@@ -1529,7 +1538,8 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/04-configmap-secret.yaml", desc: "ConfigMap + Secret con stringData (S6)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/05-ingress.yaml", desc: "Ingress NGINX para demo.local (S6)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/07-networkpolicy-aislamiento.yaml", desc: "NetworkPolicy: solo demo-api habla con demo-db (S6)." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/08-pvc-y-config-montado.yaml", desc: "PVC + ConfigMap (env) + Secret (volumen) bajo PSS restricted (S6)." }
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/08-pvc-y-config-montado.yaml", desc: "PVC + ConfigMap (env) + Secret (volumen) bajo PSS restricted (S7)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/09-s6-env-y-volumen.yaml", desc: "ConfigMap en envFrom + Secret montado en /etc/secrets con permisos 0444 (S6)." }
     ];
 
     let activeDocCat = 'all';

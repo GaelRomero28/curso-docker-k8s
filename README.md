@@ -33,9 +33,9 @@ kubectl apply -f 01-deployment-service.yaml
 1. **[`CURSO-VISUAL-INTERACTIVO.html`](./CURSO-VISUAL-INTERACTIVO.html)** (publicado en **[GitHub Pages](https://gaelromero28.github.io/curso-docker-k8s/)** y 100% funcional offline):
    - **🐳 Bloque 1 (Docker):** Simulador animado de `docker run` y ciclo de vida, Inspector de `Dockerfile` multi-stage + simulador de caché de capas, topología interactiva de redes/volúmenes/`Compose`, y Quiz Docker.
    - **☸️ Bloque 2 (Kubernetes):** Mapa de las 14 herramientas, película animada paso a paso de `kubectl apply` (+ experimento `kube-scheduler` y bloqueo `PSS restricted`), traductor Docker → K8s e Inspector YAML, selector de Workloads + errores en 3 capas, y Quiz K8s.
-   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 7 infografías y enlaces directos a todo el kit.
+   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 10 infografías y lector integrado de guías y código.
 
-2. **9 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
+2. **10 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
    - Docker:
      - [`05-docker-engine-y-ciclo-vida.jpg`](./assets/05-docker-engine-y-ciclo-vida.jpg)
      - [`06-dockerfile-multistage-y-seguridad.jpg`](./assets/06-dockerfile-multistage-y-seguridad.jpg)
@@ -46,7 +46,8 @@ kubectl apply -f 01-deployment-service.yaml
      - [`03-puente-docker-a-kubernetes.jpg`](./assets/03-puente-docker-a-kubernetes.jpg)
      - [`04-workloads-y-diagnostico-k8s.jpg`](./assets/04-workloads-y-diagnostico-k8s.jpg)
      - [`08-pruebas-vs-onpremise-vs-cloud.jpg`](./assets/08-pruebas-vs-onpremise-vs-cloud.jpg)
-     - [`09-sesion-6-redes-config-storage.jpg`](./assets/09-sesion-6-redes-config-storage.jpg)
+     - [`09-sesion-6-config-secrets-kubeseal.jpg`](./assets/09-sesion-6-config-secrets-kubeseal.jpg)
+     - [`10-sesion-7-rollbacks-ingress-storage.jpg`](./assets/10-sesion-7-rollbacks-ingress-storage.jpg)
 
 ---
 
@@ -62,13 +63,14 @@ kubectl apply -f 01-deployment-service.yaml
 3. **[`DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase completo para las Lecciones 0 a 8 (qué decir en voz alta, qué dibujar, demos con salida esperada y retos sin plantilla).
 4. **[`DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md`](./DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md)** — Código fuente listo y comentado (`app.py`, `requirements.txt`, `.dockerignore`, `Dockerfile.basico`, `Dockerfile.antipatron`, `Dockerfile.seguro`, `compose.basico.yaml`, `compose.endurecido.yaml`).
 
-### Bloque 2 — Kubernetes (`S4–S5` + Puente `L17–L20`)
+### Bloque 2 — Kubernetes (`S4–S7`)
 1. **[`K8S-01-CONTEXTO-Y-HERRAMIENTAS.md`](./K8S-01-CONTEXTO-Y-HERRAMIENTAS.md)** — Separa las 14+ herramientas en 3 cubetas (qué importa hoy vs qué es para después, incluyendo `floci`, `metallb`, `ingress`, `helm`, `kubeseal`) y desarma `scripts/sandbox_floci.sh` línea por línea.
 2. **[`K8S-02-DE-CERO-A-DOMINAR-S4-S5.md`](./K8S-02-DE-CERO-A-DOMINAR-S4-S5.md)** — Reconstrucción en orden lógico de todo `S4` y `S5`: puente Compose→K8s, película en 8 pasos de `kubectl apply`, misterios de `Static Pods` y `kube-scheduler`, `jsonpath` sin miedo, diagnóstico en 3 capas, `ResourceQuota`/`LimitRange`, la trampa de `nginx` vs `PSS restricted`, `PDB`, Workloads y prueba de fuego.
-3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 20 (incluyendo puente hacia `ConfigMap`/`Secret`, `Ingress`/`MetalLB`, `Probes`/`Rollbacks`, `PV`/`PVC`/`StorageClass`) y acordeón de emergencias en vivo.
+3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 20 (`S4–S7`) y acordeón de emergencias en vivo.
 4. **[`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md)** — Manifiestos YAML `00` a `06` comentados línea por línea y compatibles con `PSS restricted` y `ResourceQuota`.
 5. **[`K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md)** — Por qué `minikube` no va a producción, cómo cobra la nube (`AWS EKS`, `Azure AKS`, `GKE`) por Control Plane vs Workers, On-Premise (`kubeadm`), y cómo los `Namespaces` ahorran dinero.
-6. **[`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md)** — **Guía previa para entender la Sesión 6** (`ConfigMap`/`Secret`/`kubeseal`, `Rollouts/Rollbacks`, `Ingress + TLS`, `Longhorn/PV/PVC` y `NetworkPolicies`) + mapa real de 12 sesiones de 3 h.
+6. **[`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md)** — **Sesión 6 real:** `ConfigMap`, `Secret` (`base64` ≠ cifrado), `env` vs archivo (`0444` en `tmpfs`), `kubeseal`, rotación con `rollout restart`, y los 5 huecos resueltos.
+7. **[`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md)** — **Adelanto Sesión 7:** `Rollbacks` (`Blue/Green`, `Canary`), `ClusterIP` → `MetalLB` → `Ingress + TLS`, almacenamiento `PV/PVC/Longhorn` y `NetworkPolicies`.
 
 ---
 

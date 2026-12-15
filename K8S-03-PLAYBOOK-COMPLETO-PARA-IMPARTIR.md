@@ -16,7 +16,8 @@ Para evitar mezclar dos repositorios distintos (como pasó con `flota-*` vs `dem
 - **Imagen de ejemplo universal:** `nginxinc/nginx-unprivileged:1.27-alpine` (puerto interno **`8080`**, corre como usuario no-root `101`, así que pasa `PSS restricted` sin fallar; si tus alumnos ya construyeron su propia imagen `demo-segura:v1` del Bloque 1 en puerto `8000`, pueden cargarla con `minikube image load demo-segura:v1 -p mi-cluster`).
 - **Manifiestos listos:** Ejecutables directamente desde [`./practicas/02-kubernetes/`](./practicas/02-kubernetes/) y comentados línea por línea en [`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md). Scripts del clúster en [`./practicas/00-entorno/`](./practicas/00-entorno/).
 - **Pruebas vs Producción (On-Premise y Cloud):** Guía y calculadora de costos (`AWS EKS`, `Azure AKS`, `GKE` vs `kubeadm` vs `minikube`) en [`K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md).
-- **Resumen previo de Sesión 6 (`ConfigMap`/`Secret`/`kubeseal`, `Rollbacks`, `Ingress`/`TLS`, `Longhorn`, `NetworkPolicy`):** Ver [`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md) y manifiestos `07`–`08` en [`./practicas/02-kubernetes/`](./practicas/02-kubernetes/).
+- **Sesión 6 real (`ConfigMap`/`Secret`, `env` vs `0444`, `kubeseal`, rotación):** Guía pulida en [`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md) + manifiesto `09-s6-env-y-volumen.yaml`.
+- **Adelanto Sesión 7 (`Rollbacks`, `Ingress`/`TLS`, `Longhorn`, `NetworkPolicy`):** Ver [`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md).
 
 ---
 
@@ -293,26 +294,54 @@ kubectl delete pvc -n demo-dev -l app=demo-db
 
 ---
 
-## Parte III — Puente al Siguiente Bloque del Curso (Lecciones 17 a 20 · `S6–S8`)
+## Parte III — Configuración Segura y Puente al Cierre de Bloque 2 (Lecciones 17 a 20 · `S6–S7`)
 
-Estas 4 lecciones completan los huecos que quedaron abiertos en `S4` y `S5` (donde ya usaban `ingress`, `metallb`, `.env` y `PVC` sin haberlos visto a fondo).
+La **Lección 17** corresponde exactamente a tu **Sesión 6** (`ConfigMaps`, `Secrets`, `kubeseal` y rotación); las **Lecciones 18–20** cubren la **Sesión 7** (`Rollbacks`, `Ingress` y almacenamiento persistente).
 
-### Lección 17 — `ConfigMap` y `Secret` (Adiós datos fijos en el código o YAML)
+### Lección 17 (S6) — `ConfigMap`, `Secret` (`Base64` ≠ Cifrado), `kubeseal` y Rotación
 
 #### 🎯 Idea clave en 15 segundos
-> "`ConfigMap` y `Secret` reemplazan al archivo `.env` de Docker Compose para no meter URLs ni contraseñas dentro de tu imagen."
+> "`ConfigMap` y `Secret` sacan la configuración fuera de la imagen; pero como **`Base64` no es cifrado**, necesitas **`kubeseal`** para Git, montaje como archivo (`0444`) para mayor higiene y **`rollout restart`** cuando rotes claves."
 
-#### 🗣️ Qué explicar
-- **Diferencia:** `ConfigMap` = configuración normal (`APP_ENV=prod`, `DB_HOST=db`). `Secret` = credenciales/tokens (`DB_PASSWORD`).
-- **Mito peligroso:** *"El `Secret` de Kubernetes está cifrado"* → **FALSO.** Por defecto solo viene codificado en **Base64** (cualquiera corre `base64 -d` y lo lee). Por eso en Git jamás subes un `Secret` plano; ahí entra **`kubeseal` (`SealedSecret`)** en el Bloque 3.
+#### 🗣️ Qué explicar (y los 4 puntos que otros instructores omiten)
+Apóyate en la lámina [`./assets/09-sesion-6-config-secrets-kubeseal.jpg`](./assets/09-sesion-6-config-secrets-kubeseal.jpg):
+1. **`ConfigMap` vs `Secret`:** `ConfigMap` guarda texto en claro (`APP_ENV`, `LOG_LEVEL`, `DB_HOST`). `Secret` guarda credenciales en **Base64** (cualquiera con permiso de lectura corre `base64 -d` y la lee). La protección real viene de **RBAC** + cifrado en reposo de **`etcd`**.
+2. **Inyección `env` vs Volumen (`0444` en `tmpfs`):**
+   - `env` / `envFrom`: visible con `printenv` dentro del contenedor; **nunca se actualiza solo** si editas el Secret. *(Nota: `kubectl describe pod` oculta el valor del Secret, pero el proceso sí lo tiene en memoria/entorno).*
+   - **Volumen montado (`/etc/secrets/`):** Kubernetes lo monta en **RAM (`tmpfs`)** con permisos **`0444`** (solo lectura), fuera de `printenv`, y `kubelet` sincroniza cambios tras ~60s (sin `subPath`).
+3. **¿Cómo funciona `kubeseal` (`SealedSecrets`) sin magia?**
+   - Un **Controlador** dentro del clúster guarda la **llave privada** y registra un **CRD (`SealedSecret`)**.
+   - Tu CLI `kubeseal` usa la **llave pública** del controlador para cifrar el YAML en tu laptop. Ese `SealedSecret` cifrado **sí puede subirse a Git**; al aplicarlo en el clúster, el controlador lo descifra y crea el `Secret` real.
+4. **Cuándo usar un Gestor Externo:** Secretos que rotan automáticamente cada pocas horas o exigen auditoría por lectura no viven ni en `Secret` simple ni en Git; van en **Vault / AWS Secrets Manager / Azure Key Vault** con External Secrets Operator.
 
-#### 💻 Demo en vivo (Usando `04-configmap-secret.yaml`)
+#### 💻 Demo en vivo paso a paso (Usando `04-configmap-secret.yaml` + `09-s6-env-y-volumen.yaml`)
 ```bash
-kubectl apply -f 04-configmap-secret.yaml
-kubectl get cm,secret -n demo-dev
-# Mostrar cómo cualquiera decodifica un Secret normal:
+# 1. Crear ConfigMap y Secret
+kubectl apply -f practicas/02-kubernetes/04-configmap-secret.yaml
+kubectl describe configmap demo-config -n demo-dev
+
+# 2. Demostrar con "ojos de atacante" que Base64 NO es cifrado
 kubectl get secret demo-secreto -n demo-dev -o jsonpath='{.data.DB_PASS}' | base64 -d; echo
+
+# 3. Desplegar app con ConfigMap en envFrom y Secret montado como archivo 0444
+kubectl apply -f practicas/02-kubernetes/09-s6-env-y-volumen.yaml
+kubectl exec deploy/demo-s6-app -n demo-dev -- printenv | grep -E 'APP_ENV|LOG_LEVEL|DB_PASS' || true
+kubectl exec deploy/demo-s6-app -n demo-dev -- ls -la /etc/secrets/
+
+# 4. Cifrar con kubeseal (si el controlador esta instalado en el cluster)
+kubectl get secret demo-secreto -n demo-dev -o yaml | kubeseal --format yaml > /tmp/mi-sealedsecret.yaml
+
+# 5. Rotar el secreto con EL MISMO nombre y reiniciar consumidores
+kubectl create secret generic demo-secreto \
+  --from-literal=DB_USER=appuser \
+  --from-literal=DB_PASS=ClaveRotada2026 \
+  -n demo-dev --dry-run=client -o yaml | kubectl apply -f -
+kubectl rollout restart deploy/demo-s6-app -n demo-dev
+kubectl exec deploy/demo-s6-app -n demo-dev -- cat /etc/secrets/DB_PASS; echo
 ```
+
+#### ❓ Pregunta típica de alumno
+- ***"¿Si cambio el `Secret` con `kubectl apply`, por qué mi API sigue fallando con la contraseña vieja?"*** → *"Porque si usas variables de entorno (`env`), Linux solo las entrega cuando nace el proceso. Rotar un secreto siempre es: **actualizar el Secret + `kubectl rollout restart`**."*
 
 ---
 
