@@ -89,3 +89,17 @@ La gran magia de Kubernetes es que **el 90% de tus YAML (`Deployment`, `Service`
 1. **Cómo creas el clúster:** ya no corres `minikube start`; lo creas con Terraform / consola de AWS/Azure/GCP, o con `kubeadm` en servidores propios.
 2. **Cómo te conectas (`kubectl`):** solo cambias el contexto (`aws eks update-kubeconfig ...` o `az aks get-credentials ...`) y sigues tirando exactamente los mismos `kubectl apply`, `get`, `describe`, `logs`.
 3. **Qué pasa si apagas tu laptop:** en `minikube`, el clúster muere contigo. En On-Premise o Cloud, tú cierras tu laptop, te vas a dormir, y el clúster sigue atendiendo usuarios 24/7.
+
+---
+
+## 6. La Regla `3×3` para Alta Disponibilidad (HA) en On-Premise
+
+Cuando diseñas un clúster on-premise real con `kubeadm`, la arquitectura mínima recomendada de producción se conoce como **topología `3×3`** (**3 nodos Control Plane + 3 o más nodos Workers**):
+
+| Parte de la regla | Por qué deben ser `3` (y no `1` ni `2`) | Qué tolera si algo falla |
+| --- | --- | --- |
+| **Primer `3`: 3 Control Planes** *(con taint para no correr apps)* | **`etcd`** usa consenso **Raft** (`N/2 + 1`): con `1` nodo toleras `0` caídas; con **`2` nodos** también toleras **`0` caídas** (si cae `1`, `1/2` no es mayoría y `etcd` se bloquea); con **`3` nodos**, si cae `1` quedan **`2/3`** y el cerebro sigue vivo. | Soporta que se apague o reinicie **1 servidor maestro completo** sin detener `kubectl`, el scheduler ni los despliegues. |
+| **Segundo `3`: 3+ Workers** *(donde viven tus Pods y discos)* | Si solo tuvieras `2` Workers al 60% de uso y muere `1`, tus Pods no cabrían en el único sobreviviente. Además, almacenamientos distribuidos on-premise como **Longhorn** guardan **3 réplicas de disco por defecto** en **3 nodos distintos**. | Permite apagar **1 Worker** para mantenimiento (`kubectl drain`) o por falla de hardware mientras los otros **2 Workers** absorben la carga, mantienen tu `PDB` (`minAvailable`) y conservan réplicas de disco sanas. |
+
+> **Nota sobre los `3` nodos de `minikube` en el curso:** En `minikube --nodes 3` tienes `1 Control Plane + 2 Workers` para simular la separación de papeles en tu laptop (no es HA real); en producción on-premise la regla mínima es **`3` Control Planes + `3+` Workers** (6 nodos totales o más).
+

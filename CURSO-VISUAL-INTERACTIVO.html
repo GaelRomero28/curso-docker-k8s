@@ -345,7 +345,7 @@
         <h1><span>🚀</span> Curso Completo: Docker & Kubernetes (Estudio y Clase)</h1>
         <div class="block-switcher">
           <button class="block-btn active" id="blk-docker" onclick="switchBlock('docker')">🐳 Bloque 1: Docker (S1–S3)</button>
-          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S5+)</button>
+          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S6+)</button>
           <button class="block-btn media" id="blk-media" onclick="switchBlock('media')">🖼️ Láminas y Guías</button>
         </div>
       </div>
@@ -364,8 +364,9 @@
         <button class="tab-btn" onclick="openTab('sim', this)">2. Película de kubectl apply</button>
         <button class="tab-btn" onclick="openTab('yaml', this)">3. Docker → K8s e Inspector YAML</button>
         <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads y Errores (3 Capas)</button>
-        <button class="tab-btn" onclick="openTab('quiz', this)">5. Quiz K8s (10 Preguntas)</button>
-        <button class="tab-btn" onclick="openTab('prod', this)">6. Pruebas vs Prod (Cloud/On-Prem)</button>
+        <button class="tab-btn" onclick="openTab('s6', this)">5. Config, Secrets y kubeseal (S6)</button>
+        <button class="tab-btn" onclick="openTab('prod', this)">6. Pruebas vs Prod (HA 3x3)</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">7. Quiz K8s (10 Preguntas)</button>
       </div>
 
       <!-- TABS MEDIA & KIT -->
@@ -707,6 +708,36 @@
       </div>
     </section>
 
+    <section id="tab-s6" class="panel">
+      <div class="section-lead">
+        <strong>Sesión 6 Interactiva:</strong> Compara <code>ConfigMap</code> vs <code>Secret</code> (<code>Base64</code> no es cifrado), por qué montarlo como archivo <code>0444</code> en <code>tmpfs</code> lo saca de <code>printenv</code>, cómo cifra <code>kubeseal</code>, y por qué rotar una clave exige <code>kubectl rollout restart</code>.
+      </div>
+      <div class="split-2">
+        <div class="box">
+          <h3>🔐 1. Comparador: ConfigMap, Secret, Archivo y kubeseal</h3>
+          <div class="filter-bar">
+            <button class="pill-btn active" onclick="showS6Mode('cm', this)">ConfigMap</button>
+            <button class="pill-btn" onclick="showS6Mode('env', this)">Secret en env (Atacante)</button>
+            <button class="pill-btn" onclick="showS6Mode('vol', this)">Secret Archivo (0444)</button>
+            <button class="pill-btn" onclick="showS6Mode('seal', this)">kubeseal (GitOps)</button>
+          </div>
+          <div id="s6-term" class="terminal"></div>
+          <div id="s6-explain" class="explain-card"></div>
+        </div>
+        <div class="box">
+          <h3>🔄 2. Simulador de Rotación (El incidente de las 3 a.m.)</h3>
+          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">Prueba en orden qué pasa dentro de un Pod con <code>envFrom</code> cuando cambias la contraseña del Secret:</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <button class="btn primary" id="rot-btn-1" onclick="simRotate(1)">1️⃣ Actualizar Secret (NUEVA)</button>
+            <button class="btn" id="rot-btn-2" onclick="simRotate(2)">2️⃣ kubectl rollout restart</button>
+            <button class="btn" onclick="simRotate(0)">↺ Reset</button>
+          </div>
+          <div id="rot-status" class="explain-card" style="margin-top:0;"></div>
+          <div id="rot-term" class="terminal"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-quiz" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <span><strong>Prueba de Fuego K8s:</strong> 10 preguntas reales (`S4–S6`). Si sacas 8/10 o más, ya tienes el dominio para explicarlo.</span>
@@ -719,7 +750,7 @@
       <div class="section-lead">
         <strong>¿Cómo funciona esto en producción real?</strong> Kubernetes es software gratuito (<code>$0</code> licencia), y <code>minikube</code> jamás se usa en producción. Selecciona un entorno o juega con la calculadora para entender qué se paga por <strong>clúster</strong> vs por <strong>Worker</strong>.
       </div>
-      <div class="filter-bar">
+      <div id="env-filters" class="filter-bar">
         <button class="pill-btn active" onclick="pickEnv('local', this)">💻 Laptop (minikube)</button>
         <button class="pill-btn" onclick="pickEnv('onprem', this)">🏢 On-Premise (kubeadm / Servidores)</button>
         <button class="pill-btn" onclick="pickEnv('cloud', this)">☁️ Cloud (AWS EKS / Azure AKS / GKE)</button>
@@ -769,6 +800,17 @@
             <img src="./assets/08-pruebas-vs-onpremise-vs-cloud.jpg" alt="Pruebas vs On-Premise vs Cloud" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
           </div>
         </div>
+      </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3>🛡️ La Regla 3×3 para Alta Disponibilidad (HA) en On-Premise</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Simula qué pasa si falla un servidor completo cuando sigues la regla <strong>3 Control Planes + 3 Workers</strong> (vs tener solo 2 Control Planes):</p>
+        <div id="ha-filters" class="filter-bar">
+          <button class="pill-btn active" onclick="simHA('ok', this)">🟢 Todo sano (3×3)</button>
+          <button class="pill-btn" onclick="simHA('cp', this)">⚠️ Cae 1 Control Plane (3 vs 2)</button>
+          <button class="pill-btn" onclick="simHA('wk', this)">⚠️ Cae 1 Worker / Drain</button>
+        </div>
+        <div id="ha-grid" class="split-2"></div>
       </div>
     </section>
 
@@ -1834,7 +1876,7 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
     };
     function pickEnv(k, btn) {
       if (btn) {
-        document.querySelectorAll('#tab-prod .pill-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#env-filters .pill-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
       }
       document.getElementById('env-detail').innerHTML = envDetails[k];
@@ -1901,6 +1943,134 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       `;
     }
     calcCloud();
+
+    // ==================== TAB 5 K8S: SESION 6 INTERACTIVA ====================
+    const s6Modes = {
+      cm: {
+        term: `<span class="term-cmd">$ kubectl describe configmap demo-config -n demo-dev</span>
+Data
+====
+APP_ENV:    desarrollo
+LOG_LEVEL:  info
+DB_HOST:    demo-db-headless`,
+        exp: "<strong>ConfigMap (Texto claro):</strong> Ideal para URLs, puertos y banderas que cambian entre dev/qa/prod. Cualquiera los lee en claro con <code>describe</code>. Seguro subirlo a Git."
+      },
+      env: {
+        term: `<span class="term-cmd">$ kubectl get secret demo-secreto -n demo-dev -o jsonpath='{.data.DB_PASS}'</span>
+U3VwZXJTZWNyZXRvRGVtbzEyMw==
+<span class="term-cmd">$ echo 'U3VwZXJTZWNyZXRvRGVtbzEyMw==' | base64 -d</span>
+<span class="term-err">SuperSecretoDemo123</span>   &lt;-- ¡Leído en 1 segundo!
+
+<span class="term-cmd">$ kubectl exec deploy/demo-api -n demo-dev -- printenv | grep DB_PASS</span>
+<span class="term-err">DB_PASS=SuperSecretoDemo123</span>`,
+        exp: "<strong>Secret en env (Ojos de atacante):</strong> Base64 <strong>NO es cifrado</strong>. Además, al inyectarlo como variable de entorno queda visible en <code>printenv</code> y crash dumps. Su defensa real es <strong>RBAC</strong> + cifrado de <strong>etcd</strong>."
+      },
+      vol: {
+        term: `<span class="term-cmd">$ kubectl exec deploy/demo-s6-app -n demo-dev -- printenv | grep DB_PASS</span>
+<span class="term-ok">(vacío — no se filtró al entorno)</span>
+
+<span class="term-cmd">$ kubectl exec deploy/demo-s6-app -n demo-dev -- ls -la /etc/secrets/</span>
+<span class="term-ok">-r--r--r--  1 root  root  19 ... DB_PASS</span>  (permisos 0444 en RAM tmpfs)`,
+        exp: "<strong>Secret como Archivo (0444 en tmpfs):</strong> Kubernetes lo monta solo en memoria RAM (nunca en disco físico) con permiso de solo lectura <code>0444</code>. Fuera de <code>printenv</code> y <code>kubelet</code> refresca el archivo en ~60 s (sin <code>subPath</code>)."
+      },
+      seal: {
+        term: `<span class="term-cmd">$ kubectl get secret demo-secreto -o yaml | kubeseal --format yaml &gt; sealed.yaml</span>
+kind: SealedSecret
+spec:
+  encryptedData:
+    DB_PASS: <span class="term-ok">AgBy8vR9xK... (Cifrado asimétrico: seguro para Git!)</span>
+
+<span class="term-cmd">$ kubectl apply -f sealed.yaml</span>
+<span class="term-ok">sealedsecret.bitnami.com/demo-secreto created</span>  --&gt; Controlador crea el Secret real en el namespace`,
+        exp: "<strong>Sealed Secrets (kubeseal):</strong> El controlador en el clúster registra el <strong>CRD</strong> y guarda la <strong>llave privada</strong>. Tu laptop cifra con la <strong>llave pública</strong>. Solo el clúster puede descifrarlo."
+      }
+    };
+    function showS6Mode(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#tab-s6 .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s6-term').innerHTML = s6Modes[k].term;
+      document.getElementById('s6-explain').innerHTML = s6Modes[k].exp;
+    }
+    showS6Mode('cm');
+
+    function simRotate(step) {
+      const st = document.getElementById('rot-status');
+      const tm = document.getElementById('rot-term');
+      if (step === 0) {
+        st.innerHTML = `<strong>Estado inicial (Pod v1):</strong> Secret en <code>etcd</code> = <code>SuperSecretoDemo123</code> · Pod vivo = <code>SuperSecretoDemo123</code>.`;
+        tm.innerHTML = `<span class="term-cmd">$ kubectl exec deploy/demo-api -n demo-dev -- printenv DB_PASS</span>\nSuperSecretoDemo123`;
+      } else if (step === 1) {
+        st.innerHTML = `<strong style="color:var(--amber);">⚠️ ¡Cuidado! Secret actualizado en etcd, pero el Pod vivo sigue con la clave vieja:</strong> Linux solo entrega variables de entorno al nacer el proceso.`;
+        tm.innerHTML = `<span class="term-cmd">$ kubectl create secret generic demo-secreto --from-literal=DB_PASS=ClaveRotada2026 --dry-run=client -o yaml | kubectl apply -f -</span>
+secret/demo-secreto configured
+
+<span class="term-cmd">$ kubectl exec deploy/demo-api -n demo-dev -- printenv DB_PASS</span>
+<span class="term-err">SuperSecretoDemo123</span>   &lt;-- ¡SIGUE CON LA VIEJA!`;
+      } else {
+        st.innerHTML = `<strong style="color:var(--emerald);">✅ Rotación completa:</strong> <code>rollout restart</code> creó Pods nuevos con la contraseña nueva sin apagar el servicio.`;
+        tm.innerHTML = `<span class="term-cmd">$ kubectl rollout restart deploy/demo-api -n demo-dev</span>
+deployment.apps/demo-api restarted
+
+<span class="term-cmd">$ kubectl exec deploy/demo-api -n demo-dev -- printenv DB_PASS</span>
+<span class="term-ok">ClaveRotada2026</span>   &lt;-- ¡Actualizada en los Pods nuevos!`;
+      }
+    }
+    simRotate(0);
+
+    // ==================== SIMULADOR HA 3x3 ====================
+    const haCases = {
+      ok: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
+          <strong style="color:var(--emerald);">Primer "3": 3 Control Planes (Maestros)</strong><br><br>
+          • <code>master-1</code> 🟢 · <code>master-2</code> 🟢 · <code>master-3</code> 🟢<br>
+          • Quórum <code>etcd</code> (Raft): <strong>3 / 3</strong> (necesita mayoría 2).<br>
+          • Llevan <em>taint</em> para no correr Pods de usuarios ahí.
+        </div>`,
+        right: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
+          <strong style="color:var(--emerald);">Segundo "3": 3 Workers (Obreros)</strong><br><br>
+          • <code>worker-1</code> 🟢 · <code>worker-2</code> 🟢 · <code>worker-3</code> 🟢<br>
+          • Tus Pods + <code>PDB</code> están repartidos entre los 3.<br>
+          • Longhorn guarda <strong>3 réplicas de disco</strong> (1 en cada Worker).
+        </div>`
+      },
+      cp: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
+          <strong style="color:var(--emerald);">✅ Con 3 Maestros (Regla 3×3):</strong><br><br>
+          • <code>master-1</code> 🔴 (CAÍDO) · <code>master-2</code> 🟢 · <code>master-3</code> 🟢<br>
+          • Quórum <code>etcd</code>: <strong>2 / 3 = MAYORÍA</strong>.<br>
+          • El clúster sigue funcionando al 100% (soporta 1 caída).
+        </div>`,
+        right: `<div class="explain-card" style="margin-top:0; border-color:var(--rose);">
+          <strong style="color:var(--rose);">❌ Si solo tuvieras 2 Maestros:</strong><br><br>
+          • <code>master-1</code> 🔴 (CAÍDO) · <code>master-2</code> 🟢<br>
+          • Quórum <code>etcd</code>: <strong>1 / 2 = EMPATE (SIN MAYORÍA)</strong>.<br>
+          • <code>etcd</code> se bloquea para evitar <em>split-brain</em> y pierdes <code>kubectl</code>.
+        </div>`
+      },
+      wk: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--amber);">
+          <strong style="color:var(--amber);">Cae Worker 1 (o entra a mantenimiento drain):</strong><br><br>
+          • <code>worker-1</code> 🔴 · <code>worker-2</code> 🟢 · <code>worker-3</code> 🟢<br>
+          • Los Control Planes detectan que <code>worker-1</code> murió.<br>
+          • El <code>PDB</code> impide apagar los otros mientras migran los Pods.
+        </div>`,
+        right: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
+          <strong style="color:var(--emerald);">✅ Por qué hacen falta 3+ Workers:</strong><br><br>
+          • <code>worker-2</code> y <code>worker-3</code> absorben las réplicas sin saturarse.<br>
+          • Las copias de disco <strong>Longhorn</strong> en <code>worker-2</code> y <code>worker-3</code> mantienen tus datos intactos sin caída.
+        </div>`
+      }
+    };
+    function simHA(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#ha-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('ha-grid').innerHTML = haCases[k].left + haCases[k].right;
+    }
+    simHA('ok');
   </script>
 </body>
 </html>
