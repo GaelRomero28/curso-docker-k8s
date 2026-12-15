@@ -133,3 +133,48 @@ En lugar de comprar 6 servidores físicos distintos (o meter todo en 1), la arqu
 
 > **Regla de oro para tu diseño:** No necesitas que cada VM sea un servidor físico distinto, pero **jamás pongas dos Control Planes (`cp-1` y `cp-2`) ni dos réplicas del mismo almacenamiento en el mismo servidor físico**. Si 2 de los 3 Masters comparten el mismo host físico y ese host se apaga, pierdes `2/3` del quórum y `etcd` se bloquea igual que si tuvieras un solo servidor.
 
+---
+
+## 7. Cómo se comunican los servidores y Pods si viven en máquinas distintas
+
+Cuando pasas de `minikube` (todo en un Docker interno en tu laptop) a servidores físicos separados, la duda natural es: ***«¿En qué archivo "defino" que el Servidor A hable con el Servidor B y el C?»***.
+
+No hay un solo archivo mágico: la comunicación se arma en **4 capas ordenadas** (las primeras 2 son red/Linux antes o al unir los nodos; las otras 2 las resuelve Kubernetes automáticamente con YAML):
+
+| Capa | Pregunta que resuelve | Quién la define | Con qué herramienta / dónde se configura |
+| --- | --- | --- | --- |
+| **1. Red física / VLAN** | ¿Cómo se ven las máquinas por cable o red? | **Infraestructura / Redes** *(antes de K8s)* | Mismo switch / **VLAN** (o misma **VPC/VNet** en Cloud), IPs privadas fijas en cada nodo (ej. `10.10.20.11..13`, `.21..23`) y puertos abiertos en firewall. |
+| **2. Puerta de entrada y unión (`join`)** | Si hay 3 Masters, ¿a qué IP se conecta `kubectl` o un Worker nuevo? | **Administrador del clúster** | Una **IP Virtual flotante (VIP)** + balanceador (**HAProxy + Keepalived** o **`kube-vip`**) en el puerto **`6443`**, y el comando **`kubeadm join`** en cada servidor nuevo. |
+| **3. Red Pod-a-Pod entre servidores** | ¿Cómo habla un Pod en `Host A` con otro Pod en `Host C`? | **Kubernetes + Plugin CNI** *(1 YAML)* | Instalas un **CNI** (**Calico**, **Cilium** o **Flannel**). Crea una red virtual sobre la red física (**VXLAN** o **BGP**) y le da a cada nodo su rango de IPs de Pods. |
+| **4. Tráfico externo hacia cualquier servidor** | Si entra un usuario por `Host A` pero el Pod está en `Host C`, ¿qué pasa? | **Kubernetes (`kube-proxy` + `MetalLB`)** | **`MetalLB`** (on-premise) o el LB de Cloud publica una IP externa; **`kube-proxy`** redirige el tráfico por el túnel del CNI al nodo donde vive el Pod. |
+
+### Cómo ocurre el viaje completo paso a paso
+
+```text
+  Host Físico A (10.10.20.21)                         Host Físico C (10.10.20.23)
+ ┌─────────────────────────────────┐                 ┌─────────────────────────────────┐
+ │ Pod API (10.244.1.15)           │                 │ Pod DB (10.244.3.18)            │
+ │   └─▶ llama a "http://db:5432"  │                 │   ▲                             │
+ │       CoreDNS -> Service ClusterIP                │   │                             │
+ │       kube-proxy -> 10.244.3.18 │                 │   │ desenvuelve el paquete      │
+ │       CNI (VXLAN/BGP) envuelve ─┼── Switch/VLAN ─▶┼── CNI (DaemonSet en Host C)     │
+ └─────────────────────────────────┘  (10.10.20.x)   └─────────────────────────────────┘
+```
+
+1. **Tú NO escribes rutas manuales entre Pods:** en tu YAML solo sigues usando el nombre DNS del `Service` (`http://db:5432`).
+2. **Al crear el clúster:** en el primer Control Plane corres `kubeadm init --control-plane-endpoint="10.10.20.10:6443"` (apuntando a la VIP de tus 3 Masters). Luego en cada Worker corres **`kubeadm join 10.10.20.10:6443 --token ...`**; desde ese momento el `kubelet` queda conectado por TLS cifrado al Control Plane. *(En EKS/AKS/GKE este paso lo hace el proveedor en automático).*
+3. **Instalas el CNI (una sola vez):** por ejemplo `kubectl apply -f calico.yaml` (o Helm de Cilium). Eso despliega un `DaemonSet` (1 agente en cada servidor) que levanta el túnel entre `Host A`, `Host B` y `Host C`.
+
+### Puertos mínimos que debes abrir en el firewall entre tus servidores On-Premise
+
+| Puerto / Protocolo | Quién lo usa | Quién habla con quién |
+| --- | --- | --- |
+| **`6443 / TCP`** | `kube-apiserver` (y la VIP) | Todos los nodos + tu `kubectl` → Control Planes / VIP |
+| **`2379–2380 / TCP`** | `etcd` (cliente y replicación) | Control Plane ↔ Control Plane (quórum Raft) |
+| **`10250 / TCP`** | `kubelet` | Control Planes → Todos los nodos (`logs`, `exec`) |
+| **`8472 / UDP` o `4789 / UDP` o `179 / TCP`** | CNI (`Flannel` / `Calico VXLAN` / `BGP`) | Todos los nodos ↔ Todos los nodos (tráfico entre Pods) |
+| **`30000–32767 / TCP`** | `NodePort` | Balanceador externo / red LAN → Workers |
+
+> **Consejo de oro para On-Premise:**  
+> Pon los servidores dentro del mismo datacenter o VLAN con latencia baja (**`< 10 ms`**, ideal `< 2 ms` para `etcd`) y buena tarjeta de red (**1 Gbps mínimo, ideal 10 Gbps** si replicas discos entre Workers con Longhorn). **Nunca separes los nodos de un mismo `etcd` por Internet lento entre ciudades distintas**, porque el quórum se volverá inestable.
+

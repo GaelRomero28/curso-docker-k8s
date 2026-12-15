@@ -813,6 +813,18 @@
         </div>
         <div id="ha-grid" class="split-2"></div>
       </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3>🌐 ¿Cómo se comunican si viven en servidores físicos distintos?</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">En <code>minikube</code> todo corre dentro del mismo Docker en tu PC. Cuando pasas a 3 servidores separados, la red se arma en <strong>4 capas</strong> (haz clic en cada una):</p>
+        <div id="net-filters" class="filter-bar">
+          <button class="pill-btn active" onclick="simNet('vlan', this)">1️⃣ Red Física / VLAN y Puertos</button>
+          <button class="pill-btn" onclick="simNet('join', this)">2️⃣ VIP (:6443) + kubeadm join</button>
+          <button class="pill-btn" onclick="simNet('cni', this)">3️⃣ CNI (Pod ↔ Pod entre Hosts)</button>
+          <button class="pill-btn" onclick="simNet('ext', this)">4️⃣ MetalLB + kube-proxy (Usuario externo)</button>
+        </div>
+        <div id="net-grid" class="split-2"></div>
+      </div>
     </section>
 
     <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
@@ -2087,6 +2099,73 @@ deployment.apps/demo-api restarted
       document.getElementById('ha-grid').innerHTML = haCases[k].left + haCases[k].right;
     }
     simHA('ok');
+
+    // ==================== SIMULADOR RED MULTI-SERVIDOR ====================
+    const netSteps = {
+      vlan: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--cyan);">
+          <strong style="color:var(--cyan);">Lo que pones tú antes de K8s (Infraestructura):</strong><br><br>
+          • Conectas los 3 servidores al <strong>mismo switch / VLAN</strong> (o misma VPC/VNet en Cloud).<br>
+          • Cada nodo lleva su <strong>IP fija</strong>: Masters <code>10.10.20.11..13</code>, Workers <code>.21..23</code>.<br>
+          • Latencia baja entre hosts (<code>&lt; 10 ms</code>) y red rápida (1–10 Gbps para Longhorn/etcd).
+        </div>`,
+        right: `<div class="terminal" style="margin-top:0;"><span class="term-cmd"># Puertos abiertos entre los servidores en Firewall:</span>
+6443/TCP        -> kube-apiserver (VIP / Masters)
+2379-2380/TCP   -> etcd entre los 3 Masters (Quórum)
+10250/TCP       -&gt; kubelet (Masters ↔ Workers)
+4789/UDP o 179  -> Túnel CNI (VXLAN o BGP entre nodos)
+30000-32767/TCP -> NodePort en Workers</div>`
+      },
+      join: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
+          <strong style="color:var(--emerald);">¿A qué IP apuntan todos si hay 3 Masters?</strong><br><br>
+          • Pones una <strong>IP Virtual flotante (VIP)</strong>: ej. <code>10.10.20.10:6443</code> con <strong>HAProxy + Keepalived</strong> o <strong>kube-vip</strong>.<br>
+          • Si cae <code>cp-1</code>, la VIP salta automática a <code>cp-2</code>.<br>
+          • En cada servidor nuevo corres <code>kubeadm join</code> y se une por TLS al clúster.
+        </div>`,
+        right: `<div class="terminal" style="margin-top:0;"><span class="term-cmd"># 1. En cp-1 (inicia apuntando a la VIP, no a 1 solo host):</span>
+kubeadm init --control-plane-endpoint="10.10.20.10:6443" --upload-certs
+
+<span class="term-cmd"># 2. En cada Worker nuevo (Host A, B o C):</span>
+kubeadm join 10.10.20.10:6443 --token abc123... \\
+  --discovery-token-ca-cert-hash sha256:9f8e...</div>`
+      },
+      cni: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--purple);">
+          <strong style="color:var(--purple);">Cómo habla un Pod en Host A con otro en Host C:</strong><br><br>
+          • Instalas un plugin <strong>CNI</strong> (<strong>Calico</strong>, <strong>Cilium</strong> o <strong>Flannel</strong>) con 1 YAML.<br>
+          • El CNI corre como <code>DaemonSet</code> (1 agente en cada máquina) y da a cada nodo su rango (<code>10.244.1.x</code>, <code>10.244.3.x</code>).<br>
+          • Envuelve el paquete en un túnel <strong>VXLAN / BGP</strong> sobre la red física: tu app solo llama a <code>http://db:5432</code>.
+        </div>`,
+        right: `<div class="terminal" style="margin-top:0;"><span class="term-cmd"># Viaje del paquete entre máquinas distintas:</span>
+Pod API (10.244.1.15 en Host A)
+  └─▶ DNS CoreDNS -> Service ClusterIP -> 10.244.3.18 (Host C)
+  └─▶ CNI envuelve paquete dentro de IP física 10.10.20.23
+  └─▶ Cruza el switch físico de la oficina / datacenter
+  └─▶ CNI en Host C desenvuelve y entrega a Pod DB (10.244.3.18)</div>`
+      },
+      ext: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--amber);">
+          <strong style="color:var(--amber);">¿Y si el usuario entra por Host A pero el Pod está en Host C?</strong><br><br>
+          • En On-Premise, <strong>MetalLB</strong> publica una IP libre de tu VLAN (ej. <code>10.10.20.200</code>) para tu <code>Ingress</code>.<br>
+          • En Cloud (EKS/AKS/GKE), AWS/Azure/GCP dan su propio LoadBalancer automático.<br>
+          • Aunque entre a <code>worker-1</code>, <code>kube-proxy</code> lo reenvía al Pod vivo en <code>worker-3</code>.
+        </div>`,
+        right: `<div class="terminal" style="margin-top:0;"><span class="term-cmd"># Flujo de usuario externo entrando al clúster:</span>
+Navegador ──▶ https://10.10.20.200 (IP publicada por MetalLB)
+   └─▶ Llega a worker-1 (Host A) -> NGINX Ingress
+   └─▶ kube-proxy revisa dónde hay Pods Ready
+   └─▶ Reenvía por túnel CNI a Pod en worker-3 (Host C) ✅</div>`
+      }
+    };
+    function simNet(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#net-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('net-grid').innerHTML = netSteps[k].left + netSteps[k].right;
+    }
+    simNet('vlan');
   </script>
 </body>
 </html>

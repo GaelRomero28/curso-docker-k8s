@@ -49,6 +49,8 @@
 | **`kube-controller-manager`** | El supervisor en bucle infinito: compara *"lo que pediste"* vs *"lo que hay"* y corrige diferencias. | Recrea Pods borrados |
 | **`kubelet`** | Agente instalado en cada nodo que obedece al `apiserver` y vigila sus Pods locales. | Corre en cada nodo |
 | **`kube-proxy`** | Configura las reglas de red de cada nodo para que los `Services` encuentren a los Pods. | Enrutamiento interno |
+| **CNI (`Calico` / `Cilium` / `Flannel`)** | Plugin de red (corre como `DaemonSet` en cada nodo) que asigna IPs a los Pods y crea túneles (VXLAN/BGP) para que Pods en servidores distintos hablen entre sí. | `kubectl get pods -n kube-system` |
+| **VIP (`HAProxy + Keepalived` / `kube-vip`)** | IP virtual flotante delante de los 3 Control Planes (`:6443`): si cae un servidor maestro, la IP salta automáticamente a otro sano. | `--control-plane-endpoint` |
 | **Pod** | Unidad mínima de K8s: cápsula con IP temporal que envuelve a 1 (o más) contenedores. Es desechable. | `kubectl get pods` |
 | **ReplicaSet** | Vigila que siempre existan exactamente `N` copias iguales de un Pod vivas. | Creado por el `Deployment` |
 | **Deployment** | Objeto estándar para apps sin estado (APIs): maneja versiones, *rolling updates* y *rollbacks*. | `kind: Deployment` |
