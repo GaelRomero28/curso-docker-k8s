@@ -809,6 +809,7 @@
           <button class="pill-btn active" onclick="simHA('ok', this)">🟢 Todo sano (3×3)</button>
           <button class="pill-btn" onclick="simHA('cp', this)">⚠️ Cae 1 Control Plane (3 vs 2)</button>
           <button class="pill-btn" onclick="simHA('wk', this)">⚠️ Cae 1 Worker / Drain</button>
+          <button class="pill-btn" onclick="simHA('spof', this)">💥 6 VMs en 1 Mega-Servidor vs 3 Hosts Físicos</button>
         </div>
         <div id="ha-grid" class="split-2"></div>
       </div>
@@ -2060,6 +2061,21 @@ deployment.apps/demo-api restarted
           <strong style="color:var(--emerald);">✅ Por qué hacen falta 3+ Workers:</strong><br><br>
           • <code>worker-2</code> y <code>worker-3</code> absorben las réplicas sin saturarse.<br>
           • Las copias de disco <strong>Longhorn</strong> en <code>worker-2</code> y <code>worker-3</code> mantienen tus datos intactos sin caída.
+        </div>`
+      },
+      spof: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--rose);">
+          <strong style="color:var(--rose);">❌ Error común: 6 VMs dentro de 1 Mega-Servidor Físico</strong><br><br>
+          • <code>Host Físico Único</code>: [<code>cp-1</code>, <code>cp-2</code>, <code>cp-3</code>, <code>w-1</code>, <code>w-2</code>, <code>w-3</code>]<br>
+          • <strong>Lo que SÍ aguanta:</strong> reiniciar o parchar el Linux de 1 VM sin caída.<br>
+          • <strong>Lo que MATA todo (SPOF):</strong> si falla la fuente, RAID, placa o hipervisor, mueren <strong>0/3 Masters y 0/3 Workers</strong> a la vez. Es un falso sentido de seguridad.
+        </div>`,
+        right: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
+          <strong style="color:var(--emerald);">✅ Cómo se hace en empresas: 3 Hosts Físicos + Anti-Afinidad</strong><br><br>
+          • <strong>Host Físico A:</strong> <code>cp-1</code> + <code>worker-1</code><br>
+          • <strong>Host Físico B:</strong> <code>cp-2</code> + <code>worker-2</code><br>
+          • <strong>Host Físico C:</strong> <code>cp-3</code> + <code>worker-3</code><br>
+          • Si muere TODO el Host A, <code>etcd</code> queda <code>2/3</code> y <code>w-2</code>/<code>w-3</code> sostienen la app y Longhorn. Nunca pongas 2 Masters en el mismo fierro.
         </div>`
       }
     };

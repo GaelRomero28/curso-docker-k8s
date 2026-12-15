@@ -103,3 +103,33 @@ Cuando diseñas un clúster on-premise real con `kubeadm`, la arquitectura míni
 
 > **Nota sobre los `3` nodos de `minikube` en el curso:** En `minikube --nodes 3` tienes `1 Control Plane + 2 Workers` para simular la separación de papeles en tu laptop (no es HA real); en producción on-premise la regla mínima es **`3` Control Planes + `3+` Workers** (6 nodos totales o más).
 
+### ¿Esos nodos pueden ser VMs en 1 solo "mega servidor" o deben ser servidores físicos separados?
+
+Esta es **la duda número 1 en On-Premise**. La respuesta corta es:
+
+- **Técnicamente SÍ funcionan** dentro de 1 solo mega-servidor físico (con 6 VMs en VMware ESXi, Proxmox o Hyper-V). Kubernetes no distingue si un nodo es una VM o un fierro físico.
+- **Pero para Alta Disponibilidad REAL de hardware NO basta con 1 solo servidor físico**, porque creas un **SPOF (*Single Point of Failure* / Punto Único de Falla)**.
+
+| Escenario On-Premise | Qué SÍ sobrevive | Qué NO sobrevive (falla total) | Veredicto |
+| --- | --- | --- | --- |
+| **6 VMs dentro de 1 solo mega-servidor físico** | Reiniciar o parchar el Linux de 1 VM (`kubectl drain`), actualizar Kubernetes nodo por nodo, o que se trabe 1 proceso. | Si se quema la fuente, falla la tarjeta madre, muere la controladora RAID o se cuelga el hipervisor: **mueren los 3 Masters y los 3 Workers al mismo tiempo (`0/3`)**. | ⚠️ **Sirve para pruebas o evitar caídas por parches de SO**, NO es HA ante falla física. |
+| **3 servidores físicos separados + Anti-Afinidad** *(lo estándar en empresas)* | Todo lo anterior **+ si muere 1 servidor físico completo** (Hardware, luz de ese rack, etc.), solo pierdes `1` Master (`2/3` siguen vivos) y `1` Worker (`2/3` absorben el tráfico). | Solo cae si mueren **2 servidores físicos distintos al mismo tiempo**. | ✅ **Alta Disponibilidad real (Regla 3×3 bien hecha).** |
+| **6 servidores físicos independientes** *(Bare Metal puro)* | Lo mismo que con 3 hosts + Cero competencia de disco/CPU entre Control Plane (`etcd`) y Workers pesados. | Más caro en espacio, energía y cableado. | 🏆 **Máximo aislamiento**, común en clústeres muy grandes o de muy alta carga. |
+
+#### Cómo lo resuelven las empresas sin comprar 6 servidores: **3 Hosts Físicos + Reglas de Anti-Afinidad**
+
+En lugar de comprar 6 servidores físicos distintos (o meter todo en 1), la arquitectura estándar on-premise usa **3 servidores físicos** con hipervisor (VMware vSphere/ESXi, Proxmox VE o Hyper-V) y configura **reglas de anti-afinidad** (*VM-Host Anti-Affinity*) para que las VMs jamás se junten en el mismo fierro:
+
+```text
+  Servidor Físico 1 (Host A)        Servidor Físico 2 (Host B)        Servidor Físico 3 (Host C)
+ ┌──────────────────────────┐      ┌──────────────────────────┐      ┌──────────────────────────┐
+ │  VM: cp-1 (Control Plane)│      │  VM: cp-2 (Control Plane)│      │  VM: cp-3 (Control Plane)│
+ │  VM: worker-1 (+Longhorn)│      │  VM: worker-2 (+Longhorn)│      │  VM: worker-3 (+Longhorn)│
+ └──────────────────────────┘      └──────────────────────────┘      └──────────────────────────┘
+            🔥 Si muere TODO el Host A:
+            • etcd conserva 2/3 votos (cp-2 y cp-3) ──▶ El clúster sigue vivo
+            • Pods y discos siguen en worker-2 y worker-3 ──▶ La app sigue arriba
+```
+
+> **Regla de oro para tu diseño:** No necesitas que cada VM sea un servidor físico distinto, pero **jamás pongas dos Control Planes (`cp-1` y `cp-2`) ni dos réplicas del mismo almacenamiento en el mismo servidor físico**. Si 2 de los 3 Masters comparten el mismo host físico y ese host se apaga, pierdes `2/3` del quórum y `etcd` se bloquea igual que si tuvieras un solo servidor.
+
