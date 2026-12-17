@@ -2333,7 +2333,7 @@ Navegador ──▶ https://10.10.20.200 (IP publicada por MetalLB)
           term: `<span class="term-cmd">$ kubectl set image deploy/demo-api nginx=nginxinc/nginx-unprivileged:v2-rota -n demo-dev</span>\n<span class="term-cmd">$ kubectl rollout status deploy/demo-api -n demo-dev --timeout=45s</span>\n<span class="term-err">error: deployment "demo-api" exceeded its progress deadline</span>  (v1 quedó intacto!)`
         },
         {
-          status: `<strong style="color:var(--emerald);">✅ Rollback completado:</strong> <code>kubectl rollout undo</code> elimina el ReplicaSet fallido y vuelve a la revisión anterior sana en segundos.`,
+          status: `<strong style="color:var(--emerald);">✅ Rollback completado:</strong> <code>kubectl rollout undo</code> vuelve a la revisión anterior sana en segundos (por defecto guarda <code>10</code> revisiones). <em>Tip: si dice <code>deployment is paused</code>, corre primero <code>kubectl rollout resume</code>.</em>`,
           pods: `<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:10px 0;">
             <div class="explain-card" style="margin:0; border-color:var(--emerald);"><strong>Pod demo-api-v1-a</strong><br><span class="tag tag-base">Ready 1/1 · v1 (Rev 3)</span></div>
             <div class="explain-card" style="margin:0; border-color:var(--emerald);"><strong>Pod demo-api-v1-b</strong><br><span class="tag tag-base">Ready 1/1 · v1 (Rev 3)</span></div>
@@ -2421,7 +2421,7 @@ ${can > 0 ? `<span class="term-cmd">  ${String(can).padStart(2,' ')} canary-v2</
         </div>
         <div id="canary-curl-out" class="terminal" style="margin-top:12px;"></div>
         <div class="explain-card" style="border-color:var(--purple);">
-          <strong>💡 Nota de producción real:</strong> Con <code>Service</code> nativo, mandar 1% exigiría <code>99+1</code> Pods (muy caro). En empresas reales, <strong>NGINX Ingress (<code>canary-weight</code>)</strong>, Gateway API, Istio o <strong>Argo Rollouts</strong> mandan <code>5%</code> con pesos en el balanceador aunque tengas solo 2 Pods <code>stable</code> y 1 <code>canary</code>.
+          <strong>💡 Falla clásica + Producción real:</strong> Si Canary recibe <code>0</code> tráfico, revisa el selector (<code>kubectl get svc demo-canary -o yaml | grep -A3 selector</code>). Al promover, deja solo <strong>un</strong> Deployment con réplicas &gt; 0 para evitar doble tráfico parcial. En producción, <strong>NGINX Ingress (<code>canary-weight</code>)</strong>, Gateway API o <strong>Argo Rollouts</strong> envían <code>5%</code> con pesos aunque solo tengas 2 Pods <code>stable</code> y 1 <code>canary</code>.
         </div>`;
       simCanaryTraffic();
     }
@@ -2443,12 +2443,12 @@ ${can > 0 ? `<span class="term-cmd">  ${String(can).padStart(2,' ')} canary-v2</
         <strong>Escalera de exposición de tráfico:</strong><br><br>
         • <strong><code>ClusterIP</code> (default):</strong> IP solo interna del clúster (<code>api → postgres</code>).<br>
         • <strong><code>NodePort</code>:</strong> Abre puerto <code>30000–32767</code> en los nodos (solo pruebas rápidas).<br>
-        • <strong><code>LoadBalancer</code> + <code>MetalLB</code>:</strong> IP dedicada externa; en Cloud la da AWS/Azure, en On-Premise la asigna <strong>MetalLB</strong> desde tu VLAN.
+        • <strong><code>LoadBalancer</code> + <code>MetalLB</code>:</strong> IP dedicada externa; en Cloud la da AWS/Azure, en On-Premise la asigna <strong>MetalLB</strong> desde tu VLAN. Si queda en <code>&lt;pending&gt;</code>, revisa <code>kubectl get ipaddresspool -A</code> o que el Service sea <code>LoadBalancer</code>.
       </div>`,
       ing: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
-        <strong>Ingress NGINX + cert-manager (TLS/HTTPS):</strong><br><br>
-        • <strong>1 solo recepcionista HTTP(S)</strong> enruta por dominio/ruta (<code>demo.local/api</code> vs <code>demo.local/</code>) hacia distintos <code>ClusterIP</code> sin gastar una IP pública por cada app.<br>
-        • <strong><code>cert-manager</code></strong> emite y renueva certificados TLS automáticamente para servir <code>HTTPS</code>.
+        <strong>Ingress NGINX + TLS (<code>nip.io</code> / <code>cert-manager</code>):</strong><br><br>
+        • <strong>1 solo recepcionista HTTP(S)</strong> enruta por dominio/ruta (<code>demo.local/api</code> vs <code>demo.&lt;IP&gt;.nip.io</code>) hacia distintos <code>ClusterIP</code>.<br>
+        • Montas un secreto TLS (<code>kubectl create secret tls</code> en lab o automático con <strong><code>cert-manager</code></strong> en prod). En pruebas, <code>curl -vk</code> muestra <em>"unknown authority"</em> por ser autofirmado: es esperado.
       </div>
       <div class="terminal" style="margin-top:10px;"><span class="term-cmd">$ kubectl apply -f practicas/02-kubernetes/05-ingress.yaml</span>
 <span class="term-cmd">$ curl -i -H "Host: demo.local" http://$(minikube ip -p mi-cluster)/</span>
@@ -2479,7 +2479,7 @@ ${can > 0 ? `<span class="term-cmd">  ${String(can).padStart(2,' ')} canary-v2</
         st.innerHTML = `<strong style="color:var(--cyan);">1️⃣ Dato guardado en el disco persistente:</strong> Escribimos <code>dato-persistente-ok</code> en <code>/data/prueba.txt</code> dentro del Pod 1.`;
         tm.innerHTML = `<span class="term-cmd">$ kubectl exec demo-app-config-abc12 -n demo-dev -- sh -c 'echo dato-persistente-ok &gt; /data/prueba.txt'</span>\n<span class="term-ok">Archivo guardado en el PV real (fuera de la capa efímera del contenedor)</span>`;
       } else {
-        st.innerHTML = `<strong style="color:var(--emerald);">2️⃣ ✅ ¡Pod borrado y dato recuperado!</strong> El Pod 1 murió, el Deployment creó un Pod nuevo con otro nombre, y al reenganchar el mismo <code>PVC</code> tu archivo sigue ahí.`;
+        st.innerHTML = `<strong style="color:var(--emerald);">2️⃣ ✅ ¡Pod borrado y dato recuperado!</strong> El Pod nuevo reengancha el mismo <code>PVC</code> y lee <code>dato-persistente-ok</code>.<br><em style="font-size:0.82rem; color:var(--amber);">⚠️ Trampa real multi-nodo: con <code>local-path</code>/<code>standard</code> el disco vive en 1 solo servidor; si el Pod renace en OTRO Worker, pierde el dato. En prod On-Premise usas <strong>Longhorn / Ceph / NFS</strong>.</em>`;
         tm.innerHTML = `<span class="term-cmd">$ kubectl delete pod demo-app-config-abc12 -n demo-dev</span>\npod "demo-app-config-abc12" deleted\n<span class="term-cmd">$ kubectl exec demo-app-config-xyz99 -n demo-dev -- cat /data/prueba.txt</span>\n<span class="term-ok">dato-persistente-ok</span>   &lt;-- ¡Sobrevivió en el disco persistente!`;
       }
     }

@@ -13,7 +13,9 @@ Cuando actualizas la imagen de un `Deployment` de `v1` a `v2`, Kubernetes **no b
 - **`RollingUpdate` (estrategia por defecto):** Crea Pods `v2` gradualmente y, **solo cuando pasan su `readinessProbe`**, apaga los Pods `v1`.
   - `maxSurge`: cuántos Pods extra temporales pueden existir durante el cambio.
   - `maxUnavailable`: cuántos Pods pueden estar apagados a la vez (`0` = cero pérdida de capacidad).
+  - `revisionHistoryLimit`: por defecto Kubernetes conserva **`10` `ReplicaSets`** anteriores para permitir `rollout undo`.
 - **Por qué la "`v2` rota" no tumbó toda la app:** Si `v2` falla (`CrashLoopBackOff`, `ImagePullBackOff` o falla `/healthz`), su `readinessProbe` jamás marca `Ready`, Kubernetes detiene el avance y **tus Pods `v1` viejos siguen vivos atendiendo usuarios**.
+- **Si aparece `deployment is paused`:** alguien detuvo los rollouts con `kubectl rollout pause`; reanuda con **`kubectl rollout resume deploy/demo-api -n demo-dev`** y repite el `undo`.
 
 ```bash
 # 1. Ver imagen actual e historial de revisiones
@@ -134,13 +136,17 @@ for i in $(seq 1 20); do curl -s http://localhost:8083/version; done | sort | un
 # Salida esperada aprox (con 4+1): 16 stable-v1  y  4 canary-v2
 # Salida esperada aprox (con 9+1): 18 stable-v1  y  2 canary-v2
 
-# 3A. SI CANARY VA BIEN (Promoción gradual):
-# Subes canary o actualizas la imagen de stable a v2, y luego apagas canary (replicas=0)
-kubectl set image deploy/demo-canary-stable ...   # (o escalas stable=0 y subes canary)
+# 3A. SI CANARY VA BIEN (Promoción y limpieza sin doble tráfico parcial):
+# Opción A: escalas stable=0 y promueves la nueva versión como única con réplicas > 0 (luego normalizas imagen/labels)
+# Opción B: actualizas la imagen de stable a v2 y apagas canary (--replicas=0) para volver a 1 solo Deployment limpio
+kubectl scale deploy/demo-canary-canary --replicas=0 -n demo-dev
 
 # 3B. SI CANARY DA ERRORES (Abortar en 2 segundos):
 kubectl scale deploy/demo-canary-canary --replicas=0 -n demo-dev
 # Al instante el 100% del tráfico queda únicamente en stable-v1
+
+# Falla clásica: Canary no recibe tráfico -> revisa si labels del Pod coinciden con el selector del Service:
+kubectl get svc demo-canary -n demo-dev -o yaml | grep -A3 selector
 ```
 
 ### Limitación del Canary "nativo" vs Producción real (`Ingress` / `Argo Rollouts`)
@@ -179,11 +185,27 @@ flowchart LR
 | **`Ingress` (NGINX) + `cert-manager`** | 1 solo recepcionista HTTP/HTTPS que enruta por dominio/ruta (`demo.local/api` vs `demo.local/`). **`cert-manager`** emite y renueva certificados **TLS (`HTTPS`)**. | Apps/APIs HTTP(S) públicas sin gastar 1 IP externa por cada servicio. |
 
 ```bash
-# Aplicar Ingress de práctica y probar sin editar /etc/hosts usando --resolve o header Host:
+# 1. Validar que MetalLB está activo y tiene su pool de IPs
+kubectl get pods -n metallb-system
+kubectl get ipaddresspool -A   # Si EXTERNAL-IP queda <pending>, falta pool o el Service no es type: LoadBalancer
+
+# 2. Exponer Ingress y probar con TLS (certificado autofirmado en lab o cert-manager en prod)
+kubectl create secret tls demo-tls --cert=tls.crt --key=tls.key -n demo-dev   # Opcional si agregas bloque tls:
 kubectl apply -f practicas/02-kubernetes/05-ingress.yaml
 kubectl get ingress -n demo-dev
+kubectl describe ingress -n demo-dev | tail -10
+
+# Probar usando header Host o dominio nip.io (sin editar /etc/hosts):
 curl -i -H "Host: demo.local" http://$(minikube ip -p mi-cluster)/
+# Con HTTPS y certificado autofirmado (-k acepta cert de lab: "unknown authority" es normal en pruebas):
+# curl -vk https://<IP-o-dominio.nip.io>/ 2>&1 | grep -E 'SSL|subject|HTTP/'
 ```
+
+> **Fallas típicas de exposición:**  
+> - **`EXTERNAL-IP` se queda en `<pending>`:** MetalLB no tiene un `IPAddressPool` / `L2Advertisement` configurado, o el `Service` es `ClusterIP` en lugar de `LoadBalancer`.  
+> - **`Ingress` sin columna `ADDRESS`:** falta el controlador `ingress-nginx` (`kubectl get pods -n ingress-nginx` o `minikube addons enable ingress`).  
+> - **Con `port-forward`, `address already in use`:** cambia el puerto local (`8082:8080`) o detén el proceso previo.  
+> - **`strategic merge patch` en Blue-Green mal formado:** valida las comillas simples/dobles en tu shell o edita el YAML declarativo y aplica con `kubectl apply`.
 
 ---
 
@@ -193,7 +215,10 @@ Conecta directo con los **Named Volumes** de Docker (`S3`):
 1. **`PersistentVolume (PV)`:** El disco físico/virtual real disponible en el clúster.
 2. **`PersistentVolumeClaim (PVC)`:** El ticket donde tu Pod pide espacio (`128Mi`, `ReadWriteOnce`).
 3. **`StorageClass`:** La "fábrica automática" (*provisioner*) que crea el `PV` al instante cuando alguien entrega un `PVC`.
-4. **¿Qué es `Longhorn` en on-premise?** En `minikube`, los discos viven en una carpeta local (`standard`) de 1 solo nodo. En producción on-premise, **Longhorn** agrupa el disco libre de varios Workers y guarda **3 réplicas de tus bloques** en servidores distintos (si muere el Worker 2, tus datos siguen intactos y además permite sacar *snapshots*).
+4. **¿Qué es `Longhorn` en on-premise (y el peligro de `local-path`/`standard` en varios nodos)?**  
+   - En `minikube` o en `local-path`, los discos viven en una carpeta física de **1 solo nodo**. Si el Pod muere y Kubernetes lo vuelve a agendar en **ese mismo servidor**, el dato sigue ahí; pero si renace en **OTRO Worker distinto**, **no verá los datos** porque quedaron atrapados en el disco local del servidor anterior!
+   - En producción on-premise multi-nodo, **Longhorn** (o Ceph/NFS) agrupa almacenamiento y guarda **3 réplicas de tus bloques** en varios Workers a la vez: aunque muera el Worker 2 y tu Pod renazca en el Worker 3, sigue montando su disco intacto (además de permitir *snapshots*).
+   - *Si el `PVC` queda en `Pending` para siempre:* corre `kubectl get storageclass` (`sc`) para comprobar que exista una clase por defecto o coincide exactamente con `storageClassName`.
 
 ```bash
 # Prueba de persistencia real con practicas/02-kubernetes/08-pvc-y-config-montado.yaml:
@@ -227,3 +252,14 @@ En `S5` viste que un **`Namespace` NO aísla tráfico de red**. Para proteger un
 - [`08-pvc-y-config-montado.yaml`](./practicas/02-kubernetes/08-pvc-y-config-montado.yaml) — `PVC` montado en `/data` junto a `Deployment` endurecido (`PSS restricted`).
 - [`10-blue-green.yaml`](./practicas/02-kubernetes/10-blue-green.yaml) — Despliegue completo **Blue (`v1`) + Green (`v2`) + Service conmutable** (compatible `PSS restricted`).
 - [`11-canary.yaml`](./practicas/02-kubernetes/11-canary.yaml) — Despliegue **Canary (`stable-v1` + `canary-v2`) + Service único** (compatible `PSS restricted` y `quota-dev`).
+
+---
+
+## 9. Checklist de Verificación y Reto Práctico (S7)
+
+- [ ] Hiciste rollback de una `v2` rota con `kubectl rollout undo` y comprobaste que `v1` nunca dejó de responder.
+- [ ] Probaste **Blue-Green** validando `green` en privado por `port-forward`, conmutaste el `selector` del `Service` y revertiste a `blue`.
+- [ ] Probaste **Canary** verificando el reparto proporcional con `curl ... | sort | uniq -c` y sabes cómo abortar (`replicas=0`) o promover sin dejar doble tráfico parcial.
+- [ ] Validaste un `Service LoadBalancer` con `IP` de **MetalLB**, un **Ingress** con dominio (`Host:` / `nip.io`) + secreto **TLS** (`curl -vk`).
+- [ ] Creaste un **`PVC` en estado `Bound`**, escribiste en `/data`, borraste el Pod, recuperaste el archivo y puedes explicar por qué **`local-path`/`standard`** no protege contra cambio de nodo mientras **`Longhorn`** sí.
+- **Reto de diseño (45 min):** Toma 3 servicios reales de tu equipo y justifica: (1) qué estrategia de despliegue usaría cada uno (`RollingUpdate`, `Blue-Green` o `Canary`), y (2) cómo debería exponerse (`ClusterIP`, `NodePort`, `LoadBalancer` o `Ingress`). *(Siguiente tema natural tras dominar S7: **S8 — Escalabilidad y Observabilidad**: HPA/autoescalado, métricas, logs y trazas).*

@@ -361,8 +361,10 @@ kubectl exec deploy/demo-s6-app -n demo-dev -- cat /etc/secrets/DB_PASS; echo
 ```bash
 kubectl apply -f 05-ingress.yaml
 kubectl get ingress -n demo-dev
-# Probar simulando el dominio con header Host hacia la IP de minikube
+# Probar simulando el dominio con header Host o dominio *.nip.io (TLS con Secret: kubectl create secret tls ...)
 curl -H "Host: demo.local" http://$(minikube ip -p mi-cluster)/
+# Con HTTPS de prueba autofirmado (-k ignora "certificate signed by unknown authority", esperado en lab):
+# curl -vk https://demo.$(minikube ip -p mi-cluster).nip.io/ 2>&1 | grep -E 'SSL|subject|HTTP/'
 ```
 
 ---
@@ -401,7 +403,7 @@ kubectl rollout undo deployment/demo-api -n demo-dev
 - Conecta con Docker (`S3`): en Docker creabas `volumes: pgdata`. En Kubernetes:
   - **`PersistentVolume (PV)`:** El disco físico/virtual real disponible en la infraestructura.
   - **`PersistentVolumeClaim (PVC)`:** La solicitud del desarrollador (*"necesito 1Gi de disco ReadWriteOnce"*).
-  - **`StorageClass`:** El aprovisionador automático (en `minikube` viene `standard`, en on-premise real suele ser **Longhorn** o NFS).
+  - **`StorageClass`:** El aprovisionador automático (en `minikube` viene `standard` o `local-path` en 1 solo nodo — si el Pod renace en **otro** Worker pierde acceso a ese disco local; por eso en producción on-premise multi-nodo se usa **Longhorn**, Ceph o NFS).
 - **Por qué en `StatefulSet` sobrevivieron los `PVC`:** Al borrar un `Deployment` o `StatefulSet`, Kubernetes protege tus datos dejando intacto el `PVC` hasta que tú lo borres conscientemente (`kubectl delete pvc`).
 
 ---
