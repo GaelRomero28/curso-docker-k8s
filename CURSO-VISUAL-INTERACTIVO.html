@@ -345,7 +345,7 @@
         <h1><span>🚀</span> Curso Completo: Docker & Kubernetes (Estudio y Clase)</h1>
         <div class="block-switcher">
           <button class="block-btn active" id="blk-docker" onclick="switchBlock('docker')">🐳 Bloque 1: Docker (S1–S3)</button>
-          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S6+)</button>
+          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S7)</button>
           <button class="block-btn media" id="blk-media" onclick="switchBlock('media')">🖼️ Láminas y Guías</button>
         </div>
       </div>
@@ -363,10 +363,11 @@
         <button class="tab-btn" onclick="openTab('tools', this)">1. Mapa de Herramientas</button>
         <button class="tab-btn" onclick="openTab('sim', this)">2. Película de kubectl apply</button>
         <button class="tab-btn" onclick="openTab('yaml', this)">3. Docker → K8s e Inspector YAML</button>
-        <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads y Errores (3 Capas)</button>
+        <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads, Cuotas S5 y Errores</button>
         <button class="tab-btn" onclick="openTab('s6', this)">5. Config, Secrets y kubeseal (S6)</button>
-        <button class="tab-btn" onclick="openTab('prod', this)">6. Pruebas vs Prod (HA 3x3)</button>
-        <button class="tab-btn" onclick="openTab('quiz', this)">7. Quiz K8s (10 Preguntas)</button>
+        <button class="tab-btn" onclick="openTab('s7', this)">6. Rollbacks, Blue-Green, Canary y S7</button>
+        <button class="tab-btn" onclick="openTab('prod', this)">7. Pruebas vs Prod (HA 3x3 y Red)</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">8. Quiz K8s (12 Preguntas)</button>
       </div>
 
       <!-- TABS MEDIA & KIT -->
@@ -693,18 +694,31 @@
         </div>
 
         <div class="box">
-          <h3>🩺 Simulador de Diagnóstico en 3 Capas</h3>
+          <h3>🩺 Simulador de Diagnóstico en 3 Capas (+ Errores Reales S5–S6)</h3>
           <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Haz clic en un estado de error para ver dónde buscar y qué imprime la terminal:</p>
-          <div class="filter-bar">
+          <div id="err-filters" class="filter-bar">
             <button class="pill-btn active" onclick="showErr('pending', this)">Pending</button>
-            <button class="pill-btn" onclick="showErr('img', this)">ImagePullBackOff</button>
+            <button class="pill-btn" onclick="showErr('img', this)">ImagePullBackOff (300s)</button>
             <button class="pill-btn" onclick="showErr('crash', this)">CrashLoopBackOff</button>
             <button class="pill-btn" onclick="showErr('oom', this)">OOMKilled (137)</button>
-            <button class="pill-btn" onclick="showErr('forb', this)">Forbidden</button>
+            <button class="pill-btn" onclick="showErr('forb', this)">Forbidden (PSS/Quota)</button>
+            <button class="pill-btn" onclick="showErr('kubeseal', this)">kubeseal DATA: 0</button>
+            <button class="pill-btn" onclick="showErr('kubelet', this)">Kubelet :10250 (WSL2)</button>
           </div>
           <div id="err-output" class="terminal"></div>
           <div id="err-fix" class="explain-card"></div>
         </div>
+      </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3>📏 Gobernanza S5 sin Confusión: <code>requests</code> vs <code>limits</code> vs <code>LimitRange</code> vs <code>ResourceQuota</code></h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Explica estas 3 piezas juntas a tus alumnos y resuelve el misterio de por qué la cuota a veces marca <code>Used: 0</code> y luego el <code>ReplicaSet</code> queda en <code>CURRENT: 0</code>:</p>
+        <div id="gov-filters" class="filter-bar">
+          <button class="pill-btn active" onclick="showGov('pod', this)">1️⃣ Pod: requests vs limits</button>
+          <button class="pill-btn" onclick="showGov('ns', this)">2️⃣ Namespace: LimitRange vs ResourceQuota</button>
+          <button class="pill-btn" onclick="showGov('retro', this)">3️⃣ Trampa: Quota Used=0 y ReplicaSet CURRENT=0</button>
+        </div>
+        <div id="gov-grid" class="split-2"></div>
       </div>
     </section>
 
@@ -736,12 +750,71 @@
           <div id="rot-term" class="terminal"></div>
         </div>
       </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3>🛟 Checklist Operativo S6: Evita los 2 tropiezos clásicos en vivo</h3>
+        <div class="split-2">
+          <div class="explain-card" style="margin-top:0; border-color:var(--amber);">
+            <strong style="color:var(--amber);">Orden exacto de <code>kubeseal</code> (sin archivos vacíos ni <code>DATA: 0</code>):</strong><br><br>
+            1. Verifica controlador <code>1/1 Running</code> en <code>kube-system</code>.<br>
+            2. Descarga llave pública: <code>kubeseal --fetch-cert --controller-namespace kube-system &gt; pub-cert.pem</code>.<br>
+            3. Crea <code>secret.yaml</code> con <code>--dry-run=client -o yaml</code> y sella encadenando con <code>&amp;&amp;</code>: <code>kubeseal --cert pub-cert.pem ... &lt; secret.yaml &gt; mi-sealed.yaml &amp;&amp; rm secret.yaml</code>.<br>
+            4. Si quedó en <code>DATA: 0</code> o <code>unchanged</code>, borra el <strong>SealedSecret completo</strong> (<code>kubectl delete sealedsecret ...</code>) y reaplica.
+          </div>
+          <div class="explain-card" style="margin-top:0; border-color:var(--cyan);">
+            <strong style="color:var(--cyan);">¿Por qué <code>printenv</code> salió vacío con mi YAML de archivos?</strong><br><br>
+            • Si tu Deployment usa <code>volumeMounts</code> (<code>/etc/config</code> y <code>/etc/secrets</code>), Kubernetes lo montó como archivos <code>0444</code> en RAM (<code>tmpfs</code>) <strong>precisamente para que NO aparezcan en <code>printenv</code></strong>.<br>
+            • Verifica esos con <code>kubectl exec deploy/... -- cat /etc/secrets/DB_PASS</code>; deja <code>printenv</code> solo para Deployments con <code>envFrom</code> / <code>env</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-s7" class="panel">
+      <div class="section-lead">
+        <strong>Sesión 7 Interactiva:</strong> Lo que sigue después del primer rollback de la API rota: domina <strong>RollingUpdate vs Blue-Green vs Canary (90/10)</strong>, entiende cómo entra el tráfico real (<strong>MetalLB + Ingress + TLS</strong>) y comprueba la persistencia (<strong>StorageClass → PV → PVC → Longhorn</strong>).
+      </div>
+
+      <div class="box">
+        <h3>🚀 1. Simulador Interactivo de Estrategias: RollingUpdate vs Blue-Green vs Canary</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Elige la estrategia y juega en vivo con el corte de tráfico y el rollback:</p>
+        <div id="s7-strat-filters" class="filter-bar">
+          <button class="pill-btn active" onclick="pickS7Strat('rolling', this)">🔄 RollingUpdate + v2 Rota (rollout undo)</button>
+          <button class="pill-btn" onclick="pickS7Strat('bg', this)">🟦🟩 Blue-Green (Selector del Service)</button>
+          <button class="pill-btn" onclick="pickS7Strat('canary', this)">🐤 Canary 90/10 (Etiqueta track)</button>
+        </div>
+        <div id="s7-strat-body"></div>
+      </div>
+
+      <div class="split-2" style="margin-top:18px;">
+        <div class="box">
+          <h3>🌐 2. Tráfico Externo S7: MetalLB + Ingress + TLS + NetworkPolicy</h3>
+          <div id="s7-net-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="pickS7Net('svc', this)">Escalera de Services</button>
+            <button class="pill-btn" onclick="pickS7Net('ing', this)">Ingress + MetalLB + TLS</button>
+            <button class="pill-btn" onclick="pickS7Net('netpol', this)">NetworkPolicy (Firewall)</button>
+          </div>
+          <div id="s7-net-body"></div>
+        </div>
+
+        <div class="box">
+          <h3>💾 3. Persistencia Real S7: StorageClass → PV → PVC → Longhorn</h3>
+          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">Prueba qué pasa cuando matas un Pod que escribió en un disco persistente (<code>08-pvc-y-config-montado.yaml</code>):</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <button class="btn primary" onclick="simPvc(1)">1️⃣ Escribir dato en /data</button>
+            <button class="btn" onclick="simPvc(2)">2️⃣ Borrar Pod (delete pod)</button>
+            <button class="btn" onclick="simPvc(0)">↺ Reset</button>
+          </div>
+          <div id="pvc-status" class="explain-card" style="margin-top:0;"></div>
+          <div id="pvc-term" class="terminal"></div>
+        </div>
+      </div>
     </section>
 
     <section id="tab-quiz" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span><strong>Prueba de Fuego K8s:</strong> 10 preguntas reales (`S4–S6`). Si sacas 8/10 o más, ya tienes el dominio para explicarlo.</span>
-        <span id="quiz-score" class="badge-top">Puntaje: 0 / 10</span>
+        <span><strong>Prueba de Fuego K8s:</strong> 12 preguntas reales (<code>S4–S7</code>). Si sacas 10/12 o más, ya tienes el dominio para explicarlo.</span>
+        <span id="quiz-score" class="badge-top">Puntaje: 0 / 12</span>
       </div>
       <div id="quiz-container" style="display:grid; gap:16px;"></div>
     </section>
@@ -1402,8 +1475,8 @@ pod-roto-practica  0/1     <span class="term-err">ImagePullBackOff</span>   0   
 
 <span class="term-cmd">$ kubectl describe pod pod-roto-practica -n demo-dev | tail -5</span>
 Events:
-  Warning  Failed  ...  Failed to pull image "nginxinc/nginx-unprivileged:tag-que-no-existe": not found`,
-        fix: "<strong>¿Qué pasó?</strong> containerd en el Worker no encontró la imagen o le faltaron credenciales. Si es una imagen local construida con Docker, cárgala con <code>minikube image load &lt;img&gt; -p mi-cluster</code>."
+  Warning  Failed  ...  Failed to pull image "mi-api:1.0.0": not found`,
+        fix: "<strong>¿Qué pasó?</strong> containerd en el Worker no encontró la imagen. Si la construiste en tu laptop con Docker, cárgala a los 3 nodos con <code>minikube image load mi-api:1.0.0 -p mi-cluster</code> (nunca uses <code>:latest</code>).<br><strong>Tip de tiempo:</strong> El reloj BackOff crece exponencialmente (<code>10s → 20s → 40s → ... → 300s</code>). Tras cargar la imagen, corre <code>kubectl rollout restart</code> o borra el Pod para resetear el reloj a 0."
       },
       crash: {
         term: `<span class="term-cmd">$ kubectl get pods -n demo-dev</span>
@@ -1425,19 +1498,78 @@ Last State:     Terminated
         term: `<span class="term-cmd">$ kubectl apply -f root-pod.yaml -n demo-dev</span>
 <span class="term-err">Error from server (Forbidden): error when creating "root-pod.yaml":
 pods "root-pod" is forbidden: violates PodSecurity "restricted:latest":
-allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
-        fix: "<strong>¿Qué pasó?</strong> El <code>kube-apiserver</code> rechazó el YAML en la puerta antes de guardarlo en etcd. Cambia a imagen no-root (como <code>nginxinc/nginx-unprivileged</code>) o agrega <code>securityContext</code> compatible con PSS restricted (o <code>requests</code> si fue por ResourceQuota)."
+allowPrivilegeEscalation != false, runAsNonRoot != true, seccompProfile</span>`,
+        fix: "<strong>¿Qué pasó?</strong> El <code>kube-apiserver</code> rechazó el YAML en la puerta antes de guardarlo en etcd. Agrega los <strong>4 candados de PSS restricted</strong> (<code>runAsNonRoot: true</code>, <code>seccompProfile: RuntimeDefault</code>, <code>allowPrivilegeEscalation: false</code>, <code>capabilities.drop: ['ALL']</code>) o <code>requests</code> si faltaron por ResourceQuota."
+      },
+      kubeseal: {
+        term: `<span class="term-cmd">$ kubectl get secret mi-secreto -n demo-dev</span>
+NAME         TYPE     DATA   AGE
+mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío o sale 'unchanged'!`,
+        fix: "<strong>¿Qué pasó?</strong> SealedSecrets no sobrescribe un <code>Secret</code> viejo ajeno, y si borras solo el <code>Secret</code> pero dejas el <code>SealedSecret</code>, al reaplicar sale <code>unchanged</code>.<br><strong>Solución:</strong> Corre <code>kubectl delete sealedsecret &lt;nombre&gt; -n demo-dev</code> y vuelve a sellar usando <code>kubeseal --cert pub-cert.pem ... &amp;&amp; rm secret.yaml</code> (siempre <code>&amp;&amp;</code> para no vaciar archivos con <code>&gt;</code> si falla)."
+      },
+      kubelet: {
+        term: `<span class="term-cmd">$ kubectl exec pod-viejo-terminating -n demo-dev -- printenv</span>
+<span class="term-err">Error from server: dial tcp 192.168.49.4:10250: connect: connection refused</span>`,
+        fix: "<strong>¿Qué pasó?</strong> Tras suspender o reiniciar WSL2, el <code>kubelet</code> (puerto <code>10250</code>) de un nodo Worker quedó caído (<code>NotReady</code> en <code>kubectl get nodes</code>), congelando Pods en <code>Terminating</code>.<br><strong>Solución:</strong> Corre <code>minikube ssh -p mi-cluster -n &lt;nodo&gt; -- 'sudo systemctl restart kubelet'</code> y apunta <code>exec</code> al Deployment vivo (<code>deploy/...</code>)."
       }
     };
     function showErr(k, btn) {
       if (btn) {
-        document.querySelectorAll('#tab-debug .box:last-child .pill-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#err-filters .pill-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
       }
       document.getElementById('err-output').innerHTML = errCases[k].term;
       document.getElementById('err-fix').innerHTML = errCases[k].fix;
     }
     showErr('pending');
+
+    const govCases = {
+      pod: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--cyan);">
+          <strong style="color:var(--cyan);"><code>requests</code> = Lo mínimo reservado para vivir</strong><br><br>
+          • Lo usa el <strong><code>kube-scheduler</code></strong> para saber en qué Worker cabe el Pod antes de asignarlo.<br>
+          • Si pides <code>50m</code> CPU (5% de 1 vCPU) y <code>64Mi</code> RAM, el nodo te garantiza ese espacio aunque otros Pods compitan.<br>
+          • Sin <code>requests</code> (ni <code>LimitRange</code>), un Namespace con <code>ResourceQuota</code> te rechaza con <code>Forbidden</code>.
+        </div>`,
+        right: `<div class="explain-card" style="margin-top:0; border-color:var(--amber);">
+          <strong style="color:var(--amber);"><code>limits</code> = El techo máximo que puedes gastar</strong><br><br>
+          • Si rebasas <strong><code>limits.cpu</code></strong>: Kubernetes <strong>solo te frena</strong> (<em>CPU throttling</em>) — el Pod va lento pero <strong>NO muere</strong>.<br>
+          • Si rebasas <strong><code>limits.memory</code></strong>: la RAM no se comprime — el kernel Linux mata tu proceso al instante con <strong><code>OOMKilled</code> (Exit 137)</strong>.
+        </div>`
+      },
+      ns: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
+          <strong style="color:var(--emerald);"><code>LimitRange</code> (Regla por apartamento / Pod individual)</strong><br><br>
+          • Pone valores por defecto automáticos (<code>defaultRequest: 100m/128Mi</code>) si alguien corre un Pod sin declarar <code>resources</code>.<br>
+          • Fija topes <code>Min</code> y <code>Max</code> por contenedor individual para que un solo Pod gigante no acapare el namespace.
+        </div>`,
+        right: `<div class="explain-card" style="margin-top:0; border-color:var(--purple);">
+          <strong style="color:var(--purple);"><code>ResourceQuota</code> (Presupuesto total del edificio / Namespace)</strong><br><br>
+          • Controla la suma acumulada de <strong>todo el namespace</strong> (<code>Used</code> vs <code>Hard</code>: ej. <code>dev = 2 CPU, 2Gi, 15 Pods</code>; <code>qa = 4 CPU, 4Gi, 25 Pods</code>).<br>
+          • Si ya hay <code>ResourceQuota</code>, obliga a que todo Pod nuevo traiga <code>requests</code> (ya sea escritos en el Pod o puestos por el <code>LimitRange</code>).
+        </div>`
+      },
+      retro: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--rose);">
+          <strong style="color:var(--rose);">Misterio real: <code>pods: 2</code> pero <code>requests.cpu: 0</code> en Quota</strong><br><br>
+          • <strong>Regla clave:</strong> <code>ResourceQuota</code>, <code>LimitRange</code> y <code>PSS restricted</code> <strong>NO son retroactivos</strong>.<br>
+          • Nunca matan ni editan Pods que ya existían antes de aplicar la regla; por eso la cuota cuenta 2 Pods viejos, pero <code>0</code> CPU/RAM declarada.
+        </div>`,
+        right: `<div class="explain-card" style="margin-top:0; border-color:var(--cyan);">
+          <strong style="color:var(--cyan);">Y al borrarlos: ReplicaSet en <code>DESIRED: 2, CURRENT: 0</code></strong><br><br>
+          • Al intentar recrearse como Pods nuevos, ya pasan por las reglas nuevas y fallan (<code>FailedCreate</code> en <code>kubectl describe rs</code>) si les faltan los <strong>4 candados de PSS restricted</strong>:<br>
+          <code>runAsNonRoot: true</code> · <code>seccompProfile: RuntimeDefault</code> · <code>allowPrivilegeEscalation: false</code> · <code>capabilities.drop: ["ALL"]</code>.
+        </div>`
+      }
+    };
+    function showGov(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#gov-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('gov-grid').innerHTML = govCases[k].left + govCases[k].right;
+    }
+    showGov('pod');
 
     const quizData = [
       { q: "1. Si corres 'docker ps' y ves 3 contenedores aunque no hayas desplegado ninguna app todavía, ¿qué son?",
@@ -1469,7 +1601,13 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
         ans: 0, exp: "Base64 es solo codificación. kubeseal cifra el YAML con la llave pública del controlador en el clúster, generando un SealedSecret seguro para Git." },
       { q: "10. Rotaste una contraseña en un Secret que tu Deployment inyecta como variable de entorno (envFrom), pero la app sigue usando la vieja. ¿Qué faltó?",
         opts: ["Borrar el Namespace", "Ejecutar 'kubectl rollout restart deploy/<nombre>' para recrear los Pods con el nuevo entorno", "Ejecutar docker system prune"],
-        ans: 1, exp: "Las variables de entorno se entregan al proceso solo cuando arranca el contenedor. Rotar un secreto = actualizar Secret + rollout restart." }
+        ans: 1, exp: "Las variables de entorno se entregan al proceso solo cuando arranca el contenedor. Rotar un secreto = actualizar Secret + rollout restart." },
+      { q: "11. ¿Cuál es la diferencia práctica entre un despliegue Blue-Green y uno Canary en Kubernetes?",
+        opts: ["Blue-Green corre dos entornos completos y cambia el selector del Service al 100% de golpe; Canary comparte la etiqueta del Service para mandar solo ~10% (ej. 9 stable + 1 canary) antes de escalar", "Canary cuesta el doble de RAM y Blue-Green no permite hacer rollback", "Blue-Green solo funciona con StatefulSet y Canary solo con Jobs"],
+        ans: 0, exp: "Blue-Green conmuta instantáneamente moviendo el selector (color: blue -> green) pero exige el doble de recursos temporalmente. Canary reparte tráfico real gradualmente sin afectar al 100% si hay errores." },
+      { q: "12. Aplicaste ResourceQuota y PSS enforce=restricted en un namespace, pero 'quota' sigue marcando requests: 0 y al borrar los Pods viejos el ReplicaSet quedó en CURRENT: 0. ¿Por qué?",
+        opts: ["Porque las políticas nuevas NO son retroactivas: no matan Pods viejos, y al intentar recrearlos el ReplicaSet fue bloqueado (FailedCreate) por faltarle los 4 candados de PSS restricted", "Porque minikube borra el Deployment cada 5 minutos", "Porque LimitRange prohíbe tener más de 1 Pod por namespace"],
+        ans: 0, exp: "Las cuotas y PSS aplican solo a Pods nuevos al crearse. Inspecciona 'kubectl describe rs' para ver qué campo de PSS restricted falta (runAsNonRoot, seccompProfile, allowPrivilegeEscalation: false, drop ALL)." }
     ];
 
     let quizAnswered = new Array(quizData.length).fill(null);
@@ -1578,8 +1716,8 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 20 + puente S6–S8)." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Costos y arquitectura: minikube vs On-Premise vs EKS/AKS/GKE." },
-      { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Sesión 6 real: ConfigMap, Secret (base64), env vs 0444, kubeseal y rotación." },
-      { tag: "K8S", cls: "tag-core", path: "K8S-07-GUIA-PREVIA-SESION-7.md", desc: "Adelanto Sesión 7: Rollbacks, Ingress + TLS, Longhorn (PV/PVC) y NetworkPolicy." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Sesión 6 real: ConfigMap, Secret (base64), env vs 0444, kubeseal y tropiezos de clase." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-07-GUIA-PREVIA-SESION-7.md", desc: "Sesión 7 completa: Rollbacks, Blue-Green, Canary, Ingress + TLS, Longhorn (PV/PVC) y NetworkPolicy." },
       { tag: "EXTRA", cls: "tag-future", path: "S1-S3-DOCKER-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Docker)." },
       { tag: "EXTRA", cls: "tag-future", path: "S4-S5-KUBERNETES-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Kubernetes)." },
       { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original." },
@@ -1591,10 +1729,12 @@ allowPrivilegeEscalation != false, runAsNonRoot != true</span>`,
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/01-deployment-service.yaml", desc: "Deployment no-root + Probes + Service ClusterIP." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/03-workloads.yaml", desc: "StatefulSet Postgres + DaemonSet + CronJob." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/04-configmap-secret.yaml", desc: "ConfigMap + Secret con stringData (S6)." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/05-ingress.yaml", desc: "Ingress NGINX para demo.local (S6)." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/07-networkpolicy-aislamiento.yaml", desc: "NetworkPolicy: solo demo-api habla con demo-db (S6)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/05-ingress.yaml", desc: "Ingress NGINX para demo.local (S7)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/07-networkpolicy-aislamiento.yaml", desc: "NetworkPolicy: solo demo-api habla con demo-db (S7)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/08-pvc-y-config-montado.yaml", desc: "PVC + ConfigMap (env) + Secret (volumen) bajo PSS restricted (S7)." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/09-s6-env-y-volumen.yaml", desc: "ConfigMap en envFrom + Secret montado en /etc/secrets con permisos 0444 (S6)." }
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/09-s6-env-y-volumen.yaml", desc: "ConfigMap en envFrom + Secret montado en /etc/secrets con permisos 0444 (S6)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/10-blue-green.yaml", desc: "Blue-Green completo (blue-v1 + green-v2 + Service conmutable) bajo PSS restricted (S7)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/11-canary.yaml", desc: "Canary (stable-v1 + canary-v2 + Service único por etiquetas) bajo PSS restricted (S7)." }
     ];
 
     let activeDocCat = 'all';
@@ -2166,6 +2306,184 @@ Navegador ──▶ https://10.10.20.200 (IP publicada por MetalLB)
       document.getElementById('net-grid').innerHTML = netSteps[k].left + netSteps[k].right;
     }
     simNet('vlan');
+
+    // ==================== TAB S7: ROLLOUTS, BLUE-GREEN, CANARY, INGRESS Y PVC ====================
+    let s7RollingStep = 0;
+    let bgTarget = 'blue';
+    let canaryMode = 'mix';
+    let currentS7Strat = 'rolling';
+
+    function renderS7Rolling() {
+      const steps = [
+        {
+          status: `<strong>Estado inicial (v1 estable):</strong> El Deployment <code>demo-api</code> tiene 2 Pods <code>v1</code> corriendo y pasando su <code>readinessProbe</code>. Tráfico al 100% en <code>v1</code>.`,
+          pods: `<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:10px 0;">
+            <div class="explain-card" style="margin:0; border-color:var(--emerald);"><strong>Pod demo-api-v1-a</strong><br><span class="tag tag-base">Ready 1/1 · v1</span></div>
+            <div class="explain-card" style="margin:0; border-color:var(--emerald);"><strong>Pod demo-api-v1-b</strong><br><span class="tag tag-base">Ready 1/1 · v1</span></div>
+          </div>`,
+          term: `<span class="term-cmd">$ kubectl rollout history deploy/demo-api -n demo-dev</span>\nREVISION  CHANGE-CAUSE\n1         v1 estable`
+        },
+        {
+          status: `<strong style="color:var(--amber);">⚠️ Lanzaste <code>v2-rota</code>:</strong> Kubernetes crea 1 Pod <code>v2</code> nuevo, pero falla (<code>ImagePullBackOff</code> / <code>readinessProbe</code>). <strong>¡Los 2 Pods <code>v1</code> NO se apagan!</strong> El tráfico real sigue sano.`,
+          pods: `<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:10px 0;">
+            <div class="explain-card" style="margin:0; border-color:var(--emerald);"><strong>Pod demo-api-v1-a</strong><br><span class="tag tag-base">Ready 1/1 · Sigue sirviendo</span></div>
+            <div class="explain-card" style="margin:0; border-color:var(--emerald);"><strong>Pod demo-api-v1-b</strong><br><span class="tag tag-base">Ready 1/1 · Sigue sirviendo</span></div>
+            <div class="explain-card" style="margin:0; border-color:var(--rose);"><strong>Pod demo-api-v2-x9</strong><br><span class="tag tag-future">0/1 Atorado (Sin Ready)</span></div>
+          </div>`,
+          term: `<span class="term-cmd">$ kubectl set image deploy/demo-api nginx=nginxinc/nginx-unprivileged:v2-rota -n demo-dev</span>\n<span class="term-cmd">$ kubectl rollout status deploy/demo-api -n demo-dev --timeout=45s</span>\n<span class="term-err">error: deployment "demo-api" exceeded its progress deadline</span>  (v1 quedó intacto!)`
+        },
+        {
+          status: `<strong style="color:var(--emerald);">✅ Rollback completado:</strong> <code>kubectl rollout undo</code> elimina el ReplicaSet fallido y vuelve a la revisión anterior sana en segundos.`,
+          pods: `<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:10px 0;">
+            <div class="explain-card" style="margin:0; border-color:var(--emerald);"><strong>Pod demo-api-v1-a</strong><br><span class="tag tag-base">Ready 1/1 · v1 (Rev 3)</span></div>
+            <div class="explain-card" style="margin:0; border-color:var(--emerald);"><strong>Pod demo-api-v1-b</strong><br><span class="tag tag-base">Ready 1/1 · v1 (Rev 3)</span></div>
+          </div>`,
+          term: `<span class="term-cmd">$ kubectl rollout undo deploy/demo-api -n demo-dev</span>\ndeployment.apps/demo-api rolled back\n<span class="term-ok">$ kubectl rollout status deploy/demo-api -n demo-dev</span>\ndeployment "demo-api" successfully rolled out`
+        }
+      ];
+      const d = steps[s7RollingStep];
+      document.getElementById('s7-strat-body').innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <button class="btn primary" onclick="s7RollingStep=1; renderS7Rolling()">1️⃣ Lanzar v2-rota (set image)</button>
+          <button class="btn" onclick="s7RollingStep=2; renderS7Rolling()">2️⃣ Revertir (rollout undo)</button>
+          <button class="btn" onclick="s7RollingStep=0; renderS7Rolling()">↺ Reset v1</button>
+        </div>
+        <div class="explain-card" style="margin-top:0;">${d.status}</div>
+        ${d.pods}
+        <div class="terminal">${d.term}</div>`;
+    }
+
+    function renderS7BlueGreen() {
+      const isBlue = bgTarget === 'blue';
+      document.getElementById('s7-strat-body').innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+          <button class="btn primary" onclick="bgTarget = (bgTarget==='blue'?'green':'blue'); renderS7BlueGreen()">🔀 Conmutar Service selector: color=${isBlue?'green':'blue'}</button>
+          <span class="badge-top">Service <code>demo-bg</code> apuntando hoy a: <strong>${isBlue ? '🟦 BLUE (v1)' : '🟩 GREEN (v2)'}</strong></span>
+        </div>
+        <div class="split-2">
+          <div class="explain-card" style="margin-top:0; border-color:${isBlue ? 'var(--cyan)' : 'var(--border)'};">
+            <strong style="color:var(--cyan);">🟦 Deployment <code>demo-bg-blue</code> (v1)</strong><br><br>
+            • Etiquetas: <code>app: demo-bg</code>, <code>color: blue</code> (2 réplicas Ready)<br>
+            • Estado de tráfico: ${isBlue ? '<span class="term-ok"><strong>RECIBIENDO 100% DEL TRÁFICO</strong></span>' : '<span style="color:var(--muted);">En espera (listo para rollback en 1s)</span>'}
+          </div>
+          <div class="explain-card" style="margin-top:0; border-color:${!isBlue ? 'var(--emerald)' : 'var(--border)'};">
+            <strong style="color:var(--emerald);">🟩 Deployment <code>demo-bg-green</code> (v2)</strong><br><br>
+            • Etiquetas: <code>app: demo-bg</code>, <code>color: green</code> (2 réplicas Ready)<br>
+            • Estado de tráfico: ${!isBlue ? '<span class="term-ok"><strong>RECIBIENDO 100% DEL TRÁFICO</strong></span>' : '<span style="color:var(--amber);">Sin tráfico real aún → pruébalo por <code>port-forward :8082</code></span>'}
+          </div>
+        </div>
+        <div class="terminal" style="margin-top:12px;"><span class="term-cmd"># Comando exacto de conmutación en vivo (practicas/02-kubernetes/10-blue-green.yaml):</span>
+kubectl patch svc demo-bg -n demo-dev -p '{"spec":{"selector":{"color":"${bgTarget}"}}}'
+
+<span class="term-cmd">$ curl -s http://localhost:8081/version</span>
+<span class="term-ok">${isBlue ? 'blue-v1' : 'green-v2'}</span>   &lt;-- ¡Cambio al 100% en menos de 1 segundo sin mezcla de versiones!</div>
+        <div class="explain-card" style="border-color:var(--amber);">
+          <strong>⚠️ Las 2 reglas que debes enseñar en Blue-Green:</strong> (1) Mientras <code>Blue + Green</code> coexisten, necesitas <strong>el doble de CPU y RAM</strong> (vigila <code>ResourceQuota</code>; al confirmar estabilidad, escala <code>blue</code> a <code>0</code>). (2) En bases de datos usa migraciones compatibles (<em>Expand &amp; Contract</em>): si <code>v2</code> borra una columna que <code>v1</code> leía, el rollback falla.
+        </div>`;
+    }
+
+    function simCanaryTraffic() {
+      let stable = 0, can = 0;
+      if (canaryMode === 'abort') { stable = 20; can = 0; }
+      else if (canaryMode === 'prom') { stable = 0; can = 20; }
+      else {
+        can = Math.floor(Math.random() * 3) + 1; // 1-3 de 20 (~10% en muestra 90/10)
+        stable = 20 - can;
+      }
+      const out = document.getElementById('canary-curl-out');
+      if (out) {
+        out.innerHTML = `<span class="term-cmd">$ for i in $(seq 1 20); do curl -s localhost:8083/version; done | sort | uniq -c</span>
+${stable > 0 ? `<span class="term-ok">  ${String(stable).padStart(2,' ')} stable-v1</span>` : ''}
+${can > 0 ? `<span class="term-cmd">  ${String(can).padStart(2,' ')} canary-v2</span>` : ''}`.replace(/\n+/g, '\n');
+      }
+    }
+
+    function renderS7Canary() {
+      const cfg = {
+        mix:   { s: 9, c: 1, pctS: 90, pctC: 10, badge: '90% stable-v1 · 10% canary-v2', color: 'var(--amber)' },
+        prom:  { s: 0, c: 10, pctS: 0, pctC: 100, badge: '0% stable · 100% v2 promovido', color: 'var(--emerald)' },
+        abort: { s: 10, c: 0, pctS: 100, pctC: 0, badge: 'Canary apagado (0) · 100% salvo en v1', color: 'var(--rose)' }
+      }[canaryMode];
+      document.getElementById('s7-strat-body').innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+          <button class="btn primary" onclick="simCanaryTraffic()">📡 Lanzar 20 peticiones (/version)</button>
+          <button class="btn" onclick="canaryMode='mix'; renderS7Canary()">🐤 Modo 90/10</button>
+          <button class="btn" onclick="canaryMode='prom'; renderS7Canary()">🚀 Promover 100% v2</button>
+          <button class="btn" onclick="canaryMode='abort'; renderS7Canary()">🛑 Abortar Canary (replicas=0)</button>
+        </div>
+        <div class="explain-card" style="margin-top:0; border-color:${cfg.color};">
+          <strong>El truco de etiquetas en Canary nativo:</strong> El <code>Service demo-canary</code> solo pide <code>selector: app=demo-canary</code> (<strong>NO filtra <code>track</code></strong>). Por eso mete en su lista tanto los Pods <code>stable</code> (${cfg.s}) como los <code>canary</code> (${cfg.c}) y reparte proporcionalmente: <strong>${cfg.badge}</strong>.
+          <div style="display:flex; height:16px; border-radius:999px; overflow:hidden; background:#090f1d; border:1px solid var(--border); margin-top:10px;">
+            <div style="width:${cfg.pctS}%; background:#38bdf8;" title="stable ${cfg.pctS}%"></div>
+            <div style="width:${cfg.pctC}%; background:#fbbf24;" title="canary ${cfg.pctC}%"></div>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">🟦 Stable v1: ${cfg.pctS}% (${cfg.s} Pods) &nbsp;|&nbsp; 🟨 Canary v2: ${cfg.pctC}% (${cfg.c} Pods) &nbsp;—&nbsp; <em>En <code>practicas/02-kubernetes/11-canary.yaml</code> iniciamos en 4+1 (80/20) para no rebasar los 15 Pods de <code>quota-dev</code>.</em></div>
+        </div>
+        <div id="canary-curl-out" class="terminal" style="margin-top:12px;"></div>
+        <div class="explain-card" style="border-color:var(--purple);">
+          <strong>💡 Nota de producción real:</strong> Con <code>Service</code> nativo, mandar 1% exigiría <code>99+1</code> Pods (muy caro). En empresas reales, <strong>NGINX Ingress (<code>canary-weight</code>)</strong>, Gateway API, Istio o <strong>Argo Rollouts</strong> mandan <code>5%</code> con pesos en el balanceador aunque tengas solo 2 Pods <code>stable</code> y 1 <code>canary</code>.
+        </div>`;
+      simCanaryTraffic();
+    }
+
+    function pickS7Strat(strat, btn) {
+      currentS7Strat = strat;
+      if (btn) {
+        document.querySelectorAll('#s7-strat-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      if (strat === 'rolling') renderS7Rolling();
+      else if (strat === 'bg') renderS7BlueGreen();
+      else renderS7Canary();
+    }
+    pickS7Strat('rolling');
+
+    const s7NetData = {
+      svc: `<div class="explain-card" style="margin-top:0; border-color:var(--cyan);">
+        <strong>Escalera de exposición de tráfico:</strong><br><br>
+        • <strong><code>ClusterIP</code> (default):</strong> IP solo interna del clúster (<code>api → postgres</code>).<br>
+        • <strong><code>NodePort</code>:</strong> Abre puerto <code>30000–32767</code> en los nodos (solo pruebas rápidas).<br>
+        • <strong><code>LoadBalancer</code> + <code>MetalLB</code>:</strong> IP dedicada externa; en Cloud la da AWS/Azure, en On-Premise la asigna <strong>MetalLB</strong> desde tu VLAN.
+      </div>`,
+      ing: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
+        <strong>Ingress NGINX + cert-manager (TLS/HTTPS):</strong><br><br>
+        • <strong>1 solo recepcionista HTTP(S)</strong> enruta por dominio/ruta (<code>demo.local/api</code> vs <code>demo.local/</code>) hacia distintos <code>ClusterIP</code> sin gastar una IP pública por cada app.<br>
+        • <strong><code>cert-manager</code></strong> emite y renueva certificados TLS automáticamente para servir <code>HTTPS</code>.
+      </div>
+      <div class="terminal" style="margin-top:10px;"><span class="term-cmd">$ kubectl apply -f practicas/02-kubernetes/05-ingress.yaml</span>
+<span class="term-cmd">$ curl -i -H "Host: demo.local" http://$(minikube ip -p mi-cluster)/</span>
+<span class="term-ok">HTTP/1.1 200 OK</span></div>`,
+      netpol: `<div class="explain-card" style="margin-top:0; border-color:var(--amber);">
+        <strong>NetworkPolicy (El firewall interno que NO da el Namespace):</strong><br><br>
+        • En S5 un <code>Namespace</code> separa nombres y cuotas, pero <strong>todos los Pods pueden hablarse entre sí por defecto</strong>.<br>
+        • <code>07-networkpolicy-aislamiento.yaml</code> bloquea todo hacia <code>demo-db:5432</code> excepto Pods con etiqueta <code>app=demo-api</code>.<br>
+        • <em>Nota:</em> En producción lo aplica tu plugin <strong>CNI</strong> (Calico / Cilium).
+      </div>`
+    };
+    function pickS7Net(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s7-net-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s7-net-body').innerHTML = s7NetData[k];
+    }
+    pickS7Net('svc');
+
+    function simPvc(step) {
+      const st = document.getElementById('pvc-status');
+      const tm = document.getElementById('pvc-term');
+      if (step === 0) {
+        st.innerHTML = `<strong>PVC <code>demo-datos-pvc</code> en estado <code>Bound</code>:</strong> La <code>StorageClass</code> fabricó un <code>PV</code> real (<code>standard</code> en minikube, o <strong>Longhorn con 3 réplicas entre Workers</strong> en On-Premise) y lo montó en <code>/data</code>.`;
+        tm.innerHTML = `<span class="term-cmd">$ kubectl apply -f practicas/02-kubernetes/08-pvc-y-config-montado.yaml</span>\n<span class="term-cmd">$ kubectl get pvc -n demo-dev</span>\nNAME             STATUS   VOLUME   CAPACITY   STORAGECLASS\ndemo-datos-pvc   <span class="term-ok">Bound</span>    pvc-9a.. 128Mi      standard`;
+      } else if (step === 1) {
+        st.innerHTML = `<strong style="color:var(--cyan);">1️⃣ Dato guardado en el disco persistente:</strong> Escribimos <code>dato-persistente-ok</code> en <code>/data/prueba.txt</code> dentro del Pod 1.`;
+        tm.innerHTML = `<span class="term-cmd">$ kubectl exec demo-app-config-abc12 -n demo-dev -- sh -c 'echo dato-persistente-ok &gt; /data/prueba.txt'</span>\n<span class="term-ok">Archivo guardado en el PV real (fuera de la capa efímera del contenedor)</span>`;
+      } else {
+        st.innerHTML = `<strong style="color:var(--emerald);">2️⃣ ✅ ¡Pod borrado y dato recuperado!</strong> El Pod 1 murió, el Deployment creó un Pod nuevo con otro nombre, y al reenganchar el mismo <code>PVC</code> tu archivo sigue ahí.`;
+        tm.innerHTML = `<span class="term-cmd">$ kubectl delete pod demo-app-config-abc12 -n demo-dev</span>\npod "demo-app-config-abc12" deleted\n<span class="term-cmd">$ kubectl exec demo-app-config-xyz99 -n demo-dev -- cat /data/prueba.txt</span>\n<span class="term-ok">dato-persistente-ok</span>   &lt;-- ¡Sobrevivió en el disco persistente!`;
+      }
+    }
+    simPvc(0);
   </script>
 </body>
 </html>

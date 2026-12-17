@@ -214,8 +214,9 @@ kubectl delete pod pod-roto -n demo-dev
 
 #### 🗣️ Qué explicar
 - **Unidades:** `1000m = 1 vCPU` (`50m` = 5% núcleo); `128Mi` ≈ 134 MB.
-- **`requests` vs `limits`:** `requests` = mínimo garantizado para el `scheduler`; `limits` = techo máximo (si pasas CPU se frena; si pasas RAM muere con **`OOMKilled` / 137**).
-- **`ResourceQuota` vs `LimitRange`:** Quota = presupuesto total del departamento (y obliga a que todo Pod declare `requests`); LimitRange = regla automática por Pod que pone defaults si olvidaste declarar recursos.
+- **`requests` vs `limits`:** `requests` = mínimo garantizado para el `scheduler`; `limits` = techo máximo (si pasas CPU se frena/*throttling*; si pasas RAM muere con **`OOMKilled` / 137**).
+- **`ResourceQuota` vs `LimitRange`:** Quota = presupuesto total acumulado del departamento (obliga a que todo Pod nuevo declare `requests`); LimitRange = regla individual por contenedor (pone defaults y topes `Max` por Pod).
+- **Aclaración clave ("No retroactivo"):** Ni `ResourceQuota`, ni `LimitRange`, ni `PSS restricted` matan Pods viejos que ya existían antes (por eso `quota` puede marcar `pods: 2` con `requests: 0`). Si borras esos Pods viejos, el `ReplicaSet` intenta recrearlos bajo las reglas nuevas y se atora en `CURRENT: 0` (`FailedCreate` en `kubectl describe rs`) si le faltan los **4 campos obligatorios de `PSS restricted`**: `runAsNonRoot: true`, `seccompProfile: RuntimeDefault`, `allowPrivilegeEscalation: false` y `capabilities.drop: ["ALL"]`.
 - **`CoreDNS`:** Mismo namespace → `http://demo-api`; otro namespace → `http://demo-api.demo-dev`. (Aclara que **Namespace NO bloquea tráfico de red**; para eso existe `NetworkPolicy`).
 
 #### 💻 Demo en vivo (Usando `00-namespaces-cuotas.yaml`)
@@ -375,7 +376,10 @@ curl -H "Host: demo.local" http://$(minikube ip -p mi-cluster)/
 - **`startupProbe`:** Para apps lentas que tardan 30s en arrancar; evita que Kubernetes las mate antes de tiempo.
 - **`readinessProbe`:** *"¿Ya estás listo para recibir tráfico?"*. Si falla, el `Service` te saca de la rotación temporalmente **sin matar el Pod**.
 - **`livenessProbe`:** *"¿Sigues vivo o te quedaste trabado?"*. Si falla, `kubelet` **reinicia el contenedor**.
-- **Actualización y marcha atrás (`RollingUpdate` + `Rollback`):** Si despliegas `v2` rota, `readinessProbe` detiene el despliegue antes de tumbar toda tu app, y regresas en 1 comando con `kubectl rollout undo`.
+- **3 estrategias de despliegue con reversibilidad:**
+  - **`RollingUpdate` + `Rollback`:** Reemplazo gradual de Pods guardando el historial de `ReplicaSets`; si `v2` falla (`readinessProbe` no pasa), regresas con `kubectl rollout undo`.
+  - **Blue-Green:** Dos Deployments completos al mismo tiempo (`blue` recibiendo tráfico, `green` en espera para probarlo por `port-forward`). Conmutas el 100% del tráfico en 1 segundo cambiando el `selector` del `Service` (`kubectl patch svc ... -p '{"spec":{"selector":{"color":"green"}}}'`).
+  - **Canary (`90/10`):** Dos Deployments con la misma etiqueta padre en el `Service` (`stable` con 9 réplicas y `canary` con 1 réplica) para enviar ~10% del tráfico real a `v2` antes de escalar o revertir.
 
 #### 💻 Demo en vivo
 ```bash
@@ -429,4 +433,7 @@ kubectl rollout undo deployment/demo-api -n demo-dev
 | `Forbidden: violates PodSecurity "restricted"` | Usó `nginx` estándar (corre como `root`). | Cambiar a `nginxinc/nginx-unprivileged:1.27-alpine` o agregar `securityContext` no-root. |
 | `Forbidden: must specify cpu/memory` | El namespace tiene `ResourceQuota` sin `LimitRange`. | Declarar `resources.requests` o aplicar un `LimitRange`. |
 | `Service` existe pero da timeout / 0 endpoints | `labels` del Pod no coinciden con `selector` del Service, o `targetPort` está mal. | Correr `kubectl get endpoints <svc> -n demo-dev` y revisar `labels`/`targetPort`. |
-| Pod en `ImagePullBackOff` / `CrashLoopBackOff` | Tag malo, imagen local no cargada o app tronó. | `get` → `describe` (`Events`) → `logs --previous` (o `minikube image load <img:tag> -p mi-cluster`). |
+| Pod en `ImagePullBackOff` / `CrashLoopBackOff` | Tag malo, imagen local no cargada (`minikube`) o app tronó. | `get` → `describe` (`Events`) → `logs --previous`. Tras `minikube image load <img:tag>`, corre `rollout restart` para resetear el reloj exponencial (`300s`). |
+| `ReplicaSet` en `CURRENT: 0` tras borrar Pods viejos | Tenías Pods previos a `PSS restricted` y los nuevos violan uno de los 4 campos de seguridad. | `kubectl describe rs <nombre> -n demo-dev` y agrega `runAsNonRoot`, `seccompProfile`, `allowPrivilegeEscalation: false`, `drop: ["ALL"]`. |
+| `SealedSecret` dice `DATA: 0` o `unchanged` | Había un `Secret` ajeno previo o solo borraste el `Secret` y no el `SealedSecret`. | `kubectl delete sealedsecret <nombre>`, sella con `kubeseal ... && rm secret.yaml` y reaplica. |
+| `dial tcp ...:10250: connect: connection refused` | Tras suspender WSL2, el `kubelet` de ese nodo Worker quedó en `NotReady`. | `minikube ssh -p mi-cluster -n <nodo> -- 'sudo systemctl restart kubelet'` y usa `deploy/<nombre>`. |

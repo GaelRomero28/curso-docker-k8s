@@ -126,8 +126,11 @@ kubectl create deployment mi-api --image=nginxinc/nginx-unprivileged:1.27-alpine
   - RAM: `Mi` = Mebibytes (`128Mi` ≈ 134 MB), `Gi` = Gibibytes.
 - **`requests` vs `limits`:**
   - `requests`: lo mínimo garantizado (sirve para que el `scheduler` elija un nodo donde sí quepa).
-  - `limits`: el techo máximo (si pasas CPU, se frena; si pasas RAM, **`OOMKilled`**).
-- **`ResourceQuota`:** presupuesto total del Namespace (exige que cada Pod traiga `requests`, o que haya un `LimitRange` poniendo valores por defecto).
+  - `limits`: el techo máximo (si pasas CPU, se frena con *throttling*; si pasas RAM, el kernel mata el proceso con **`OOMKilled` / Exit 137**).
+- **`ResourceQuota` vs `LimitRange`:**
+  - `ResourceQuota`: **presupuesto total acumulado del Namespace** (`Used` vs `Hard`, exige que todo Pod nuevo traiga `requests`).
+  - `LimitRange`: **regla individual por Pod/Contenedor** (asigna valores *default* si alguien olvidó declararlos y fija topes `Min`/`Max` individuales).
+- **Regla clave ("No retroactivo"):** `ResourceQuota`, `LimitRange` y `PSS restricted` **no matan Pods viejos** ya corriendo. Si borras esos Pods viejos para que se recreen y el `ReplicaSet` se queda en `CURRENT: 0`, corre `kubectl describe rs` para ver si faltó alguno de los **4 campos obligatorios de `PSS restricted`** (`runAsNonRoot: true`, `seccompProfile: RuntimeDefault`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]`).
 
 ---
 

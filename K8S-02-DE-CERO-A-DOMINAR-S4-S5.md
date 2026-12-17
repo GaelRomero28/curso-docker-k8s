@@ -248,8 +248,18 @@ Ahora entiende las **4 piezas** que regulan CPU y RAM:
 | --- | --- | --- |
 | **`requests`** (en el Pod) | *"Mínimo que necesito para vivir"*. | Lo usa el `kube-scheduler` para decidir en qué Worker cabe el Pod. |
 | **`limits`** (en el Pod) | *"Techo máximo que tengo permitido gastar"*. | Si rebasas **CPU**: Kubernetes solo te frena (*throttling*, va lento pero vive). Si rebasas **RAM**: el kernel te mata (**`OOMKilled` / 137**). |
-| **`ResourceQuota`** (en el Namespace) | *"Presupuesto total de todo el departamento `demo-dev`"* (ej. máximo 1 CPU, 1 Gi RAM, 10 Pods sumando todo). | Si existe `ResourceQuota`, **todo Pod nuevo está obligado a declarar `requests`** (o tener un `LimitRange` que los ponga por él); si no, el `apiserver` responde `Forbidden`. |
-| **`LimitRange`** (en el Namespace) | *"Regla por apartamento individual"* (si un alumno crea un Pod sin decir cuánta RAM quiere, `LimitRange` le asigna un default como `100m / 128Mi` y pone tope máximo por Pod). | Evita que un solo Pod gigante se coma todo el presupuesto del namespace o que comandos rápidos sin YAML fallen por falta de `requests`. |
+| **`ResourceQuota`** (en el Namespace) | *"Presupuesto total acumulado de todo el departamento `demo-dev`"* (`Used` vs `Hard`: ej. máximo 2 CPU, 2 Gi RAM y 15 Pods sumando todos los contenedores). | Si existe `ResourceQuota`, **todo Pod nuevo está obligado a declarar `requests`** (o tener un `LimitRange` que los ponga por él); si no, el `apiserver` responde `Forbidden`. |
+| **`LimitRange`** (en el Namespace) | *"Regla individual por cada apartamento (Pod/Contenedor)"*: pone `defaultRequest`/`default` si un YAML olvida declararlos y fija topes `Min`/`Max` por contenedor. | Evita que un solo Pod gigante acapare el presupuesto del namespace o que comandos rápidos sin YAML fallen por falta de `requests`. |
+
+> **Duda real de clase — ¿Por qué `kubectl describe quota` a veces muestra `pods: 2` pero `requests.cpu: 0` / `requests.memory: 0`, y al borrar los Pods el `ReplicaSet` se atora en `DESIRED: 2, CURRENT: 0`?**  
+> 1. **`ResourceQuota`, `LimitRange` y `PSS restricted` NO son retroactivos:** nunca matan ni modifican Pods que ya estaban corriendo antes de aplicar esas reglas; esos Pods viejos siguen sin `requests` (por eso la cuota cuenta el número de Pods en `2`, pero CPU/RAM en `0`).  
+> 2. **Qué pasa si los borras manualmente para que se recreen:** El `ReplicaSet` intenta crear Pods nuevos y ahí sí entra la inspección nueva. Si además activaste `PSS enforce=restricted` y el `Deployment` aún no tenía los **4 campos obligatorios de `restricted`**, el `apiserver` bloquea los Pods nuevos y el `ReplicaSet` queda en `DESIRED: 2, CURRENT: 0` (`FailedCreate`, visible con **`kubectl describe rs <nombre> -n demo-dev`**).
+
+| Entorno recomendado | Namespace | `ResourceQuota` sugerida | `LimitRange` por contenedor | Nivel `PSS` (`enforce`) |
+| --- | --- | --- | --- | --- |
+| **Desarrollo** | `demo-dev` | `2 CPU`, `2Gi RAM`, `15 Pods` | Default `100m / 128Mi` · Max `1 CPU / 1Gi` | `baseline` o `restricted` |
+| **QA / Pruebas** | `demo-qa` | `4 CPU`, `4Gi RAM`, `25 Pods` | Default `100m / 128Mi` · Max `1 CPU / 1Gi` | `restricted` |
+| **Producción** | `demo-prod` | `8+ CPU`, `16Gi+ RAM`, `50 Pods` | `requests/limits` explícitos obligatorios | `restricted` (+ RBAC + NetPol) |
 
 ---
 
@@ -257,11 +267,12 @@ Ahora entiende las **4 piezas** que regulan CPU y RAM:
 
 Kubernetes tiene 3 perfiles oficiales para controlar qué tan peligroso puede ser un contenedor antes de dejarlo entrar al clúster:
 1. **`privileged`:** Sin restricciones (solo para infraestructura especial del sistema).
-2. **`baseline`:** Bloquea privilegios obvios (acceso al red del host, montar discos del host).
-3. **`restricted`:** Endurecimiento estricto para producción:
-   - **Prohíbe correr como `root` (`runAsUser: 0`)** → exige `runAsNonRoot: true`.
-   - Prohíbe escalar privilegios (`allowPrivilegeEscalation: false`).
-   - Obliga a soltar capacidades Linux (`capabilities: { drop: ["ALL"] }`) y activar perfil `seccompProfile: RuntimeDefault`.
+2. **`baseline`:** Bloquea privilegios obvios (acceso a la red del host, montar discos del host).
+3. **`restricted`:** Endurecimiento estricto para producción (los **4 candados obligatorios** en `securityContext`):
+   - `runAsNonRoot: true` (prohíbe correr como `root` / `UID 0`, suele ir con `runAsUser: 10001` o `101`).
+   - `allowPrivilegeEscalation: false` (impide ganar más privilegios dentro del contenedor).
+   - `capabilities: { drop: ["ALL"] }` (suelta todas las capacidades administrativas del kernel Linux).
+   - `seccompProfile: { type: RuntimeDefault }` (restringe las *syscalls* peligrosas hacia el kernel).
 
 > **La trampa que confundió a medio grupo en S5:**  
 > En los primeros pasos crearon un `Deployment` usando `--image=nginx`. Luego etiquetaron el namespace con `pod-security.kubernetes.io/enforce=restricted`.  

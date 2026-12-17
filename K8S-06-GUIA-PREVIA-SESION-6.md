@@ -101,7 +101,20 @@ head -20 /tmp/mi-sealedsecret.yaml   # Verás encryptedData ilegible
 # 2. Aplicarlo (el controlador lo descifra y recrea demo-secreto adentro del clúster):
 kubectl apply -f /tmp/mi-sealedsecret.yaml
 ```
-- *Si aparece `no matches for kind "SealedSecret"`:* falta instalar el controlador de Bitnami Sealed Secrets en el clúster (eso lo suele preparar el administrador del clúster o se instala vía Helm).
+- *Si aparece `no matches for kind "SealedSecret"`:* falta instalar el controlador de Bitnami Sealed Secrets en el clúster (`controller.yaml` en `kube-system` o vía Helm).
+
+#### Tropiezos reales de S6 en clase (y cómo resolverlos al instante)
+1. **`kubeseal` con archivo `PLACEHOLDER`, `DATA: 0` o salida vacía:**
+   - **Orden estricto:** 1) Verifica que el pod controlador en `kube-system` esté `1/1 Running` → 2) descarga el certificado público (`kubeseal --fetch-cert --controller-namespace kube-system > pub-cert.pem`) → 3) genera `secret.yaml` con `--dry-run=client` → 4) sella **siempre encadenando con `&&`** (`kubeseal --cert pub-cert.pem --format yaml < secret.yaml > mi-sealedsecret.yaml && rm secret.yaml`). Si falla sin `&&`, el operador `>` deja el archivo destino en 0 bytes y podrías borrar el origen!
+   - **Si el `Secret` quedó en `DATA: 0` o al reaplicar sale `unchanged`:** `SealedSecrets` no sobrescribe un `Secret` viejo ajeno, y si solo borras el `Secret` pero dejas vivo el `SealedSecret`, el controlador no reintenta. **Solución:** borra el `SealedSecret` completo (`kubectl delete sealedsecret <nombre> -n <ns>`) y vuelve a aplicar.
+2. **Por qué `printenv` no mostraba nada al aplicar el archivo de volúmenes:**
+   - Montar ConfigMap/Secret con `volumeMounts` (`/etc/config`, `/etc/secrets`) existe **justamente para que NO aparezcan en `printenv`**. Si tu Deployment usa archivos montados, valida con `cat /etc/secrets/DB_PASS`; si usa `envFrom`, valida con `printenv`.
+3. **`ImagePullBackOff` en imagen local de `minikube` y por qué tarda hasta 5 minutos:**
+   - `minikube` con 3 nodos tiene su runtime interno aislado del Docker de tu host: debes cargar imágenes locales con `minikube image load <imagen:tag> -p mi-cluster` (siempre usando tag fijo, **nunca `:latest`**).
+   - Como el reloj de reintento (`BackOff`) crece exponencialmente (`10s → 20s → 40s → 80s → 160s → 300s`), tras cargar la imagen borra el Pod atorado o corre `kubectl rollout restart` para reiniciar el reloj a `0s` y que levante en segundos.
+4. **Error `dial tcp ...:10250: connect: connection refused` en `kubectl exec` (tras suspender WSL2):**
+   - El puerto `10250` pertenece al `kubelet` de ese Worker. Al suspender o reiniciar WSL2, un nodo puede pasar a `NotReady`, dejando Pods congelados en `Terminating`.
+   - **Solución:** reinicia el `kubelet` dentro del nodo afectado (`minikube ssh -p mi-cluster -n <nombre-nodo> -- 'sudo systemctl restart kubelet'`) y ejecuta `exec` apuntando al Deployment vivo (`kubectl exec deploy/<nombre> ...`) en vez de un Pod viejo en `Terminating`.
 
 ### Paso 6: Rotación de secreto sin perder servicio (`rollout restart`)
 Demostración exacta usando **el mismo Secret `demo-secreto`** y la **misma llave `DB_PASS`**:

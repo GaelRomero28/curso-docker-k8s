@@ -1,7 +1,7 @@
 # Curso Completo Docker & Kubernetes (De Cero a Instructor)
 
 > **Página Interactiva en Vivo:** **[https://gaelromero28.github.io/curso-docker-k8s/](https://gaelromero28.github.io/curso-docker-k8s/)** *(se actualiza automáticamente en cada `push` a `main`)*.  
-> **Empieza aquí:** Este repositorio reúne todo el curso (**Bloque 1: Docker `S1–S3`** + **Bloque 2: Kubernetes `S4–S5` + puente `L17–L20`**) unificado, sin saltos y con kit ejecutable en `practicas/`, ideal para **estudiar desde cero** y **proyectar en clase**.
+> **Empieza aquí:** Este repositorio reúne todo el curso (**Bloque 1: Docker `S1–S3`** + **Bloque 2: Kubernetes `S4–S7` completo**) unificado, sin saltos y con kit ejecutable en `practicas/`, ideal para **estudiar desde cero** y **proyectar en clase**.
 
 ---
 
@@ -32,7 +32,7 @@ kubectl apply -f 01-deployment-service.yaml
 
 1. **[`CURSO-VISUAL-INTERACTIVO.html`](./CURSO-VISUAL-INTERACTIVO.html)** (publicado en **[GitHub Pages](https://gaelromero28.github.io/curso-docker-k8s/)** y 100% funcional offline):
    - **🐳 Bloque 1 (Docker):** Simulador animado de `docker run` y ciclo de vida, Inspector de `Dockerfile` multi-stage + simulador de caché de capas, topología interactiva de redes/volúmenes/`Compose`, y Quiz Docker.
-   - **☸️ Bloque 2 (Kubernetes):** Mapa de las 14 herramientas, película animada paso a paso de `kubectl apply` (+ experimento `kube-scheduler` y bloqueo `PSS restricted`), traductor Docker → K8s e Inspector YAML, selector de Workloads + errores en 3 capas, y Quiz K8s.
+   - **☸️ Bloque 2 (Kubernetes):** Mapa de las 14 herramientas, película animada paso a paso de `kubectl apply`, traductor Docker → K8s e Inspector YAML, Workloads + gobernanza S5 (`requests/limits/Quota/LimitRange`) + errores reales en 3 capas, laboratorio S6 (`ConfigMap`, `Secret`, `kubeseal`, rotación), simulador S7 (**Rollbacks, Blue-Green, Canary 90/10, Ingress + MetalLB y PVC/Longhorn**), calculadora Cloud/On-Premise HA 3×3 y Quiz K8s de 12 preguntas.
    - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 10 infografías y lector integrado de guías y código.
 
 2. **10 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
@@ -69,8 +69,8 @@ kubectl apply -f 01-deployment-service.yaml
 3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 20 (`S4–S7`) y acordeón de emergencias en vivo.
 4. **[`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md)** — Manifiestos YAML `00` a `06` comentados línea por línea y compatibles con `PSS restricted` y `ResourceQuota`.
 5. **[`K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md)** — Por qué `minikube` no va a producción, cómo cobra la nube (`AWS EKS`, `Azure AKS`, `GKE`) por Control Plane vs Workers, On-Premise (`kubeadm`), y cómo los `Namespaces` ahorran dinero.
-6. **[`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md)** — **Sesión 6 real:** `ConfigMap`, `Secret` (`base64` ≠ cifrado), `env` vs archivo (`0444` en `tmpfs`), `kubeseal`, rotación con `rollout restart`, y los 5 huecos resueltos.
-7. **[`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md)** — **Adelanto Sesión 7:** `Rollbacks` (`Blue/Green`, `Canary`), `ClusterIP` → `MetalLB` → `Ingress + TLS`, almacenamiento `PV/PVC/Longhorn` y `NetworkPolicies`.
+6. **[`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md)** — **Sesión 6 real:** `ConfigMap`, `Secret` (`base64` ≠ cifrado), `env` vs archivo (`0444` en `tmpfs`), `kubeseal`, rotación con `rollout restart`, y los tropiezos reales resueltos en clase.
+7. **[`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md)** — **Sesión 7 al 100%:** `Rollbacks` (`v2` rota → `rollout undo`), **Blue-Green** (`10-blue-green.yaml`) y **Canary** (`11-canary.yaml`) explicados a detalle, `ClusterIP` → `MetalLB` → `Ingress + TLS`, almacenamiento `StorageClass → PV → PVC / Longhorn` y `NetworkPolicies`.
 
 ---
 

@@ -387,3 +387,15 @@ spec:
         requests: { cpu: 50m, memory: 64Mi }
         limits:   { cpu: 100m, memory: 128Mi }
 ```
+
+---
+
+## 8. `10-blue-green.yaml` y `11-canary.yaml` (Estrategias S7 listas para ejecutar)
+
+Ambas plantillas viven en `practicas/02-kubernetes/` y cumplen con los **4 candados de `PSS restricted`** + `requests`/`limits`:
+
+- **[`10-blue-green.yaml`](./practicas/02-kubernetes/10-blue-green.yaml):** Levanta `demo-bg-blue` (`blue-v1`) y `demo-bg-green` (`green-v2`) más un `Service` único `demo-bg` apuntando inicialmente a `color: blue`. El cambio instantáneo ocurre con:
+  ```bash
+  kubectl patch svc demo-bg -n demo-dev -p '{"spec":{"selector":{"color":"green"}}}'
+  ```
+- **[`11-canary.yaml`](./practicas/02-kubernetes/11-canary.yaml):** Levanta `demo-canary-stable` (4 réplicas por defecto para respetar la cuota de `15` Pods en `demo-dev`, escalable a `9` para 90/10 exacto) y `demo-canary-canary` (1 réplica). El `Service` `demo-canary` filtra **solo por `app: demo-canary`** (sin `track`), repartiendo tráfico de forma proporcional entre ambos Deployments.

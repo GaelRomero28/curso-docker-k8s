@@ -1,0 +1,134 @@
+# Ejemplo ejecutable de Sesion 7: Despliegue Blue-Green (100% compatible con PSS restricted y ResourceQuota)
+# Como funciona:
+#   1. Corren dos Deployments completos al mismo tiempo: demo-bg-blue (v1) y demo-bg-green (v2).
+#   2. El Service demo-bg filtra por app=demo-bg Y color=blue (solo envia trafico a Blue al inicio).
+#   3. Pruebas Green en privado por port-forward y luego conmutas el Service con:
+#      kubectl patch svc demo-bg -n demo-dev -p '{"spec":{"selector":{"color":"green"}}}'
+#   4. Si falla, regresas al instante cambiando "green" por "blue".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-bg-blue-html
+  namespace: demo-dev
+data:
+  index.html: "BLUE v1 - Entorno activo inicial\n"
+  version: "blue-v1\n"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-bg-green-html
+  namespace: demo-dev
+data:
+  index.html: "GREEN v2 - Nueva version probada\n"
+  version: "green-v2\n"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-bg-blue
+  namespace: demo-dev
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo-bg
+      color: blue
+  template:
+    metadata:
+      labels:
+        app: demo-bg
+        color: blue
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits:   { cpu: 100m, memory: 64Mi }
+          readinessProbe:
+            httpGet: { path: /version, port: 8080 }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+      volumes:
+        - name: html
+          configMap:
+            name: demo-bg-blue-html
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-bg-green
+  namespace: demo-dev
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo-bg
+      color: green
+  template:
+    metadata:
+      labels:
+        app: demo-bg
+        color: green
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits:   { cpu: 100m, memory: 64Mi }
+          readinessProbe:
+            httpGet: { path: /version, port: 8080 }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+      volumes:
+        - name: html
+          configMap:
+            name: demo-bg-green-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-bg
+  namespace: demo-dev
+spec:
+  type: ClusterIP
+  # El cambio instantaneo Blue <-> Green ocurre cambiando ESTE valor de "color":
+  selector:
+    app: demo-bg
+    color: blue
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
