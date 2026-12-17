@@ -102,7 +102,7 @@
       border-radius: 999px;
       font-weight: 600;
     }
-    .tabs { display: flex; gap: 6px; overflow-x: auto; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #334155 transparent; }
     .tabs.hidden { display: none; }
     .tab-btn {
       background: transparent;
@@ -360,15 +360,15 @@
 
       <!-- TABS K8S -->
       <div class="tabs hidden" id="tabs-k8s">
-        <button class="tab-btn" onclick="openTab('tools', this)">1. Mapa de Herramientas</button>
-        <button class="tab-btn" onclick="openTab('sim', this)">2. Película de kubectl apply</button>
-        <button class="tab-btn" onclick="openTab('yaml', this)">3. Docker → K8s e Inspector YAML</button>
-        <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads, Cuotas S5 y Errores</button>
-        <button class="tab-btn" onclick="openTab('s6', this)">5. Config, Secrets y kubeseal (S6)</button>
-        <button class="tab-btn" onclick="openTab('s7', this)">6. Rollbacks, Blue-Green, Canary y S7</button>
-        <button class="tab-btn" onclick="openTab('s8', this)">7. Probes, Escalado y Observabilidad (S8)</button>
-        <button class="tab-btn" onclick="openTab('prod', this)">8. Pruebas vs Prod (HA 3x3 y Red)</button>
-        <button class="tab-btn" onclick="openTab('quiz', this)">9. Quiz K8s (14 Preguntas)</button>
+        <button class="tab-btn" onclick="openTab('tools', this)">1. Herramientas (3 Carriles)</button>
+        <button class="tab-btn" onclick="openTab('sim', this)">2. Flujo kubectl apply</button>
+        <button class="tab-btn" onclick="openTab('yaml', this)">3. Docker→K8s + YAML</button>
+        <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads, S5 y Errores</button>
+        <button class="tab-btn" onclick="openTab('s6', this)">5. Config y Secrets (S6)</button>
+        <button class="tab-btn" onclick="openTab('s7', this)">6. Blue-Green y Canary (S7)</button>
+        <button class="tab-btn" onclick="openTab('s8', this)">7. Probes, Escalado, SLO (S8)</button>
+        <button class="tab-btn" onclick="openTab('prod', this)">8. Prod (HA 3x3 y Red)</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">9. Quiz K8s (14)</button>
       </div>
 
       <!-- TABS MEDIA & KIT -->
@@ -540,23 +540,27 @@
     <section id="tab-d-quiz" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <span><strong>Prueba de Fuego de Docker:</strong> 6 preguntas clave para asegurar que ya puedes enseñar S1–S3 sin trabarte.</span>
-        <span id="d-quiz-score" class="badge-top">Puntaje: 0 / 6</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="d-quiz-score" class="badge-top">Puntaje: 0 / 6</span>
+          <button class="btn" onclick="resetDQuiz()">↺ Reiniciar</button>
+        </div>
       </div>
       <div id="d-quiz-container" style="display:grid; gap:16px;"></div>
     </section>
 
     <!-- ==================== BLOQUE 2: KUBERNETES ==================== -->
     <section id="tab-tools" class="panel">
-      <div class="section-lead">
-        <strong>¿Por qué sentiste ruido en S4?</strong> En el curso instalaron 14+ herramientas juntas, pero <strong>solo 2 mandan hoy en S4–S5</strong>. Usa los filtros para separar qué debes entender hoy y qué pertenece a sesiones futuras.
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Mapa Completo de Herramientas (S1–S8 por 3 Carriles):</strong> Para no abrumar a tus alumnos, separa qué va en <strong>Carril 1 (Núcleo)</strong>, qué en <strong>Carril 2 (Config/Red/Discos)</strong> y qué en <strong>Carril 3 (Escala y Observabilidad S8)</strong>.</span>
+        <button class="btn" onclick="openLightboxUrl('./assets/01-mapa-herramientas-curso.jpg', 'K8s 01 — Mapa Completo de Herramientas')">🖼️ Ver lámina</button>
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterTools('all', this)">Todas (14)</button>
-        <button class="pill-btn" onclick="filterTools('core', this)">⭐ Enfócate Aquí Hoy (S4–S5)</button>
-        <button class="pill-btn" onclick="filterTools('base', this)">Base (WSL2 / Docker)</button>
-        <button class="pill-btn" onclick="filterTools('addon', this)">Addons K8s (S6–S8)</button>
-        <button class="pill-btn" onclick="filterTools('future', this)">Seguridad y Paquetes (B2–B3)</button>
-        <button class="pill-btn" onclick="filterTools('ext', this)">Extras (floci, kompose, hey, glab)</button>
+        <button class="pill-btn active" onclick="filterTools('all', this)">Todas (17)</button>
+        <button class="pill-btn" onclick="filterTools('core', this)">🟢 Carril 1: Núcleo K8s (S4–S5)</button>
+        <button class="pill-btn" onclick="filterTools('base', this)">🧱 Base Docker / WSL2 (S1–S3)</button>
+        <button class="pill-btn" onclick="filterTools('addon', this)">🟡 Carril 2: Config, Red y Discos (S6–S7)</button>
+        <button class="pill-btn" onclick="filterTools('scale', this)">🔵 Carril 3: Escala y Observabilidad (S8)</button>
+        <button class="pill-btn" onclick="filterTools('ext', this)">🛠️ Seguridad y Extras (CI / Pruebas)</button>
       </div>
       <div id="tools-grid" class="grid-cards"></div>
     </section>
@@ -712,7 +716,10 @@
       </div>
 
       <div class="box" style="margin-top:18px;">
-        <h3>📏 Gobernanza S5 sin Confusión: <code>requests</code> vs <code>limits</code> vs <code>LimitRange</code> vs <code>ResourceQuota</code></h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h3 style="margin-bottom:0;">📏 Gobernanza S5 sin Confusión: <code>requests</code> vs <code>limits</code> vs <code>LimitRange</code> vs <code>ResourceQuota</code></h3>
+          <button class="btn" onclick="openLightboxUrl('./assets/12-gobernanza-s5-requests-limits-quota-pss.jpg', 'K8s 05 — Gobernanza S5')">🖼️ Ver lámina S5</button>
+        </div>
         <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Explica estas 3 piezas juntas a tus alumnos y resuelve el misterio de por qué la cuota a veces marca <code>Used: 0</code> y luego el <code>ReplicaSet</code> queda en <code>CURRENT: 0</code>:</p>
         <div id="gov-filters" class="filter-bar">
           <button class="pill-btn active" onclick="showGov('pod', this)">1️⃣ Pod: requests vs limits</button>
@@ -724,8 +731,9 @@
     </section>
 
     <section id="tab-s6" class="panel">
-      <div class="section-lead">
-        <strong>Sesión 6 Interactiva:</strong> Compara <code>ConfigMap</code> vs <code>Secret</code> (<code>Base64</code> no es cifrado), por qué montarlo como archivo <code>0444</code> en <code>tmpfs</code> lo saca de <code>printenv</code>, cómo cifra <code>kubeseal</code>, y por qué rotar una clave exige <code>kubectl rollout restart</code>.
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Sesión 6 Interactiva:</strong> Compara <code>ConfigMap</code> vs <code>Secret</code> (<code>Base64</code> no es cifrado), por qué montarlo como archivo <code>0444</code> en <code>tmpfs</code> lo saca de <code>printenv</code>, cómo cifra <code>kubeseal</code>, y por qué rotar una clave exige <code>kubectl rollout restart</code>.</span>
+        <button class="btn" onclick="openLightboxUrl('./assets/09-sesion-6-config-secrets-kubeseal.jpg', 'K8s 06 — Sesión 6: ConfigMaps, Secrets, kubeseal y Rotación')">🖼️ Ver lámina S6</button>
       </div>
       <div class="split-2">
         <div class="box">
@@ -772,8 +780,9 @@
     </section>
 
     <section id="tab-s7" class="panel">
-      <div class="section-lead">
-        <strong>Sesión 7 Interactiva:</strong> Lo que sigue después del primer rollback de la API rota: domina <strong>RollingUpdate vs Blue-Green vs Canary (90/10)</strong>, entiende cómo entra el tráfico real (<strong>MetalLB + Ingress + TLS</strong>) y comprueba la persistencia (<strong>StorageClass → PV → PVC → Longhorn</strong>).
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Sesión 7 Interactiva:</strong> Lo que sigue después del primer rollback de la API rota: domina <strong>RollingUpdate vs Blue-Green vs Canary (90/10)</strong>, entiende cómo entra el tráfico real (<strong>MetalLB + Ingress + TLS</strong>) y comprueba la persistencia (<strong>StorageClass → PV → PVC → Longhorn</strong>).</span>
+        <button class="btn" onclick="openLightboxUrl('./assets/10-sesion-7-rollbacks-ingress-storage.jpg', 'K8s 07 — Sesión 7: Blue-Green, Canary, Ingress + TLS y Storage')">🖼️ Ver lámina S7</button>
       </div>
 
       <div class="box">
@@ -813,8 +822,9 @@
     </section>
 
     <section id="tab-s8" class="panel">
-      <div class="section-lead">
-        <strong>Sesión 8 Interactiva (Clase de Hoy):</strong> Aprende por qué un <code>livenessProbe</code> mal apuntado provoca <code>CrashLoopBackOff</code> en apps sanas, distingue <strong>HPA vs VPA vs KEDA</strong>, caza incidentes con <strong>Las 3 Señales (Prometheus + Loki + Tempo)</strong> y calcula tu <strong>SLO &amp; Error Budget</strong>.
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Sesión 8 Interactiva:</strong> Aprende por qué un <code>livenessProbe</code> mal apuntado provoca <code>CrashLoopBackOff</code> en apps sanas, distingue <strong>HPA vs VPA vs KEDA</strong>, caza incidentes con <strong>Las 3 Señales (Prometheus + Loki + Tempo)</strong> y calcula tu <strong>SLO &amp; Error Budget</strong>.</span>
+        <button class="btn" onclick="openLightboxUrl('./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg', 'K8s 08 — Sesión 8: Probes, HPA/VPA/KEDA, 3 Señales y SLO')">🖼️ Ver lámina S8</button>
       </div>
 
       <div class="split-2">
@@ -880,7 +890,10 @@
     <section id="tab-quiz" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <span><strong>Prueba de Fuego K8s:</strong> 14 preguntas reales (<code>S4–S8</code>). Si sacas 12/14 o más, ya tienes el dominio para explicarlo.</span>
-        <span id="quiz-score" class="badge-top">Puntaje: 0 / 14</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="quiz-score" class="badge-top">Puntaje: 0 / 14</span>
+          <button class="btn" onclick="resetQuiz()">↺ Reiniciar</button>
+        </div>
       </div>
       <div id="quiz-container" style="display:grid; gap:16px;"></div>
     </section>
@@ -935,14 +948,17 @@
         <div class="box">
           <h3>📊 Desglose Mensual Estimado</h3>
           <div id="calc-result"></div>
-          <div style="margin-top:14px; cursor:pointer;" onclick="switchBlock('media')">
+          <div style="margin-top:14px; cursor:pointer;" onclick="openLightboxUrl('./assets/08-pruebas-vs-onpremise-vs-cloud.jpg', 'K8s 09 — Pruebas (minikube) vs On-Premise vs Cloud')">
             <img src="./assets/08-pruebas-vs-onpremise-vs-cloud.jpg" alt="Pruebas vs On-Premise vs Cloud" style="width:100%; border-radius:10px; border:1px solid var(--border);" />
           </div>
         </div>
       </div>
 
       <div class="box" style="margin-top:18px;">
-        <h3>🛡️ La Regla 3×3 para Alta Disponibilidad (HA) en On-Premise</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <h3 style="margin-bottom:0;">🛡️ La Regla 3×3 para Alta Disponibilidad (HA) en On-Premise</h3>
+          <button class="btn" onclick="openLightboxUrl('./assets/13-onpremise-ha-3x3-y-red-multihost.jpg', 'K8s 10 — On-Premise Real: Regla 3×3 y Red Multi-Servidor')">🖼️ Ver lámina HA + Red</button>
+        </div>
         <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Simula qué pasa si falla un servidor completo cuando sigues la regla <strong>3 Control Planes + 3 Workers</strong> (vs tener solo 2 Control Planes):</p>
         <div id="ha-filters" class="filter-bar">
           <button class="pill-btn active" onclick="simHA('ok', this)">🟢 Todo sano (3×3)</button>
@@ -1277,66 +1293,79 @@ BLOQUEADO: db no alcanzable desde frontend (correcto)</span>
       document.getElementById('d-quiz-score').textContent = `Puntaje: ${score} / ${dockerQuizData.length}`;
     }
     function answerDQuiz(qi, oi) { dQuizAnswered[qi] = oi; renderDockerQuiz(); }
+    function resetDQuiz() { dQuizAnswered = new Array(dockerQuizData.length).fill(null); renderDockerQuiz(); }
     renderDockerQuiz();
 
     // ==================== BLOQUE 2: KUBERNETES JS ====================
     const toolsData = [
-      { name: "minikube", cat: "core", tag: "ENFÓCATE HOY", cls: "tag-core", hi: true,
-        desc: "Crea un clúster real de Kubernetes de 3 nodos dentro de tu laptop usando contenedores Docker.",
+      { name: "minikube", cat: "core", tag: "CARRIL 1 · S4–S5", cls: "tag-base", hi: true,
+        desc: "Crea un clúster local de Kubernetes de 3 nodos dentro de tu laptop usando contenedores Docker.",
         analogy: "Analogía: 'La maqueta de 3 edificios en tu escritorio' para probar caídas sin pagar AWS.",
         cmd: "minikube start --nodes 3 --driver=docker --profile mi-cluster" },
-      { name: "kubectl", cat: "core", tag: "ENFÓCATE HOY", cls: "tag-core", hi: true,
-        desc: "El control remoto CLI oficial para hablar con el kube-apiserver (:6443) y operar Kubernetes.",
+      { name: "kubectl", cat: "core", tag: "CARRIL 1 · S4–S5", cls: "tag-base", hi: true,
+        desc: "El control remoto CLI oficial para hablar con el kube-apiserver (:6443) y operar todo Kubernetes.",
         analogy: "Analogía: Reemplaza a 'docker' y 'docker compose' cuando ya estás en K8s.",
         cmd: "kubectl get nodes -o wide" },
-      { name: "Oracle Linux 9 + WSL2", cat: "base", tag: "BASE", cls: "tag-base",
-        desc: "Subsistema Linux con systemd activo para poder correr Docker Engine nativo en Windows.",
-        analogy: "Analogía: El terreno y los cimientos donde viven Docker y Minikube.",
+      { name: "Oracle Linux 9 + WSL2", cat: "base", tag: "BASE S1–S3", cls: "tag-addon",
+        desc: "Subsistema Linux con systemd activo para poder correr Docker Engine y Minikube nativos en Windows.",
+        analogy: "Analogía: El terreno y los cimientos donde viven Docker y tu clúster local.",
         cmd: "ps -p 1 -o comm=   # Debe responder systemd" },
-      { name: "Docker Engine + Compose", cat: "base", tag: "BASE", cls: "tag-base",
+      { name: "Docker Engine + Compose", cat: "base", tag: "BASE S1–S3", cls: "tag-addon",
         desc: "Construye imágenes (Dockerfile) y levanta contenedores en 1 máquina. También corre los nodos de minikube.",
         analogy: "Analogía: La fábrica de cajas (imágenes) y su patio de pruebas local.",
         cmd: "docker ps --format 'table {{.Names}}\\t{{.Status}}'" },
-      { name: "metrics-server", cat: "addon", tag: "ADDON S6–S8", cls: "tag-addon",
-        desc: "Recolecta CPU y RAM real de Nodos y Pods. Requerido para 'kubectl top' y autoescalado (HPA).",
-        analogy: "Analogía: El termómetro del edificio.",
-        cmd: "kubectl top nodes" },
-      { name: "ingress (NGINX)", cat: "addon", tag: "ADDON S6–S8", cls: "tag-addon",
-        desc: "Enrutador HTTP/HTTPS que recibe dominios (ej. demo.local/api) y reparte a Services internos.",
-        analogy: "Analogía: El recepcionista web de todo el edificio.",
+      { name: "kubeseal", cat: "addon", tag: "CARRIL 2 · S6", cls: "tag-core",
+        desc: "Cifra un Secret con la llave pública del controlador del clúster en un SealedSecret seguro para subir a Git.",
+        analogy: "Analogía: El sobre blindado (Secret normal solo usa Base64, NO cifra).",
+        cmd: "kubeseal --cert pub-cert.pem --format yaml < secret.yaml > sealed.yaml && rm secret.yaml" },
+      { name: "ingress (NGINX)", cat: "addon", tag: "CARRIL 2 · S7", cls: "tag-core",
+        desc: "Enrutador HTTP/HTTPS que recibe dominios (demo.local o *.nip.io) y reparte a Services ClusterIP.",
+        analogy: "Analogía: El recepcionista web único de todo el edificio.",
         cmd: "kubectl get ingress -A" },
-      { name: "metallb", cat: "addon", tag: "ADDON S6–S8", cls: "tag-addon",
-        desc: "Simula un LoadBalancer en redes locales/on-premise asignando IPs dedicadas sin estar en AWS/GCP.",
-        analogy: "Analogía: La oficina local que reparte números IP públicos simulados.",
-        cmd: "kubectl get pods -n metallb-system" },
-      { name: "trivy", cat: "future", tag: "SEGURIDAD", cls: "tag-future",
+      { name: "metallb", cat: "addon", tag: "CARRIL 2 · S7", cls: "tag-core",
+        desc: "Asigna IPs virtuales de un pool local a Services tipo LoadBalancer en On-Premise y minikube.",
+        analogy: "Analogía: La oficina local que reparte IPs externas sin estar en AWS/Azure.",
+        cmd: "kubectl get ipaddresspool -A" },
+      { name: "cert-manager & Longhorn", cat: "addon", tag: "CARRIL 2 · S7", cls: "tag-core",
+        desc: "cert-manager emite/renueva certificados TLS (HTTPS); Longhorn replica discos PV entre varios Workers.",
+        analogy: "Analogía: Candado HTTPS automático + disco compartido multi-servidor (no muere con 1 nodo).",
+        cmd: "kubectl get sc && kubectl get pvc,pv -A" },
+      { name: "metrics-server + HPA/VPA", cat: "scale", tag: "CARRIL 3 · S8", cls: "tag-ext",
+        desc: "metrics-server mide CPU/RAM; HPA escala réplicas (o p95 vía Prometheus Adapter); VPA en Off recomienda requests.",
+        analogy: "Analogía: Termómetro del edificio + cajeros automáticos según fila (nunca mezcles VPA Auto + HPA-CPU).",
+        cmd: "kubectl get hpa,vpa -A" },
+      { name: "KEDA", cat: "scale", tag: "CARRIL 3 · S8", cls: "tag-ext",
+        desc: "Autoescalador orientado a eventos (colas RabbitMQ/Kafka o Prometheus) capaz de escalar hasta 0 réplicas.",
+        analogy: "Analogía: Abre la ventanilla solo cuando suena el timbre y la apaga en reposo.",
+        cmd: "kubectl get scaledobject -A" },
+      { name: "Prometheus + Loki + Tempo", cat: "scale", tag: "CARRIL 3 · S8", cls: "tag-ext",
+        desc: "Las 3 Señales en Grafana: Métricas (QUÉ/cuándo), Logs (POR QUÉ) y Trazas OTLP (DÓNDE se atoró).",
+        analogy: "Analogía: Tablero del auto + caja negra + GPS del recorrido completo.",
+        cmd: "kubectl get pods -n observability" },
+      { name: "helm", cat: "scale", tag: "CARRIL 3 · S8", cls: "tag-ext",
+        desc: "Gestor de paquetes (Charts) para instalar stacks completos (kube-prometheus-stack, loki, tempo, keda).",
+        analogy: "Analogía: El 'apt' o 'npm' oficial de Kubernetes.",
+        cmd: "helm list -A" },
+      { name: "trivy", cat: "ext", tag: "SEGURIDAD CI", cls: "tag-future",
         desc: "Escáner de vulnerabilidades (CVEs), secretos expuestos y malas configuraciones en imágenes y YAML.",
         analogy: "Analogía: El arco detector de metales antes de dejar pasar una imagen.",
         cmd: "trivy image --severity HIGH,CRITICAL --exit-code 1 demo-segura:v1" },
-      { name: "kubeseal", cat: "future", tag: "BLOQUE 3", cls: "tag-future",
-        desc: "Cifra un Secret de Kubernetes en un SealedSecret seguro para poder subirlo a Git sin filtrar claves.",
-        analogy: "Analogía: El sobre blindado (Secret normal solo usa Base64, no cifra).",
-        cmd: "kubeseal --format yaml < secret.yaml > sealed-secret.yaml" },
-      { name: "helm", cat: "future", tag: "BLOQUE 3", cls: "tag-future",
-        desc: "Gestor de paquetes (Charts) para instalar stacks completos (Postgres, Prometheus) en 1 comando.",
-        analogy: "Analogía: El 'apt' o 'npm' de Kubernetes.",
-        cmd: "helm list -A" },
-      { name: "cosign", cat: "future", tag: "BLOQUE 3", cls: "tag-future",
+      { name: "cosign", cat: "ext", tag: "SEGURIDAD CI", cls: "tag-future",
         desc: "Firma criptográficamente imágenes de contenedor para probar quién las compiló y que no fueron alteradas.",
         analogy: "Analogía: El sello notarial lacrado en la caja de la imagen.",
         cmd: "cosign verify <imagen>" },
-      { name: "floci", cat: "ext", tag: "EXTERNA AWS", cls: "tag-ext",
+      { name: "floci", cat: "ext", tag: "EXTERNA AWS", cls: "tag-future",
         desc: "Emulador local de servicios cloud (AWS S3, registros, etc.). NO es parte de Kubernetes.",
         analogy: "Analogía: Un 'AWS falso' en tu laptop para practicar sin tarjeta de crédito.",
         cmd: "floci aws status" },
-      { name: "kompose", cat: "ext", tag: "PUENTE", cls: "tag-ext",
+      { name: "kompose", cat: "ext", tag: "PUENTE S3->S4", cls: "tag-future",
         desc: "Traduce un compose.yaml a YAML iniciales de K8s para aprender equivalencias (no apto directo para prod).",
         analogy: "Analogía: Rueditas de entrenamiento para pasar de Compose a K8s.",
         cmd: "kompose convert -f compose.yaml -o /tmp/kompose-out/" },
-      { name: "hey & glab", cat: "ext", tag: "CARGA & CI", cls: "tag-ext",
-        desc: "'hey' genera miles de peticiones HTTP para probar escalado; 'glab' opera pipelines de GitLab desde CLI.",
-        analogy: "Analogía: Simulador de hora pico (hey) + tablero remoto de CI/CD (glab).",
-        cmd: "hey -n 500 -c 20 http://localhost:18080/" }
+      { name: "hey & glab", cat: "ext", tag: "CARGA & CI", cls: "tag-future",
+        desc: "'hey' genera tráfico HTTP paralelo para disparar HPA/Canary; 'glab' opera pipelines de GitLab desde CLI.",
+        analogy: "Analogía: Simulador de hora pico (hey) + control remoto de CI/CD (glab).",
+        cmd: "hey -z 60s -c 20 http://localhost:8080/api/unidades" }
     ];
 
     function renderTools(cat) {
@@ -1706,6 +1735,7 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       document.getElementById('quiz-score').textContent = `Puntaje: ${score} / ${quizData.length}`;
     }
     function answerQuiz(qi, oi) { quizAnswered[qi] = oi; renderQuiz(); }
+    function resetQuiz() { quizAnswered = new Array(quizData.length).fill(null); renderQuiz(); }
     renderQuiz();
 
     // ==================== BLOQUE 3: GALERIA Y GUÍAS ====================
@@ -1802,7 +1832,8 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Sesión 6 real: ConfigMap, Secret (base64), env vs 0444, kubeseal y tropiezos de clase." },
       { tag: "K8S", cls: "tag-core", path: "K8S-07-GUIA-PREVIA-SESION-7.md", desc: "Sesión 7 completa: Rollbacks, Blue-Green, Canary, Ingress + TLS, Longhorn (PV/PVC) y NetworkPolicy." },
       { tag: "K8S", cls: "tag-core", path: "K8S-08-GUIA-PREVIA-SESION-8.md", desc: "Sesión 8 (Hoy): Probes rotos vs sanos, HPA/VPA/KEDA, Prometheus+Loki+Tempo y SLO." },
-      { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original." },
+      { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original (respaldo histórico)." },
+      { tag: "EXTRA", cls: "tag-future", path: "PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md", desc: "Notas iniciales de mejora al Playbook (respaldo histórico)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/00-entorno/crear-cluster.sh", desc: "Script transparente para crear mi-cluster (3 nodos)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/app.py", desc: "API Flask de ejemplo (/healthz y /api/unidades)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/Dockerfile.seguro", desc: "Dockerfile multi-stage con wheels y USER 10001." },
@@ -1870,11 +1901,17 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
         return `<img class="md-img" src="${cleanSrc}" alt="${alt}" onclick="openLightboxUrl('${cleanSrc}', '${alt.replace(/'/g, "\\'")}')">`;
       });
       out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => {
-        if (href.startsWith('./') && (href.endsWith('.md') || href.includes('.md#'))) {
-          const clean = href.replace(/^\.\//, '').split('#')[0];
-          return `<a href="#${clean}" onclick="event.preventDefault(); loadDoc('${clean}')">${label}</a>`;
+        const cleanHref = href.trim();
+        if (!/^(https?:|mailto:|#)/i.test(cleanHref)) {
+          const cleanPath = cleanHref.replace(/^\.\//, '').split('#')[0];
+          if (/\.(jpg|jpeg|png|webp)$/i.test(cleanPath)) {
+            return `<a href="#${cleanPath}" onclick="event.preventDefault(); openLightboxUrl('${cleanHref}', '${label.replace(/'/g, "\\'")}')">${label}</a>`;
+          }
+          if (/\.(md|ya?ml|sh|py|txt|dockerignore)$/i.test(cleanPath) || /Dockerfile/i.test(cleanPath)) {
+            return `<a href="#${cleanPath}" onclick="event.preventDefault(); loadDoc('${cleanPath}')">${label}</a>`;
+          }
         }
-        return `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+        return `<a href="${cleanHref}" target="_blank" rel="noopener">${label}</a>`;
       });
       out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
       out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -2024,6 +2061,15 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
     }
 
     function openLightboxUrl(src, title) {
+      const clean = src.replace(/^\.\//, '');
+      const idx = currentGallery.findIndex(g => g.src.replace(/^\.\//, '') === clean);
+      if (idx !== -1) { openLightbox(idx); return; }
+      const allIdx = galleryData.findIndex(g => g.src.replace(/^\.\//, '') === clean);
+      if (allIdx !== -1) {
+        currentGallery = galleryData;
+        openLightbox(allIdx);
+        return;
+      }
       document.getElementById('lb-img').src = src;
       document.getElementById('lb-title').textContent = title || src;
       document.getElementById('lb-desc').textContent = '';
