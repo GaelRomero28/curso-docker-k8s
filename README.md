@@ -56,6 +56,19 @@ kubectl apply -f 01-deployment-service.yaml
 
 ## 2. Ruta de Lectura Completa (De Principio a Fin)
 
+### Mapa rápido para no perderte: ¿Qué archivo abro según lo que necesite?
+
+| Tipo de archivo | Para quién es | Qué incluye (y qué NO) | Sesiones cubiertas |
+| --- | --- | --- | --- |
+| **`*-PULIDO-ALUMNO.md`** (`S1-S3`, `S4-S5`, `S6-S8`) + `M0` + `GLOSARIO` | **Para entregar directo al alumno** | Versiones limpias y directas: analogía, comandos esenciales, retos sin copiar/pegar y preguntas con respuesta oculta (`<details>`). **No** trae notas internas ni guion de pizarrón. | `S1–S8` completos *(Nota: **Blue-Green y Canary** están en **`S6-S8`**, no en `S4-S5`)* |
+| **`DOCKER-01`, `02`, `04`** y **`K8S-01`, `02`, `04`, `05`, `06`, `07`, `08`** | **Tu material de estudio a fondo** | Explican el *"por qué"* completo, errores reales de Bitácora, On-Premise HA `3×3` + red multi-host, Cloud (`EKS/AKS/GKE`), YAML comentados `00`–`12`, **Blue-Green/Canary** (`K8S-07`) y **Probes/HPA/VPA/KEDA/SLO** (`K8S-08`). | `S1–S8` completos |
+| **`DOCKER-03` y `K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`** | **Tu guion para dar la clase** | Qué decir en 15 segundos, qué dibujar, demos en vivo con salida esperada (incluye Blue-Green `10`, Canary `11`, Probes/HPA `12`), preguntas difíciles y acordeón de emergencias. | Lecciones 0 a 21 (`S1–S8`) |
+| **`00-DIAGNOSTICO...`** y **`PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md`** | **Respaldo histórico inicial** | Auditoría original del día 1 antes de desdoblar el curso en las guías actuales; consúltalos solo como archivo histórico. | Inicial (`S1–S5`) |
+
+> **Atajo rápido — ¿Dónde están Blue-Green y Canary?**  
+> - **Web interactiva:** Botón **`☸️ Bloque 2: Kubernetes (S4–S8)`** → pestaña **`6. Rollbacks, Blue-Green, Canary y S7`** *(haz `Ctrl + F5` si no refresca)* + lámina **`K8s 07`** en Galería.  
+> - **Guías y YAML:** [`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md) (estudio), [`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md) (Lección 19 para impartir), [`S6-S8-KUBERNETES-PULIDO-ALUMNO.md`](./S6-S8-KUBERNETES-PULIDO-ALUMNO.md) (alumnos), [`10-blue-green.yaml`](./practicas/02-kubernetes/10-blue-green.yaml) y [`11-canary.yaml`](./practicas/02-kubernetes/11-canary.yaml).
+
 ### Bloque 0 — Bases para Principiantes Absolutos
 - [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](./M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md) — WSL2, comandos esenciales de terminal, `127.0.0.1` vs `0.0.0.0`, puertos, YAML y Git.
 - [`GLOSARIO-DOCKER-K8S-DESDE-CERO.md`](./GLOSARIO-DOCKER-K8S-DESDE-CERO.md) — Diccionario en español simple de todos los términos del curso.
