@@ -1,4 +1,4 @@
-# K8s 03 — Playbook Completo para Impartir Kubernetes (Lecciones 9 a 20)
+# K8s 03 — Playbook Completo para Impartir Kubernetes (Lecciones 9 a 21 · `S4–S8`)
 
 > **Cómo usar este documento cuando tú des el curso:** Está diseñado para que **nunca repitas el error de saltar conceptos sin contexto**. Cada lección sigue la misma receta:
 > 1. **Idea clave en 15 segundos** (para abrir el tema).
@@ -17,11 +17,12 @@ Para evitar mezclar dos repositorios distintos (como pasó con `flota-*` vs `dem
 - **Manifiestos listos:** Ejecutables directamente desde [`./practicas/02-kubernetes/`](./practicas/02-kubernetes/) y comentados línea por línea en [`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md). Scripts del clúster en [`./practicas/00-entorno/`](./practicas/00-entorno/).
 - **Pruebas vs Producción (On-Premise y Cloud):** Guía y calculadora de costos (`AWS EKS`, `Azure AKS`, `GKE` vs `kubeadm` vs `minikube`) en [`K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md).
 - **Sesión 6 real (`ConfigMap`/`Secret`, `env` vs `0444`, `kubeseal`, rotación):** Guía pulida en [`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md) + manifiesto `09-s6-env-y-volumen.yaml`.
-- **Adelanto Sesión 7 (`Rollbacks`, `Ingress`/`TLS`, `Longhorn`, `NetworkPolicy`):** Ver [`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md).
+- **Sesión 7 completa (`Rollbacks`, `Blue-Green`, `Canary`, `MetalLB`/`Ingress`/`TLS`, `Longhorn`, `NetworkPolicy`):** Ver [`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md) + plantillas `10-blue-green.yaml` y `11-canary.yaml`.
+- **Sesión 8 completa (`Probes`, `HPA`/`VPA`/`KEDA`, `Prometheus`/`Loki`/`Tempo`, `SLO`):** Ver [`K8S-08-GUIA-PREVIA-SESION-8.md`](./K8S-08-GUIA-PREVIA-SESION-8.md) + plantilla `12-probes-hpa.yaml`.
 
 ---
 
-## Mapa Narrativo del Bloque 2 (Lecciones 9 a 20)
+## Mapa Narrativo del Bloque 2 (Lecciones 9 a 21)
 
 ```mermaid
 flowchart TD
@@ -34,8 +35,9 @@ flowchart TD
     L15 --> L16["16. Workloads (STS/DS/Job)"]
     L16 --> L17["17. ConfigMap y Secret"]
     L17 --> L18["18. ClusterIP/LB/Ingress"]
-    L18 --> L19["19. Probes y Rollbacks"]
+    L18 --> L19["19. Rollbacks, Blue-Green y Canary"]
     L19 --> L20["20. PV, PVC y StorageClass"]
+    L20 --> L21["21. Probes, HPA/VPA/KEDA y Observabilidad"]
 ```
 
 > **Decisión pedagógica clave:** En el curso original te mostraron primero las entrañas (`etcd`, borrar el `scheduler`, `Static Pods`) **antes** de enseñarte a desplegar una app. Aquí invertimos el orden: en la **Lección 11** el alumno logra levantar una app viva que se autorrepara, y recién en la **Lección 12** abrimos el cofre para ver qué pasó por dentro.
@@ -383,14 +385,31 @@ curl -H "Host: demo.local" http://$(minikube ip -p mi-cluster)/
   - **Blue-Green:** Dos Deployments completos al mismo tiempo (`blue` recibiendo tráfico, `green` en espera para probarlo por `port-forward`). Conmutas el 100% del tráfico en 1 segundo cambiando el `selector` del `Service` (`kubectl patch svc ... -p '{"spec":{"selector":{"color":"green"}}}'`).
   - **Canary (`90/10`):** Dos Deployments con la misma etiqueta padre en el `Service` (`stable` con 9 réplicas y `canary` con 1 réplica) para enviar ~10% del tráfico real a `v2` antes de escalar o revertir.
 
-#### 💻 Demo en vivo
+#### 💻 Demos en vivo (RollingUndo + Blue-Green + Canary)
+Apóyate en la lámina [`./assets/10-sesion-7-rollbacks-ingress-storage.jpg`](./assets/10-sesion-7-rollbacks-ingress-storage.jpg):
 ```bash
-kubectl rollout status deployment/demo-api -n demo-dev
+# A. RollingUpdate + v2 rota + Rollout Undo (guarda 10 revisiones; si dice paused usa rollout resume)
 kubectl rollout history deployment/demo-api -n demo-dev
-# Simular actualización de imagen y rollback:
-kubectl set image deployment/demo-api nginx=nginxinc/nginx-unprivileged:1.27.3-alpine -n demo-dev
+kubectl set image deployment/demo-api nginx=nginxinc/nginx-unprivileged:v2-rota -n demo-dev
 kubectl rollout undo deployment/demo-api -n demo-dev
+
+# B. Blue-Green (10-blue-green.yaml): probar Green en privado y cambiar selector al 100%
+kubectl apply -f practicas/02-kubernetes/10-blue-green.yaml
+kubectl port-forward deploy/demo-bg-green 8082:8080 -n demo-dev &
+curl -s http://localhost:8082/version    # green-v2 antes de mover usuarios
+kubectl patch svc demo-bg -n demo-dev -p '{"spec":{"selector":{"color":"green"}}}'
+# Revertir al instante si falla:
+kubectl patch svc demo-bg -n demo-dev -p '{"spec":{"selector":{"color":"blue"}}}'
+
+# C. Canary (11-canary.yaml): Service SIN "track" mezcla réplicas stable + canary
+kubectl delete -f practicas/02-kubernetes/10-blue-green.yaml   # Libera cuota antes de escalar a 9+1
+kubectl apply -f practicas/02-kubernetes/11-canary.yaml
+kubectl port-forward svc/demo-canary 8083:80 -n demo-dev &
+for i in $(seq 1 20); do curl -s http://localhost:8083/version; done | sort | uniq -c
 ```
+
+#### ❓ Pregunta típica de alumno
+- ***"¿Por qué no usamos Blue-Green para todo si revierte en 1 segundo?"*** → *"Porque mientras coexisten `Blue + Green` necesitas el **doble de CPU y RAM**, y si `v2` borró una columna en base de datos que `v1` leía, el rollback falla. Canary arriesga solo al 10%."*
 
 ---
 
@@ -414,9 +433,24 @@ kubectl rollout undo deployment/demo-api -n demo-dev
 > "Un **`livenessProbe`** mal apuntado tumba apps sanas; **`HPA` escala réplicas, `VPA` recomienda `requests`, `KEDA` escala por eventos hasta 0**, y **Prometheus + Loki + Tempo** responden QUÉ pasó, DÓNDE y POR QUÉ."
 
 #### 🗣️ Qué explicar
+Apóyate en la lámina [`./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg`](./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg):
 1. **`startup` vs `liveness` vs `readiness`:** Si falla `liveness`, `kubelet` **reinicia** el contenedor (nunca lo apuntes a una BD ni a rutas `404`!). Si falla `readiness`, solo sale del `Service`.
 2. **Regla de oro `HPA` vs `VPA` vs `KEDA`:** `HPA` necesita `resources.requests` para calcular `%` (y puede usar métricas custom `p95 > 200ms` con Prometheus Adapter). Usa **`VPA` en modo `Off`** para obtener `requests` reales; **jamás combines `VPA-CPU Auto` con `HPA-CPU`**. **`KEDA`** (`ScaledObject`) escala por eventos/Prometheus y baja a `0` réplicas.
 3. **Las 3 Señales + `SLO 99.9%`:** Métricas (`Prometheus` + `ServiceMonitor`), Logs (`Loki`), Trazas (`Tempo`). Al `99.9%`, en `30` días tienes **`43.2 min/mes`** de Error Budget para decidir si despliegas o estabilizas.
+
+#### 💻 Demo en vivo (Probes + HPA + Error Budget)
+```bash
+# 1. Aplicar Deployment con los 3 probes y HPA (50m cpu request obligatorio)
+kubectl apply -f practicas/02-kubernetes/12-probes-hpa.yaml
+kubectl get hpa -n demo-dev
+
+# 2. Sabotaje didáctico: cambiar livenessProbe a /no-existe-404 para ver CrashLoopBackOff en app sana
+# kubectl patch deploy demo-api-s8 -n demo-dev --type='json' -p='[{"op":"replace","path":"/spec/template/spec/containers/0/livenessProbe/httpGet/path","value":"/no-existe-404"}]'
+kubectl describe pod -l app=demo-api-s8 -n demo-dev | grep -A4 Liveness
+
+# 3. Calcular Error Budget mensual al 99.9% (43.2 min/mes):
+python3 -c "print(30*24*60*0.001, 'minutos/mes')"
+```
 
 ---
 
@@ -433,7 +467,7 @@ kubectl rollout undo deployment/demo-api -n demo-dev
 
 ---
 
-## Acordeón de Emergencias en Clase (11 Errores Reales en Vivo)
+## Acordeón de Emergencias en Clase (16 Errores Reales en Vivo)
 
 | Qué dice la pantalla | Por qué pasó | Solución en 30 segundos |
 | --- | --- | --- |
@@ -451,3 +485,5 @@ kubectl rollout undo deployment/demo-api -n demo-dev
 | `ReplicaSet` en `CURRENT: 0` tras borrar Pods viejos | Tenías Pods previos a `PSS restricted` y los nuevos violan uno de los 4 campos de seguridad. | `kubectl describe rs <nombre> -n demo-dev` y agrega `runAsNonRoot`, `seccompProfile`, `allowPrivilegeEscalation: false`, `drop: ["ALL"]`. |
 | `SealedSecret` dice `DATA: 0` o `unchanged` | Había un `Secret` ajeno previo o solo borraste el `Secret` y no el `SealedSecret`. | `kubectl delete sealedsecret <nombre>`, sella con `kubeseal ... && rm secret.yaml` y reaplica. |
 | `dial tcp ...:10250: connect: connection refused` | Tras suspender WSL2, el `kubelet` de ese nodo Worker quedó en `NotReady`. | `minikube ssh -p mi-cluster -n <nodo> -- 'sudo systemctl restart kubelet'` y usa `deploy/<nombre>`. |
+| `HPA` muestra `TARGETS: <unknown>` y no escala | Falta `resources.requests.cpu` en el contenedor o `metrics-server` está apagado. | Declarar `requests.cpu` y validar `kubectl top pods`. |
+| `ServiceMonitor` no manda datos a Grafana | Faltan labels coincidentes o la etiqueta `release` que espera Prometheus. | `kubectl get svc --show-labels` y agregar `release` al `ServiceMonitor`. |
