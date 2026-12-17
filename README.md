@@ -67,8 +67,8 @@ kubectl apply -f 01-deployment-service.yaml
 ### Bloque 2 — Kubernetes (`S4–S8`)
 1. **[`K8S-01-CONTEXTO-Y-HERRAMIENTAS.md`](./K8S-01-CONTEXTO-Y-HERRAMIENTAS.md)** — Separa las 14+ herramientas en 3 cubetas (qué importa hoy vs qué es para después, incluyendo `floci`, `metallb`, `ingress`, `helm`, `kubeseal`) y desarma `scripts/sandbox_floci.sh` línea por línea.
 2. **[`K8S-02-DE-CERO-A-DOMINAR-S4-S5.md`](./K8S-02-DE-CERO-A-DOMINAR-S4-S5.md)** — Reconstrucción en orden lógico de todo `S4` y `S5`: puente Compose→K8s, película en 8 pasos de `kubectl apply`, misterios de `Static Pods` y `kube-scheduler`, `jsonpath` sin miedo, diagnóstico en 3 capas, `ResourceQuota`/`LimitRange`, la trampa de `nginx` vs `PSS restricted`, `PDB`, Workloads y prueba de fuego.
-3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 20 (`S4–S7`) y acordeón de emergencias en vivo.
-4. **[`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md)** — Manifiestos YAML `00` a `06` comentados línea por línea y compatibles con `PSS restricted` y `ResourceQuota`.
+3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 21 (`S4–S8`) y acordeón de emergencias en vivo.
+4. **[`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md)** — Manifiestos YAML `00` a `12` comentados línea por línea y compatibles con `PSS restricted` y `ResourceQuota`.
 5. **[`K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md)** — Por qué `minikube` no va a producción, cómo cobra la nube (`AWS EKS`, `Azure AKS`, `GKE`) por Control Plane vs Workers, On-Premise (`kubeadm`), y cómo los `Namespaces` ahorran dinero.
 6. **[`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md)** — **Sesión 6 real:** `ConfigMap`, `Secret` (`base64` ≠ cifrado), `env` vs archivo (`0444` en `tmpfs`), `kubeseal`, rotación con `rollout restart`, y los tropiezos reales resueltos en clase.
 7. **[`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md)** — **Sesión 7 al 100%:** `Rollbacks` (`v2` rota → `rollout undo`), **Blue-Green** (`10-blue-green.yaml`) y **Canary** (`11-canary.yaml`) explicados a detalle, `ClusterIP` → `MetalLB` → `Ingress + TLS`, almacenamiento `StorageClass → PV → PVC / Longhorn` y `NetworkPolicies`.
@@ -76,9 +76,11 @@ kubectl apply -f 01-deployment-service.yaml
 
 ---
 
-## 3. Respaldo y Notas de Diagnóstico
+## 3. Kit Directo para Alumnos, Método de Estudio y Respaldo
 
-- [`S1-S3-DOCKER-PULIDO-ALUMNO.md`](./S1-S3-DOCKER-PULIDO-ALUMNO.md) — Resumen compacto del Bloque 1 para alumnos.
-- [`S4-S5-KUBERNETES-PULIDO-ALUMNO.md`](./S4-S5-KUBERNETES-PULIDO-ALUMNO.md) — Resumen compacto del Bloque 2 para alumnos.
-- [`00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md`](./00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md) — Auditoría original del material de oficina.
+- **[`METODO-APRENDIZAJE-Y-DISENO-ALUMNOS.md`](./METODO-APRENDIZAJE-Y-DISENO-ALUMNOS.md)** — Rutina de estudio en 4 pasos (5 días × 30 min) y guía de diseño por **"3 Carriles"** para armar tu futura capacitación sin abrumar.
+- **[`S1-S3-DOCKER-PULIDO-ALUMNO.md`](./S1-S3-DOCKER-PULIDO-ALUMNO.md)** — Cuadernillo limpio del Bloque 1 para entregar a alumnos (`S1–S3`).
+- **[`S4-S5-KUBERNETES-PULIDO-ALUMNO.md`](./S4-S5-KUBERNETES-PULIDO-ALUMNO.md)** — Cuadernillo limpio de K8s Base para entregar a alumnos (`S4–S5`).
+- **[`S6-S8-KUBERNETES-PULIDO-ALUMNO.md`](./S6-S8-KUBERNETES-PULIDO-ALUMNO.md)** — Cuadernillo limpio de K8s Avanzado para alumnos (`S6–S8`: Secrets/kubeseal, Blue-Green/Canary/Ingress/PVC, Probes/HPA/VPA/KEDA/3 Señales/SLO + 3 retos + 6 preguntas).
+- [`00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md`](./00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md) — Auditoría pedagógica original del curso.
 - [`PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md`](./PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md) — Notas iniciales de mejora al Playbook.

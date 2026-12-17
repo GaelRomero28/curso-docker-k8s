@@ -997,6 +997,7 @@ cd ../00-entorno && bash crear-cluster.sh mi-cluster && cd ../02-kubernetes && k
         <div class="doc-sidebar">
           <div class="filter-bar" style="margin-bottom:10px;">
             <button class="pill-btn active" onclick="filterDocs('all', this)">Todo</button>
+            <button class="pill-btn" onclick="filterDocs('ALUMNOS', this)">🎓 Alumnos</button>
             <button class="pill-btn" onclick="filterDocs('DOCKER', this)">Docker</button>
             <button class="pill-btn" onclick="filterDocs('K8S', this)">K8s</button>
             <button class="pill-btn" onclick="filterDocs('CODE', this)">Código</button>
@@ -1779,22 +1780,24 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
     const rawBase = "https://raw.githubusercontent.com/GaelRomero28/curso-docker-k8s/main/";
     let docsList = [
       { tag: "INICIO", cls: "tag-core", path: "README.md", desc: "Portada y ruta de lectura completa." },
-      { tag: "BASES", cls: "tag-base", path: "M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md", desc: "WSL2, terminal, IPs, puertos y YAML desde cero." },
-      { tag: "BASES", cls: "tag-base", path: "GLOSARIO-DOCKER-K8S-DESDE-CERO.md", desc: "Diccionario en español simple de todos los términos." },
+      { tag: "INICIO", cls: "tag-core", path: "METODO-APRENDIZAJE-Y-DISENO-ALUMNOS.md", desc: "Método de estudio (4 pasos) y diseño por 3 Carriles para alumnos." },
+      { tag: "BASES", cls: "tag-base", alumno: true, path: "M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md", desc: "WSL2, terminal, IPs, puertos y YAML desde cero." },
+      { tag: "BASES", cls: "tag-base", alumno: true, path: "GLOSARIO-DOCKER-K8S-DESDE-CERO.md", desc: "Diccionario en español simple de todos los términos." },
+      { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S1-S3-DOCKER-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — Bloque 1 Docker (S1–S3)." },
+      { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S4-S5-KUBERNETES-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — K8s Base (S4–S5)." },
+      { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S6-S8-KUBERNETES-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — K8s Avanzado (S6–S8) + Retos + Quiz." },
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-01-CONTEXTO-Y-ARQUITECTURA.md", desc: "VM vs Contenedor, namespaces/cgroups y motor docker run." },
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-02-DE-CERO-A-DOMINAR-S1-S3.md", desc: "Capas, Dockerfile seguro, Multi-stage, redes, volúmenes y Compose." },
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion para dar clase de Docker (Lecciones 0 a 8)." },
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md", desc: "Código comentado línea por línea de practicas/01-docker." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-01-CONTEXTO-Y-HERRAMIENTAS.md", desc: "Mapa de las 14+ herramientas y script sandbox_floci.sh." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-02-DE-CERO-A-DOMINAR-S4-S5.md", desc: "S4 y S5 en orden lógico: película 8 pasos, Static Pods, PSS y Workloads." },
-      { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 20 + puente S6–S8)." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 21: S4–S8)." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Costos y arquitectura: minikube vs On-Premise vs EKS/AKS/GKE." },
       { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Sesión 6 real: ConfigMap, Secret (base64), env vs 0444, kubeseal y tropiezos de clase." },
       { tag: "K8S", cls: "tag-core", path: "K8S-07-GUIA-PREVIA-SESION-7.md", desc: "Sesión 7 completa: Rollbacks, Blue-Green, Canary, Ingress + TLS, Longhorn (PV/PVC) y NetworkPolicy." },
       { tag: "K8S", cls: "tag-core", path: "K8S-08-GUIA-PREVIA-SESION-8.md", desc: "Sesión 8 (Hoy): Probes rotos vs sanos, HPA/VPA/KEDA, Prometheus+Loki+Tempo y SLO." },
-      { tag: "EXTRA", cls: "tag-future", path: "S1-S3-DOCKER-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Docker)." },
-      { tag: "EXTRA", cls: "tag-future", path: "S4-S5-KUBERNETES-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Kubernetes)." },
       { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original." },
       { tag: "CODE", cls: "tag-base", path: "practicas/00-entorno/crear-cluster.sh", desc: "Script transparente para crear mi-cluster (3 nodos)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/app.py", desc: "API Flask de ejemplo (/healthz y /api/unidades)." },
@@ -1833,7 +1836,9 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
     }
 
     function renderDocsList() {
-      const items = activeDocCat === 'all' ? docsList : docsList.filter(d => d.tag === activeDocCat);
+      const items = activeDocCat === 'all'
+        ? docsList
+        : docsList.filter(d => activeDocCat === 'ALUMNOS' ? d.alumno : d.tag === activeDocCat);
       document.getElementById('docs-links').innerHTML = items.map(d => `
         <button class="doc-item ${d.path === currentDocPath ? 'active' : ''}" onclick="loadDoc('${d.path}')">
           <div style="display:flex; align-items:center; gap:6px; margin-bottom:3px;">
