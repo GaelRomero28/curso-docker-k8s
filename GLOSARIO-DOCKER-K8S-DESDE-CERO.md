@@ -70,3 +70,7 @@
 | **`ImagePullBackOff`** | K8s no pudo descargar la imagen del contenedor (nombre mal escrito, tag inexistente o falta login). | `kubectl describe pod` |
 | **`CrashLoopBackOff`** | El contenedor arrancó, falló y salió con error; K8s lo reinicia esperando cada vez más tiempo. | `kubectl logs <pod> --previous` |
 | **`Pending`** | El Pod fue aceptado pero ningún nodo lo puede correr aún (falta CPU/RAM o falta `scheduler`). | `kubectl describe pod` |
+| **Probes (`startup` / `liveness` / `readiness`)** | Controles de salud: `startup` da margen al arranque; `liveness` reinicia el Pod si falla; `readiness` solo lo saca temporalmente del `Service`. | `kubectl describe pod` |
+| **`HPA` / `VPA` / `KEDA`** | Autoescalado: `HPA` cambia **réplicas** por CPU o p95; `VPA` recomienda/ajusta **`requests`/`limits`**; `KEDA` escala por **eventos** (incluso a `0`). | `kubectl get hpa,vpa,scaledobject` |
+| **Las 3 Señales (`Prometheus` / `Loki` / `Tempo`)** | Observabilidad completa: **Métricas** (QUÉ/cuándo), **Logs** (POR QUÉ) y **Trazas** (DÓNDE se atoró la petición). | Grafana `:3000` |
+| **`SLO` y Error Budget** | Meta medible de disponibilidad (ej. `99.9%` = **`43.2 min/mes`** de margen de fallo) que decide si puedes desplegar o debes estabilizar. | `30*24*60*0.001` |

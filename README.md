@@ -1,7 +1,7 @@
 # Curso Completo Docker & Kubernetes (De Cero a Instructor)
 
 > **Página Interactiva en Vivo:** **[https://gaelromero28.github.io/curso-docker-k8s/](https://gaelromero28.github.io/curso-docker-k8s/)** *(se actualiza automáticamente en cada `push` a `main`)*.  
-> **Empieza aquí:** Este repositorio reúne todo el curso (**Bloque 1: Docker `S1–S3`** + **Bloque 2: Kubernetes `S4–S7` completo**) unificado, sin saltos y con kit ejecutable en `practicas/`, ideal para **estudiar desde cero** y **proyectar en clase**.
+> **Empieza aquí:** Este repositorio reúne todo el curso (**Bloque 1: Docker `S1–S3`** + **Bloque 2: Kubernetes `S4–S8` completo**) unificado, sin saltos y con kit ejecutable en `practicas/`, ideal para **estudiar desde cero** y **proyectar en clase**.
 
 ---
 
@@ -32,10 +32,10 @@ kubectl apply -f 01-deployment-service.yaml
 
 1. **[`CURSO-VISUAL-INTERACTIVO.html`](./CURSO-VISUAL-INTERACTIVO.html)** (publicado en **[GitHub Pages](https://gaelromero28.github.io/curso-docker-k8s/)** y 100% funcional offline):
    - **🐳 Bloque 1 (Docker):** Simulador animado de `docker run` y ciclo de vida, Inspector de `Dockerfile` multi-stage + simulador de caché de capas, topología interactiva de redes/volúmenes/`Compose`, y Quiz Docker.
-   - **☸️ Bloque 2 (Kubernetes):** Mapa de las 14 herramientas, película animada paso a paso de `kubectl apply`, traductor Docker → K8s e Inspector YAML, Workloads + gobernanza S5 (`requests/limits/Quota/LimitRange`) + errores reales en 3 capas, laboratorio S6 (`ConfigMap`, `Secret`, `kubeseal`, rotación), simulador S7 (**Rollbacks, Blue-Green, Canary 90/10, Ingress + MetalLB y PVC/Longhorn**), calculadora Cloud/On-Premise HA 3×3 y Quiz K8s de 12 preguntas.
-   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 10 infografías y lector integrado de guías y código.
+   - **☸️ Bloque 2 (Kubernetes):** Mapa de las 14 herramientas, película animada paso a paso de `kubectl apply`, traductor Docker → K8s e Inspector YAML, Workloads + gobernanza S5 (`requests/limits/Quota/LimitRange`) + errores reales en 3 capas, laboratorio S6 (`ConfigMap`, `Secret`, `kubeseal`, rotación), simulador S7 (**Rollbacks, Blue-Green, Canary 90/10, Ingress + MetalLB y PVC/Longhorn**), módulo S8 (**Probes rotos/sanos, HPA/VPA/KEDA, 3 Señales Prometheus+Loki+Tempo y calculadora SLO**), calculadora Cloud/On-Premise HA 3×3 y Quiz K8s de 14 preguntas.
+   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 11 infografías y lector integrado de guías y código.
 
-2. **10 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
+2. **11 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
    - Docker:
      - [`05-docker-engine-y-ciclo-vida.jpg`](./assets/05-docker-engine-y-ciclo-vida.jpg)
      - [`06-dockerfile-multistage-y-seguridad.jpg`](./assets/06-dockerfile-multistage-y-seguridad.jpg)
@@ -48,6 +48,7 @@ kubectl apply -f 01-deployment-service.yaml
      - [`08-pruebas-vs-onpremise-vs-cloud.jpg`](./assets/08-pruebas-vs-onpremise-vs-cloud.jpg)
      - [`09-sesion-6-config-secrets-kubeseal.jpg`](./assets/09-sesion-6-config-secrets-kubeseal.jpg)
      - [`10-sesion-7-rollbacks-ingress-storage.jpg`](./assets/10-sesion-7-rollbacks-ingress-storage.jpg)
+     - [`11-sesion-8-probes-autoescalado-observabilidad.jpg`](./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg)
 
 ---
 
@@ -63,7 +64,7 @@ kubectl apply -f 01-deployment-service.yaml
 3. **[`DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase completo para las Lecciones 0 a 8 (qué decir en voz alta, qué dibujar, demos con salida esperada y retos sin plantilla).
 4. **[`DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md`](./DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md)** — Código fuente listo y comentado (`app.py`, `requirements.txt`, `.dockerignore`, `Dockerfile.basico`, `Dockerfile.antipatron`, `Dockerfile.seguro`, `compose.basico.yaml`, `compose.endurecido.yaml`).
 
-### Bloque 2 — Kubernetes (`S4–S7`)
+### Bloque 2 — Kubernetes (`S4–S8`)
 1. **[`K8S-01-CONTEXTO-Y-HERRAMIENTAS.md`](./K8S-01-CONTEXTO-Y-HERRAMIENTAS.md)** — Separa las 14+ herramientas en 3 cubetas (qué importa hoy vs qué es para después, incluyendo `floci`, `metallb`, `ingress`, `helm`, `kubeseal`) y desarma `scripts/sandbox_floci.sh` línea por línea.
 2. **[`K8S-02-DE-CERO-A-DOMINAR-S4-S5.md`](./K8S-02-DE-CERO-A-DOMINAR-S4-S5.md)** — Reconstrucción en orden lógico de todo `S4` y `S5`: puente Compose→K8s, película en 8 pasos de `kubectl apply`, misterios de `Static Pods` y `kube-scheduler`, `jsonpath` sin miedo, diagnóstico en 3 capas, `ResourceQuota`/`LimitRange`, la trampa de `nginx` vs `PSS restricted`, `PDB`, Workloads y prueba de fuego.
 3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 20 (`S4–S7`) y acordeón de emergencias en vivo.
@@ -71,6 +72,7 @@ kubectl apply -f 01-deployment-service.yaml
 5. **[`K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md)** — Por qué `minikube` no va a producción, cómo cobra la nube (`AWS EKS`, `Azure AKS`, `GKE`) por Control Plane vs Workers, On-Premise (`kubeadm`), y cómo los `Namespaces` ahorran dinero.
 6. **[`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md)** — **Sesión 6 real:** `ConfigMap`, `Secret` (`base64` ≠ cifrado), `env` vs archivo (`0444` en `tmpfs`), `kubeseal`, rotación con `rollout restart`, y los tropiezos reales resueltos en clase.
 7. **[`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md)** — **Sesión 7 al 100%:** `Rollbacks` (`v2` rota → `rollout undo`), **Blue-Green** (`10-blue-green.yaml`) y **Canary** (`11-canary.yaml`) explicados a detalle, `ClusterIP` → `MetalLB` → `Ingress + TLS`, almacenamiento `StorageClass → PV → PVC / Longhorn` y `NetworkPolicies`.
+8. **[`K8S-08-GUIA-PREVIA-SESION-8.md`](./K8S-08-GUIA-PREVIA-SESION-8.md)** — **Sesión 8 (Clase de hoy):** Probes rotos vs sanos (`12-probes-hpa.yaml`), Autoescalado (`HPA` CPU/p95 vs `VPA` vs `KEDA`), Observabilidad en 3 Señales (`Prometheus + ServiceMonitor`, `Loki`, `Tempo` + PromQL), Diagnóstico de incidentes y cálculo de **`SLO` / Error Budget**.
 
 ---
 

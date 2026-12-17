@@ -1,0 +1,106 @@
+# Ejemplo ejecutable de Sesion 8: Probes sanos + Requests obligatorios + HorizontalPodAutoscaler (HPA)
+# 100% compatible con PSS restricted y ResourceQuota en demo-dev.
+#
+# Experimento didactico (opcional para clase):
+#   Si quieres ver el error clasico de S8 en vivo, cambia livenessProbe.httpGet.path a "/no-existe-404"
+#   y observa en `kubectl get pods -w` como kubelet mata una app sana y cae en CrashLoopBackOff.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-api-s8
+  namespace: demo-dev
+  labels:
+    app: demo-api-s8
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-api-s8
+  template:
+    metadata:
+      labels:
+        app: demo-api-s8
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: nginxinc/nginx-unprivileged:1.27-alpine
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          # CLAVE PARA HPA: sin "requests.cpu" el HPA no tiene porcentaje base y muestra <unknown>
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          # 1. Da margen al arranque lento sin que liveness lo reinicie antes de tiempo
+          startupProbe:
+            httpGet:
+              path: /
+              port: 8080
+            failureThreshold: 12
+            periodSeconds: 5
+          # 2. ¿Proceso vivo? Si falla repetidamente -> kubelet reinicia el contenedor
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          # 3. ¿Listo para trafico? Si falla -> sale del Service sin reiniciar el Pod
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-api-s8
+  namespace: demo-dev
+  labels:
+    app: demo-api-s8
+spec:
+  type: ClusterIP
+  selector:
+    app: demo-api-s8
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: demo-api-s8-hpa
+  namespace: demo-dev
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: demo-api-s8
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          # Cuando el promedio supere 60% de los 50m pedidos (30m), HPA añade Pods
+          averageUtilization: 60

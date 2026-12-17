@@ -345,7 +345,7 @@
         <h1><span>🚀</span> Curso Completo: Docker & Kubernetes (Estudio y Clase)</h1>
         <div class="block-switcher">
           <button class="block-btn active" id="blk-docker" onclick="switchBlock('docker')">🐳 Bloque 1: Docker (S1–S3)</button>
-          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S7)</button>
+          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S8)</button>
           <button class="block-btn media" id="blk-media" onclick="switchBlock('media')">🖼️ Láminas y Guías</button>
         </div>
       </div>
@@ -366,8 +366,9 @@
         <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads, Cuotas S5 y Errores</button>
         <button class="tab-btn" onclick="openTab('s6', this)">5. Config, Secrets y kubeseal (S6)</button>
         <button class="tab-btn" onclick="openTab('s7', this)">6. Rollbacks, Blue-Green, Canary y S7</button>
-        <button class="tab-btn" onclick="openTab('prod', this)">7. Pruebas vs Prod (HA 3x3 y Red)</button>
-        <button class="tab-btn" onclick="openTab('quiz', this)">8. Quiz K8s (12 Preguntas)</button>
+        <button class="tab-btn" onclick="openTab('s8', this)">7. Probes, Escalado y Observabilidad (S8)</button>
+        <button class="tab-btn" onclick="openTab('prod', this)">8. Pruebas vs Prod (HA 3x3 y Red)</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">9. Quiz K8s (14 Preguntas)</button>
       </div>
 
       <!-- TABS MEDIA & KIT -->
@@ -811,10 +812,75 @@
       </div>
     </section>
 
+    <section id="tab-s8" class="panel">
+      <div class="section-lead">
+        <strong>Sesión 8 Interactiva (Clase de Hoy):</strong> Aprende por qué un <code>livenessProbe</code> mal apuntado provoca <code>CrashLoopBackOff</code> en apps sanas, distingue <strong>HPA vs VPA vs KEDA</strong>, caza incidentes con <strong>Las 3 Señales (Prometheus + Loki + Tempo)</strong> y calcula tu <strong>SLO &amp; Error Budget</strong>.
+      </div>
+
+      <div class="split-2">
+        <div class="box">
+          <h3>🩺 1. Probes: El Crimen (404) vs Los 3 Probes Sanos</h3>
+          <div id="s8-probe-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS8Probe('broken', this)">💀 Crimen: liveness a /404</button>
+            <button class="pill-btn" onclick="simS8Probe('healthy', this)">✅ Sano: startup + liveness + readiness</button>
+            <button class="pill-btn" onclick="simS8Probe('db', this)">💤 BD lenta: readiness sin matar Pod</button>
+          </div>
+          <div id="s8-probe-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s8-probe-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="box">
+          <h3>📈 2. Autoescalado: HPA vs VPA vs KEDA</h3>
+          <div id="s8-scale-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS8Scale('hpa', this)">📊 HPA (CPU y p95)</button>
+            <button class="pill-btn" onclick="simS8Scale('vpa', this)">📏 VPA (Off vs Auto)</button>
+            <button class="pill-btn" onclick="simS8Scale('keda', this)">⚡ KEDA (Eventos / a 0)</button>
+            <button class="pill-btn" onclick="simS8Scale('rule', this)">⛔ Regla de Oro</button>
+          </div>
+          <div id="s8-scale-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s8-scale-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="split-2" style="margin-top:18px;">
+        <div class="box">
+          <h3>🔭 3. Observabilidad: Las 3 Señales ante un Incidente</h3>
+          <div id="s8-sig-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS8Signal('prom', this)">1️⃣ Métricas (Prometheus)</button>
+            <button class="pill-btn" onclick="simS8Signal('loki', this)">2️⃣ Logs (Loki)</button>
+            <button class="pill-btn" onclick="simS8Signal('tempo', this)">3️⃣ Trazas (Tempo)</button>
+          </div>
+          <div id="s8-sig-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s8-sig-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="box">
+          <h3>🧮 4. Calculadora de SLO y Presupuesto de Error</h3>
+          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">¿Conviene desplegar cambios nuevos un viernes? Calcula tu presupuesto mensual (30 días = 43,200 min):</p>
+          <div style="display:grid; gap:10px; margin-bottom:12px;">
+            <label style="font-size:0.85rem; color:var(--muted);">
+              Objetivo SLO mensual:
+              <select id="slo-target" onchange="calcSlo()" style="width:100%; margin-top:4px; padding:8px; background:#090f1d; color:#fff; border:1px solid var(--border); border-radius:8px;">
+                <option value="0.01">99.0% (1% margen → 432 min/mes)</option>
+                <option value="0.005">99.5% (0.5% margen → 216 min/mes)</option>
+                <option value="0.001" selected>99.9% (0.1% margen → 43.2 min/mes)</option>
+                <option value="0.0005">99.95% (0.05% margen → 21.6 min/mes)</option>
+              </select>
+            </label>
+            <label style="font-size:0.85rem; color:var(--muted);">
+              Minutos de caída/errores consumidos este mes: <strong id="slo-used-lbl" style="color:var(--cyan);">12</strong> min
+              <input id="slo-used" type="range" min="0" max="60" value="12" oninput="calcSlo()" style="width:100%; margin-top:4px;" />
+            </label>
+          </div>
+          <div id="slo-result"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-quiz" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span><strong>Prueba de Fuego K8s:</strong> 12 preguntas reales (<code>S4–S7</code>). Si sacas 10/12 o más, ya tienes el dominio para explicarlo.</span>
-        <span id="quiz-score" class="badge-top">Puntaje: 0 / 12</span>
+        <span><strong>Prueba de Fuego K8s:</strong> 14 preguntas reales (<code>S4–S8</code>). Si sacas 12/14 o más, ya tienes el dominio para explicarlo.</span>
+        <span id="quiz-score" class="badge-top">Puntaje: 0 / 14</span>
       </div>
       <div id="quiz-container" style="display:grid; gap:16px;"></div>
     </section>
@@ -903,12 +969,12 @@
     <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
     <section id="tab-gal" class="panel">
       <div class="section-lead">
-        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 10 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
+        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 11 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (10)</button>
+        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (11)</button>
         <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Docker (3)</button>
-        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (7)</button>
+        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (8)</button>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
@@ -1607,7 +1673,13 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
         ans: 0, exp: "Blue-Green conmuta instantáneamente moviendo el selector (color: blue -> green) pero exige el doble de recursos temporalmente. Canary reparte tráfico real gradualmente sin afectar al 100% si hay errores." },
       { q: "12. Aplicaste ResourceQuota y PSS enforce=restricted en un namespace, pero 'quota' sigue marcando requests: 0 y al borrar los Pods viejos el ReplicaSet quedó en CURRENT: 0. ¿Por qué?",
         opts: ["Porque las políticas nuevas NO son retroactivas: no matan Pods viejos, y al intentar recrearlos el ReplicaSet fue bloqueado (FailedCreate) por faltarle los 4 candados de PSS restricted", "Porque minikube borra el Deployment cada 5 minutos", "Porque LimitRange prohíbe tener más de 1 Pod por namespace"],
-        ans: 0, exp: "Las cuotas y PSS aplican solo a Pods nuevos al crearse. Inspecciona 'kubectl describe rs' para ver qué campo de PSS restricted falta (runAsNonRoot, seccompProfile, allowPrivilegeEscalation: false, drop ALL)." }
+        ans: 0, exp: "Las cuotas y PSS aplican solo a Pods nuevos al crearse. Inspecciona 'kubectl describe rs' para ver qué campo de PSS restricted falta (runAsNonRoot, seccompProfile, allowPrivilegeEscalation: false, drop ALL)." },
+      { q: "13. Tu app tarda 40 s en arrancar y depende de una BD. ¿Qué configuración es correcta, y qué pasa si mezclas HPA-CPU con VPA-CPU en modo Auto?",
+        opts: ["startupProbe para arranque, liveness en /healthz (sin BD) y readiness en /readyz (con BD); nunca mezcles HPA-CPU con VPA-CPU Auto porque pelean por la misma métrica (usa VPA en Off)", "Poner /readyz dentro de livenessProbe para que reinicie la API cuando parpadee la BD", "HPA escala sin necesidad de requests y combina perfecto con VPA en Auto"],
+        ans: 0, exp: "Si liveness falla cuando cae la BD, reinicia en bucle tu API sana. Para escalar, usa VPA en modo Off solo como recomendador junto a HPA." },
+      { q: "14. Ante un incidente de lentitud con SLO mensual de 99.9% (43.2 min de error budget), ¿en qué orden usas las 3 señales y qué decides si ya gastaste los 43.2 min?",
+        opts: ["Métricas (Prometheus: QUÉ y a qué hora) -> Logs (Loki: POR QUÉ) -> Trazas (Tempo: DÓNDE); si el Error Budget llegó a 0 congelas despliegues riesgosos y estabilizas", "Solo miras kubectl get nodes y despliegas cambios urgentes un viernes", "Usas Tempo para ver cuánta RAM queda en etcd"],
+        ans: 0, exp: "Las 3 señales se complementan (QUÉ/CUÁNDO, POR QUÉ y DÓNDE). Cuando agotas tus 43.2 minutos mensuales al 99.9%, priorizas confiabilidad sobre nuevas entregas." }
     ];
 
     let quizAnswered = new Array(quizData.length).fill(null);
@@ -1656,7 +1728,9 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { cat: "k8s", src: "./assets/09-sesion-6-config-secrets-kubeseal.jpg", title: "K8s 06 — Sesión 6: ConfigMaps, Secrets, kubeseal y Rotación",
         desc: "Muestra Base64 ≠ cifrado, env vs volumen 0444 en RAM (tmpfs), SealedSecrets y rollout restart." },
       { cat: "k8s", src: "./assets/10-sesion-7-rollbacks-ingress-storage.jpg", title: "K8s 07 — Sesión 7: Rollbacks, Ingress, Storage y NetworkPolicy",
-        desc: "Adelanto visual del cierre de Bloque 2 (S7): tráfico HTTPS, Rollbacks, discos Longhorn y firewall interno." }
+        desc: "Cierre S7: tráfico HTTPS, Rollbacks, Blue-Green, Canary, discos Longhorn y firewall interno." },
+      { cat: "k8s", src: "./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg", title: "K8s 08 — Sesión 8: Probes, HPA/VPA/KEDA, 3 Señales y SLO",
+        desc: "Lámina completa S8: startup/liveness/readiness, HPA vs VPA vs KEDA, Prometheus+Loki+Tempo y Error Budget 43.2 min." }
     ];
     let currentGallery = galleryData;
     let lbIndex = 0;
@@ -1718,6 +1792,7 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { tag: "K8S", cls: "tag-ext", path: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Costos y arquitectura: minikube vs On-Premise vs EKS/AKS/GKE." },
       { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Sesión 6 real: ConfigMap, Secret (base64), env vs 0444, kubeseal y tropiezos de clase." },
       { tag: "K8S", cls: "tag-core", path: "K8S-07-GUIA-PREVIA-SESION-7.md", desc: "Sesión 7 completa: Rollbacks, Blue-Green, Canary, Ingress + TLS, Longhorn (PV/PVC) y NetworkPolicy." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-08-GUIA-PREVIA-SESION-8.md", desc: "Sesión 8 (Hoy): Probes rotos vs sanos, HPA/VPA/KEDA, Prometheus+Loki+Tempo y SLO." },
       { tag: "EXTRA", cls: "tag-future", path: "S1-S3-DOCKER-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Docker)." },
       { tag: "EXTRA", cls: "tag-future", path: "S4-S5-KUBERNETES-PULIDO-ALUMNO.md", desc: "Resumen compacto para alumnos (Kubernetes)." },
       { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original." },
@@ -1734,7 +1809,8 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/08-pvc-y-config-montado.yaml", desc: "PVC + ConfigMap (env) + Secret (volumen) bajo PSS restricted (S7)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/09-s6-env-y-volumen.yaml", desc: "ConfigMap en envFrom + Secret montado en /etc/secrets con permisos 0444 (S6)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/10-blue-green.yaml", desc: "Blue-Green completo (blue-v1 + green-v2 + Service conmutable) bajo PSS restricted (S7)." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/11-canary.yaml", desc: "Canary (stable-v1 + canary-v2 + Service único por etiquetas) bajo PSS restricted (S7)." }
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/11-canary.yaml", desc: "Canary (stable-v1 + canary-v2 + Service único por etiquetas) bajo PSS restricted (S7)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/12-probes-hpa.yaml", desc: "Deployment con 3 Probes + requests + HPA autoscaling/v2 bajo PSS restricted (S8)." }
     ];
 
     let activeDocCat = 'all';
@@ -2484,6 +2560,136 @@ ${can > 0 ? `<span class="term-cmd">  ${String(can).padStart(2,' ')} canary-v2</
       }
     }
     simPvc(0);
+
+    // ==================== TAB S8: PROBES, AUTOESCALADO, 3 SENALES Y SLO ====================
+    const s8ProbeData = {
+      broken: {
+        exp: `<strong style="color:var(--rose);">💀 El crimen (livenessProbe apuntando a ruta 404):</strong> Tu API está sana por dentro, pero como <code>livenessProbe</code> pregunta en <code>/healthz-que-no-existe</code>, <code>kubelet</code> cree que murió, la reinicia una y otra vez y cae en <code>CrashLoopBackOff</code>.`,
+        term: `<span class="term-cmd">$ kubectl describe pod demo-api-s8-7f9... -n demo-dev | grep -A3 Liveness</span>
+Warning  Unhealthy  12s (x3)  kubelet  <span class="term-err">Liveness probe failed: HTTP probe failed with statuscode: 404</span>
+Normal   Killing    12s       kubelet  Container failed liveness probe, will be restarted
+
+<span class="term-cmd">$ kubectl get deploy -n demo-dev -o jsonpath='{.items[*].spec.template.spec.containers[*].livenessProbe}'</span>`
+      },
+      healthy: {
+        exp: `<strong style="color:var(--emerald);">✅ Regla sana (3 Probes con papeles separados):</strong> <code>startupProbe</code> da tiempo al arranque lento sin matar; <code>livenessProbe</code> (<code>/healthz</code>) solo reinicia si el proceso se trabó; <code>readinessProbe</code> (<code>/readyz</code>) controla si recibe tráfico del <code>Service</code>.`,
+        term: `<span class="term-cmd">$ kubectl apply -f practicas/02-kubernetes/12-probes-hpa.yaml</span>
+<span class="term-cmd">$ kubectl get pods -n demo-dev -l app=demo-api-s8</span>
+NAME                           READY   STATUS    RESTARTS   AGE
+demo-api-s8-59d8...            <span class="term-ok">1/1     Running   0</span>          45s`
+      },
+      db: {
+        exp: `<strong style="color:var(--amber);">💤 Si la Base de Datos parpadea:</strong> Pon la verificación de BD en <strong><code>readinessProbe</code> (/readyz)</strong>, <strong>NUNCA</strong> en <code>livenessProbe</code>. Si la BD falla 10 s, Kubernetes saca temporalmente el Pod del <code>Service</code> sin reiniciarlo en bucle.`,
+        term: `<span class="term-cmd">$ kubectl get pods -n demo-dev</span>
+demo-api-s8-59d8...   <span class="term-cmd">0/1   Running   0</span>   &lt;-- RESTARTS sigue en 0 (no cayó en CrashLoopBackOff!)
+<span class="term-ok"># En cuanto la BD se recupera, vuelve solo a 1/1 Ready y entra al Service.</span>`
+      }
+    };
+    function simS8Probe(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s8-probe-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s8-probe-exp').innerHTML = s8ProbeData[k].exp;
+      document.getElementById('s8-probe-term').innerHTML = s8ProbeData[k].term;
+    }
+    simS8Probe('broken');
+
+    const s8ScaleData = {
+      hpa: {
+        exp: `<strong style="color:var(--cyan);">📊 HPA (Horizontal Pod Autoscaler):</strong> Añade o quita <strong>réplicas (Pods)</strong> según uso de CPU/RAM (<code>metrics-server</code>) o <strong>métrica custom</strong> como latencia <strong>p95 &gt; 200 ms</strong> (vía Prometheus Adapter). Cooldown de bajada ~5 min.`,
+        term: `<span class="term-cmd">$ kubectl get hpa -n demo-dev</span>
+NAME              REFERENCE                TARGETS     MINPODS   MAXPODS   REPLICAS
+demo-api-s8-hpa   Deployment/demo-api-s8   <span class="term-ok">82%/60%</span>     1         5         <span class="term-ok">3</span>
+<span class="term-cmd"># ¡OJO! Si el Pod no tiene resources.requests.cpu, HPA muestra &lt;unknown&gt; y NO escala.</span>`
+      },
+      vpa: {
+        exp: `<strong style="color:var(--amber);">📏 VPA (Vertical Pod Autoscaler):</strong> Analiza el consumo real histórico y calcula el tamaño óptimo (<code>lowerBound</code> / <code>target</code> / <code>upperBound</code>) de CPU y RAM. En modo <strong><code>Off</code></strong> solo recomienda; en <code>Auto</code> recrea Pods.`,
+        term: `<span class="term-cmd">$ kubectl describe vpa mi-vpa -n demo-dev | grep -A6 Recommendation</span>
+Recommendation:
+  Container Recommendations:
+    Lower Bound:  cpu 25m, memory 48Mi
+    <span class="term-ok">Target:       cpu 65m, memory 96Mi</span>   &lt;-- ¡Tus requests reales basados en datos!
+    Upper Bound:  cpu 180m, memory 220Mi`
+      },
+      keda: {
+        exp: `<strong style="color:var(--emerald);">⚡ KEDA (<code>ScaledObject</code> por eventos externos):</strong> Escala según tamaño de colas (RabbitMQ, Kafka, SQS) o alertas/consultas de <strong>Prometheus</strong>, y sí puede apagar hasta <strong><code>0</code> réplicas (Scale-to-Zero)</strong> tras su <code>cooldownPeriod</code> (ej. 120 s).`,
+        term: `<span class="term-cmd">$ kubectl get scaledobject -n demo-dev</span>
+NAME              SCALETARGETKIND   MIN   MAX   TRIGGERS     READY
+api-keda-p95      apps/v1.Deploy    <span class="term-ok">0</span>     6     prometheus   True`
+      },
+      rule: {
+        exp: `<strong style="color:var(--rose);">⛔ Regla de Oro (Qué NO combinar):</strong> <strong>JAMÁS uses <code>VPA-CPU</code> en modo <code>Auto</code> junto con <code>HPA-CPU</code></strong> en el mismo Deployment: uno agranda el Pod mientras el otro añade réplicas y pelean en bucle. Usa <strong><code>VPA (Off)</code> como recomendador + <code>HPA</code> (CPU o p95) / KEDA</strong>.`,
+        term: `<span class="term-ok">✅ Combinación segura en producción:</span>
+VPA (updateMode: Off)    -> Te dice qué requests poner cada mes
++ HPA (CPU / p95 custom) -> Escala réplicas ante picos de tráfico
++ KEDA (ScaledObject)    -> Para workers de colas que pueden dormir en 0 Pods`
+      }
+    };
+    function simS8Scale(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s8-scale-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s8-scale-exp').innerHTML = s8ScaleData[k].exp;
+      document.getElementById('s8-scale-term').innerHTML = s8ScaleData[k].term;
+    }
+    simS8Scale('hpa');
+
+    const s8SigData = {
+      prom: {
+        exp: `<strong style="color:var(--cyan);">1️⃣ Métricas (Prometheus + ServiceMonitor + Grafana):</strong> Responde <strong>QUÉ pasa y a QUÉ HORA</strong>. Tu API expone <code>/metrics</code> y el <code>ServiceMonitor</code> (con la etiqueta <code>release</code> del stack) le dice a Prometheus que la raspe.`,
+        term: `<span class="term-cmd"># Peticiones por ruta y latencia p95 en PromQL:</span>
+sum(rate(http_requests_total[5m])) by (handler)
+histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))
+<span class="term-err">14:22 -> pico de errores 5xx y p95 sube de 80ms a 3,400ms!</span>`
+      },
+      loki: {
+        exp: `<strong style="color:var(--amber);">2️⃣ Logs (Loki en Grafana Explore):</strong> Responde <strong>POR QUÉ falló</strong> justo en ese minuto 14:22 usando etiquetas estilo PromQL sin una base de datos pesada de texto.`,
+        term: `<span class="term-cmd"># Consulta en Grafana -> Explore -> Loki:</span>
+{namespace="demo-dev", app="demo-api"} |= "ERROR"
+<span class="term-err">14:22:08 level=error msg="psycopg2.OperationalError: connection timeout to demo-db:5432"</span>`
+      },
+      tempo: {
+        exp: `<strong style="color:var(--purple);">3️⃣ Trazas (Tempo / OTLP):</strong> Responde <strong>DÓNDE se atoró</strong> una petición individual al cruzar microservicios (ej. Gateway → API → Auth → Postgres).`,
+        term: `<span class="term-cmd"># Traza más lenta en Grafana -> Explore -> Tempo (trace_id=9f8e1a):</span>
+├─ GET /api/unidades  [3,420 ms]
+│  ├─ verify-jwt      [   12 ms]  <span class="term-ok">OK</span>
+│  └─ SQL SELECT ...  [<span class="term-err">3,395 ms</span>]  <span class="term-err">&lt;-- ¡El cuello de botella exacto!</span>`
+      }
+    };
+    function simS8Signal(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s8-sig-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s8-sig-exp').innerHTML = s8SigData[k].exp;
+      document.getElementById('s8-sig-term').innerHTML = s8SigData[k].term;
+    }
+    simS8Signal('prom');
+
+    function calcSlo() {
+      const errFrac = parseFloat(document.getElementById('slo-target').value);
+      const used = parseFloat(document.getElementById('slo-used').value);
+      document.getElementById('slo-used-lbl').textContent = used;
+      const totalMin = +(43200 * errFrac).toFixed(1);
+      const rem = +(totalMin - used).toFixed(1);
+      const sloPct = ((1 - errFrac) * 100).toFixed(2).replace(/\.00$/, '.0');
+      const ok = rem > 0;
+      document.getElementById('slo-result').innerHTML = `
+        <div class="explain-card" style="margin-top:0; border-color:${ok ? 'var(--emerald)' : 'var(--rose)'};">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span>Presupuesto total (<strong>SLO ${sloPct}%</strong>): <strong>${totalMin} min/mes</strong></span>
+            <span style="color:${ok ? 'var(--emerald)' : 'var(--rose)'}; font-weight:800;">Restante: ${rem} min</span>
+          </div>
+          <div style="margin-top:10px; font-size:0.86rem;">
+            ${ok
+              ? '✅ <strong>Decisión SRE:</strong> Aún tienes presupuesto de error. Puedes publicar cambios nuevos usando <strong>Blue-Green o Canary</strong> con monitoreo.'
+              : '🚨 <strong>Decisión SRE:</strong> Quemaste el Error Budget del mes (<strong>0 min disponibles</strong>). <strong>Congela despliegues riesgosos</strong> (ni se te ocurra publicar un viernes tarde) y dedica el sprint a estabilizar.'}
+          </div>
+        </div>`;
+    }
+    calcSlo();
   </script>
 </body>
 </html>

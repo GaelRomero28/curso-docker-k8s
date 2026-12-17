@@ -408,6 +408,18 @@ kubectl rollout undo deployment/demo-api -n demo-dev
 
 ---
 
+### Lección 21 (S8) — Probes Sanos, Autoescalado (`HPA` / `VPA` / `KEDA`), 3 Señales y `SLO`
+
+#### 🎯 Idea clave en 15 segundos
+> "Un **`livenessProbe`** mal apuntado tumba apps sanas; **`HPA` escala réplicas, `VPA` recomienda `requests`, `KEDA` escala por eventos hasta 0**, y **Prometheus + Loki + Tempo** responden QUÉ pasó, DÓNDE y POR QUÉ."
+
+#### 🗣️ Qué explicar
+1. **`startup` vs `liveness` vs `readiness`:** Si falla `liveness`, `kubelet` **reinicia** el contenedor (nunca lo apuntes a una BD ni a rutas `404`!). Si falla `readiness`, solo sale del `Service`.
+2. **Regla de oro `HPA` vs `VPA` vs `KEDA`:** `HPA` necesita `resources.requests` para calcular `%` (y puede usar métricas custom `p95 > 200ms` con Prometheus Adapter). Usa **`VPA` en modo `Off`** para obtener `requests` reales; **jamás combines `VPA-CPU Auto` con `HPA-CPU`**. **`KEDA`** (`ScaledObject`) escala por eventos/Prometheus y baja a `0` réplicas.
+3. **Las 3 Señales + `SLO 99.9%`:** Métricas (`Prometheus` + `ServiceMonitor`), Logs (`Loki`), Trazas (`Tempo`). Al `99.9%`, en `30` días tienes **`43.2 min/mes`** de Error Budget para decidir si despliegas o estabilizas.
+
+---
+
 ## Pacing Sugerido por Sesión de 3 Horas (Para Impartir)
 
 | Tramo | Duración | Qué haces en clase |

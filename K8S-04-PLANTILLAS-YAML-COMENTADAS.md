@@ -399,3 +399,10 @@ Ambas plantillas viven en `practicas/02-kubernetes/` y cumplen con los **4 canda
   kubectl patch svc demo-bg -n demo-dev -p '{"spec":{"selector":{"color":"green"}}}'
   ```
 - **[`11-canary.yaml`](./practicas/02-kubernetes/11-canary.yaml):** Levanta `demo-canary-stable` (4 réplicas por defecto para respetar la cuota de `15` Pods en `demo-dev`, escalable a `9` para 90/10 exacto) y `demo-canary-canary` (1 réplica). El `Service` `demo-canary` filtra **solo por `app: demo-canary`** (sin `track`), repartiendo tráfico de forma proporcional entre ambos Deployments.
+
+---
+
+## 9. `12-probes-hpa.yaml` (Probes separados + Autoescalado HPA en S8)
+
+Plantilla de la **Sesión 8** con los 3 Probes (`startupProbe`, `livenessProbe`, `readinessProbe`) bien configurados y un `HorizontalPodAutoscaler` (`autoscaling/v2`) listo para probar escalado horizontal por CPU:
+- **[`12-probes-hpa.yaml`](./practicas/02-kubernetes/12-probes-hpa.yaml):** Incluye `resources.requests.cpu: 50m` obligatorios para que `HPA` calcule porcentaje (`averageUtilization: 60`) y escala de `1` a `5` réplicas (compatible con `PSS restricted` en `demo-dev`).
