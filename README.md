@@ -33,9 +33,9 @@ kubectl apply -f 01-deployment-service.yaml
 1. **[`CURSO-VISUAL-INTERACTIVO.html`](./CURSO-VISUAL-INTERACTIVO.html)** (publicado en **[GitHub Pages](https://gaelromero28.github.io/curso-docker-k8s/)** y 100% funcional offline):
    - **🐳 Bloque 1 (Docker):** Simulador animado de `docker run` y ciclo de vida, Inspector de `Dockerfile` multi-stage + simulador de caché de capas, topología interactiva de redes/volúmenes/`Compose`, y Quiz Docker.
    - **☸️ Bloque 2 (Kubernetes):** Mapa de las 14 herramientas, película animada paso a paso de `kubectl apply`, traductor Docker → K8s e Inspector YAML, Workloads + gobernanza S5 (`requests/limits/Quota/LimitRange`) + errores reales en 3 capas, laboratorio S6 (`ConfigMap`, `Secret`, `kubeseal`, rotación), simulador S7 (**Rollbacks, Blue-Green, Canary 90/10, Ingress + MetalLB y PVC/Longhorn**), módulo S8 (**Probes rotos/sanos, HPA/VPA/KEDA, 3 Señales Prometheus+Loki+Tempo y calculadora SLO**), calculadora Cloud/On-Premise HA 3×3 y Quiz K8s de 14 preguntas.
-   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 11 infografías y lector integrado de guías y código.
+   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 13 infografías y lector integrado de guías y código.
 
-2. **11 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
+2. **13 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
    - Docker:
      - [`05-docker-engine-y-ciclo-vida.jpg`](./assets/05-docker-engine-y-ciclo-vida.jpg)
      - [`06-dockerfile-multistage-y-seguridad.jpg`](./assets/06-dockerfile-multistage-y-seguridad.jpg)
@@ -49,6 +49,8 @@ kubectl apply -f 01-deployment-service.yaml
      - [`09-sesion-6-config-secrets-kubeseal.jpg`](./assets/09-sesion-6-config-secrets-kubeseal.jpg)
      - [`10-sesion-7-rollbacks-ingress-storage.jpg`](./assets/10-sesion-7-rollbacks-ingress-storage.jpg)
      - [`11-sesion-8-probes-autoescalado-observabilidad.jpg`](./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg)
+     - [`12-gobernanza-s5-requests-limits-quota-pss.jpg`](./assets/12-gobernanza-s5-requests-limits-quota-pss.jpg)
+     - [`13-onpremise-ha-3x3-y-red-multihost.jpg`](./assets/13-onpremise-ha-3x3-y-red-multihost.jpg)
 
 ---
 

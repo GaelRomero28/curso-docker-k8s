@@ -7,6 +7,8 @@
 
 ## S6 Pulido — Separar Código de Configuración y Secretos
 
+![Sesión 6: ConfigMaps, Secrets, kubeseal y Rotación](./assets/09-sesion-6-config-secrets-kubeseal.jpg)
+
 ### 1. Analogía rápida: El Restaurante y la Caja Fuerte
 - Tu **imagen Docker** (`mi-api:1.0.0`) debe ser **la misma** en Desarrollo, QA y Producción.
 - Lo que cambia entre entornos (`DB_HOST`, `LOG_LEVEL`, contraseñas) va **afuera**:
@@ -49,6 +51,8 @@ kubectl rollout restart deploy/demo-s6-app -n demo-dev
 
 ## S7 Pulido — Despliegues Sin Caídas, Tráfico HTTP/S y Discos Persistentes
 
+![Sesión 7: Blue-Green, Canary, Ingress + TLS y Storage](./assets/10-sesion-7-rollbacks-ingress-storage.jpg)
+
 ### 1. Las 3 Formas de Actualizar una App (`RollingUpdate`, `Blue-Green`, `Canary`)
 
 ```mermaid
@@ -78,6 +82,8 @@ flowchart LR
 ---
 
 ## S8 Pulido — Probes, Autoescalado (`HPA`/`VPA`/`KEDA`) y Observabilidad
+
+![Sesión 8: Probes, Autoescalado y Observabilidad](./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg)
 
 ### 1. Los 3 Probes: No Mates Apps Sanas
 1. **`startupProbe`:** *"Estoy arrancando lento, todavía no me vigiles con `liveness`."*

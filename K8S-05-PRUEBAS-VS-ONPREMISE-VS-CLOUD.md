@@ -94,6 +94,8 @@ La gran magia de Kubernetes es que **el 90% de tus YAML (`Deployment`, `Service`
 
 ## 6. La Regla `3×3` para Alta Disponibilidad (HA) en On-Premise
 
+![On-Premise Real: Regla 3x3 (Anti-Afinidad) y Red Multi-Servidor](./assets/13-onpremise-ha-3x3-y-red-multihost.jpg)
+
 Cuando diseñas un clúster on-premise real con `kubeadm`, la arquitectura mínima recomendada de producción se conoce como **topología `3×3`** (**3 nodos Control Plane + 3 o más nodos Workers**):
 
 | Parte de la regla | Por qué deben ser `3` (y no `1` ni `2`) | Qué tolera si algo falla |

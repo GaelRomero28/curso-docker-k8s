@@ -121,6 +121,8 @@ kubectl create deployment mi-api --image=nginxinc/nginx-unprivileged:1.27-alpine
 
 ### 2. `ResourceQuota`, `LimitRange`, `requests` y `limits`
 
+![Gobernanza S5: requests vs limits, LimitRange, ResourceQuota y PSS restricted](./assets/12-gobernanza-s5-requests-limits-quota-pss.jpg)
+
 - **Unidades:**
   - CPU: `1000m = 1 vCPU` (`50m` = 5% de un núcleo).
   - RAM: `Mi` = Mebibytes (`128Mi` ≈ 134 MB), `Gi` = Gibibytes.

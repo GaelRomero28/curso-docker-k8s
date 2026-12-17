@@ -969,12 +969,12 @@
     <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
     <section id="tab-gal" class="panel">
       <div class="section-lead">
-        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 11 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
+        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 13 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (11)</button>
+        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (13)</button>
         <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Docker (3)</button>
-        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (8)</button>
+        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (10)</button>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
@@ -1724,14 +1724,18 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
         desc: "Úsala en Lección 12 para mostrar Control Plane vs Workers paso a paso y explicar Static Pods + kube-scheduler." },
       { cat: "k8s", src: "./assets/04-workloads-y-diagnostico-k8s.jpg", title: "K8s 04 — Los 4 Workloads y Diagnóstico en 3 Capas",
         desc: "Úsala en Lección 13 y 16 como acordeón visual de Deployment/StatefulSet/DaemonSet/CronJob y errores comunes." },
-      { cat: "k8s", src: "./assets/08-pruebas-vs-onpremise-vs-cloud.jpg", title: "K8s 05 — Pruebas (minikube) vs On-Premise vs Cloud (EKS/AKS/GKE)",
-        desc: "Úsala al explicar cómo pasa el curso a producción y cómo cobra la nube por Control Plane vs Workers." },
+      { cat: "k8s", src: "./assets/12-gobernanza-s5-requests-limits-quota-pss.jpg", title: "K8s 05 — Gobernanza S5: requests vs limits, Quota y PSS",
+        desc: "CPU throttling vs RAM OOMKilled, LimitRange vs ResourceQuota (no retroactivos) y los 4 candados de PSS restricted." },
       { cat: "k8s", src: "./assets/09-sesion-6-config-secrets-kubeseal.jpg", title: "K8s 06 — Sesión 6: ConfigMaps, Secrets, kubeseal y Rotación",
         desc: "Muestra Base64 ≠ cifrado, env vs volumen 0444 en RAM (tmpfs), SealedSecrets y rollout restart." },
-      { cat: "k8s", src: "./assets/10-sesion-7-rollbacks-ingress-storage.jpg", title: "K8s 07 — Sesión 7: Rollbacks, Ingress, Storage y NetworkPolicy",
-        desc: "Cierre S7: tráfico HTTPS, Rollbacks, Blue-Green, Canary, discos Longhorn y firewall interno." },
+      { cat: "k8s", src: "./assets/10-sesion-7-rollbacks-ingress-storage.jpg", title: "K8s 07 — Sesión 7: Blue-Green, Canary, Ingress + TLS y Storage",
+        desc: "Cierre S7 corregido: RollingUpdate vs Blue-Green vs Canary 90/10, MetalLB+Ingress+TLS y local-path vs Longhorn." },
       { cat: "k8s", src: "./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg", title: "K8s 08 — Sesión 8: Probes, HPA/VPA/KEDA, 3 Señales y SLO",
-        desc: "Lámina completa S8: startup/liveness/readiness, HPA vs VPA vs KEDA, Prometheus+Loki+Tempo y Error Budget 43.2 min." }
+        desc: "Lámina completa S8: startup/liveness/readiness, HPA vs VPA vs KEDA, Prometheus+Loki+Tempo y Error Budget 43.2 min." },
+      { cat: "k8s", src: "./assets/08-pruebas-vs-onpremise-vs-cloud.jpg", title: "K8s 09 — Pruebas (minikube) vs On-Premise vs Cloud (EKS/AKS/GKE)",
+        desc: "Úsala al explicar cómo pasa el curso a producción y cómo cobra la nube por Control Plane vs Workers." },
+      { cat: "k8s", src: "./assets/13-onpremise-ha-3x3-y-red-multihost.jpg", title: "K8s 10 — On-Premise Real: Regla 3×3 y Red Multi-Servidor",
+        desc: "Evitar SPOF (3 Hosts Físicos + Anti-Afinidad) y las 4 capas de red: VLAN, VIP :6443 + kubeadm join, CNI y MetalLB." }
     ];
     let currentGallery = galleryData;
     let lbIndex = 0;

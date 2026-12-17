@@ -238,6 +238,8 @@ En `S5` vieron 4 temas juntos que en realidad son las **reglas de convivencia** 
 
 ### 2. `requests` vs `limits`, `ResourceQuota` y `LimitRange`
 
+![Gobernanza S5: requests vs limits, LimitRange, ResourceQuota y PSS restricted](./assets/12-gobernanza-s5-requests-limits-quota-pss.jpg)
+
 Primero entiende las unidades raras de Kubernetes:
 - **CPU en milicores (`m`):** `1000m = 1 vCPU` (1 núcleo). Por lo tanto, `100m` = 10% de un núcleo y `50m` = 5%.
 - **RAM en `Mi` / `Gi`:** Mebibytes (`128Mi` ≈ 134 MB) y Gibibytes (`1Gi` ≈ 1.07 GB).
