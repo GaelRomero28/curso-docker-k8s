@@ -1,0 +1,86 @@
+# Ejemplo de Sesion 9: RBAC de Minimo Privilegio + Politicas Kyverno de Referencia
+#
+# PARTE A (RBAC nativo — funciona en CUALQUIER cluster sin instalar nada extra):
+#   kubectl apply -f practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml
+#   kubectl auth can-i get configmaps --as=system:serviceaccount:demo-dev:demo-sa -n demo-dev      # -> yes
+#   kubectl auth can-i delete deployments --as=system:serviceaccount:demo-dev:demo-sa -n demo-dev # -> no
+#   kubectl auth can-i get secrets --as=system:anonymous -n demo-dev                              # -> no
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: demo-sa
+  namespace: demo-dev
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: demo-leer-configmaps
+  namespace: demo-dev
+rules:
+  # Principio de minimo privilegio: solo "configmaps" y solo lectura ("get", "list"). NUNCA "*"
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: demo-sa-leer-configmaps
+  namespace: demo-dev
+subjects:
+  - kind: ServiceAccount
+    name: demo-sa
+    namespace: demo-dev
+roleRef:
+  kind: Role
+  name: demo-leer-configmaps
+  apiGroup: rbac.authorization.k8s.io
+
+# ==============================================================================
+# PARTE B (Referencia Kyverno — Descomentar y aplicar SOLO tras instalar Kyverno)
+# ==============================================================================
+# ---
+# apiVersion: kyverno.io/v1
+# kind: ClusterPolicy
+# metadata:
+#   name: prohibir-tag-latest
+# spec:
+#   validationFailureAction: Enforce   # Enforce = bloquea ("denied the request"); Audit = solo alerta
+#   background: true
+#   rules:
+#     - name: exigir-tag-fijo
+#       match:
+#         any:
+#           - resources:
+#               kinds: ["Pod"]
+#       validate:
+#         message: "Prohibido usar imagenes sin tag o con :latest."
+#         pattern:
+#           spec:
+#             containers:
+#               - image: "!*:latest"
+# ---
+# apiVersion: kyverno.io/v1
+# kind: ClusterPolicy
+# metadata:
+#   name: exigir-resources-requests-limits
+# spec:
+#   validationFailureAction: Enforce
+#   background: true
+#   rules:
+#     - name: revisar-recursos
+#       match:
+#         any:
+#           - resources:
+#               kinds: ["Pod"]
+#       validate:
+#         message: "Todo contenedor debe declarar resources.requests y resources.limits."
+#         pattern:
+#           spec:
+#             containers:
+#               - resources:
+#                   requests:
+#                     cpu: "?*"
+#                     memory: "?*"
+#                   limits:
+#                     memory: "?*"

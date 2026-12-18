@@ -345,7 +345,7 @@
         <h1><span>🚀</span> Curso Completo: Docker & Kubernetes (Estudio y Clase)</h1>
         <div class="block-switcher">
           <button class="block-btn active" id="blk-docker" onclick="switchBlock('docker')">🐳 Bloque 1: Docker (S1–S3)</button>
-          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S8)</button>
+          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S9)</button>
           <button class="block-btn media" id="blk-media" onclick="switchBlock('media')">🖼️ Láminas y Guías</button>
         </div>
       </div>
@@ -367,8 +367,9 @@
         <button class="tab-btn" onclick="openTab('s6', this)">5. Config y Secrets (S6)</button>
         <button class="tab-btn" onclick="openTab('s7', this)">6. Blue-Green y Canary (S7)</button>
         <button class="tab-btn" onclick="openTab('s8', this)">7. Probes, Escalado, SLO (S8)</button>
-        <button class="tab-btn" onclick="openTab('prod', this)">8. Prod (HA 3x3 y Red)</button>
-        <button class="tab-btn" onclick="openTab('quiz', this)">9. Quiz K8s (15)</button>
+        <button class="tab-btn" onclick="openTab('s9', this)">8. Seguridad: RBAC y Kyverno (S9)</button>
+        <button class="tab-btn" onclick="openTab('prod', this)">9. Prod (HA 3x3 y Red)</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">10. Quiz K8s (16)</button>
       </div>
 
       <!-- TABS MEDIA & KIT -->
@@ -899,11 +900,66 @@
       </div>
     </section>
 
+    <section id="tab-s9" class="panel">
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Sesión 9 (Adelanto y Guardrail Real):</strong> Cierra el clúster en 4 capas: <strong>RBAC de mínimo privilegio</strong> (<code>can-i</code>), <strong>Admission Control con Kyverno</strong> (<code>Audit</code> vs <code>Enforce</code>), <strong>rastro forense</strong> (<code>audit.log</code>) y <strong>confianza de imágenes firmadas</strong> con <code>cosign</code> rumbo a S10.</span>
+        <button class="btn" onclick="openLightboxUrl('./assets/14-sesion-9-seguridad-rbac-kyverno-cosign.jpg', 'K8s 11 — Sesión 9: Seguridad (RBAC, audit.log, Kyverno y cosign)')">🖼️ Ver lámina S9</button>
+      </div>
+
+      <div class="split-2">
+        <div class="box">
+          <h3>🔑 1. Simulador RBAC (<code>kubectl auth can-i</code>)</h3>
+          <div id="s9-rbac-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS9Rbac('read', this)">✅ demo-sa: get configmaps</button>
+            <button class="pill-btn" onclick="simS9Rbac('delete', this)">🚫 demo-sa: delete deployments</button>
+            <button class="pill-btn" onclick="simS9Rbac('anon', this)">🔒 system:anonymous: get secrets</button>
+            <button class="pill-btn" onclick="simS9Rbac('wild', this)">⚠️ Anti-patrón * / cluster-admin</button>
+          </div>
+          <div id="s9-rbac-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s9-rbac-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="box">
+          <h3>🛡️ 2. Admission, Auditoría y Firma (<code>Audit</code>, <code>Kyverno</code>, <code>cosign</code>)</h3>
+          <div id="s9-pol-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS9Pol('audit', this)">📜 audit.log (Control Plane)</button>
+            <button class="pill-btn" onclick="simS9Pol('kyverno', this)">⚖️ Kyverno: Audit vs Enforce</button>
+            <button class="pill-btn" onclick="simS9Pol('cosign', this)">🔏 cosign + verifyImages</button>
+            <button class="pill-btn" onclick="simS9Pol('traps', this)">🧨 4 Trampas Clásicas de S9</button>
+          </div>
+          <div id="s9-pol-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s9-pol-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3>🧭 3. Las 4 Capas de Seguridad en Orden Lógico (y dónde consultar el código)</h3>
+        <div class="split-2">
+          <div class="explain-card" style="margin-top:0;">
+            <strong style="color:var(--cyan);">1️⃣ Autenticación + RBAC (Quién y qué verbos)</strong><br>
+            • Jamás des <code>cluster-admin</code> ni <code>verbs: ["*"]</code> a una app; una fuga de token comprometería todo el clúster.<br>
+            • Usa <code>Role</code> + <code>RoleBinding</code> dentro de un namespace (ej. <code>demo-sa</code> solo lee <code>configmaps</code> en <code>demo-dev</code>).<br><br>
+            <strong style="color:var(--emerald);">2️⃣ Admission Control: PSS + Kyverno (Qué YAML entra)</strong><br>
+            • Corre en el último milisegundo antes de guardar en <code>etcd</code>.<br>
+            • Si el namespace ya tiene <code>PSS enforce=restricted</code> (S5), rechazará contenedores <code>root</code> incluso antes que Kyverno.
+          </div>
+          <div class="explain-card" style="margin-top:0;">
+            <strong style="color:var(--amber);">3️⃣ Supply Chain: cosign + verifyImages (De dónde salió la imagen)</strong><br>
+            • S9 conecta directo con S10: el pipeline firma la imagen y <code>verifyImages</code> impide correr imágenes sin firma válida.<br>
+            • En laboratorio sin transparencia pública (Rekor) se verifica con <code>--insecure-ignore-tlog --key</code> y el tag exacto.<br><br>
+            <strong style="color:var(--rose);">4️⃣ Auditoría Forense: <code>audit.log</code> + Práctica lista</strong><br>
+            • Archivo JSON en el <strong>Control Plane</strong> (requiere flags <code>--audit-log-path</code> activos al arrancar el apiserver).<br>
+            • Manifiesto runnable de clase: <code>practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml</code> y guía <code>K8S-09-GUIA-PREVIA-SESION-9.md</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-quiz" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span><strong>Prueba de Fuego K8s:</strong> 15 preguntas reales (<code>S4–S8</code>). Si sacas 13/15 o más, ya tienes el dominio para explicarlo.</span>
+        <span><strong>Prueba de Fuego K8s:</strong> 16 preguntas reales (<code>S4–S9</code>). Si sacas 14/16 o más, ya tienes el dominio para explicarlo.</span>
         <div style="display:flex; align-items:center; gap:8px;">
-          <span id="quiz-score" class="badge-top">Puntaje: 0 / 15</span>
+          <span id="quiz-score" class="badge-top">Puntaje: 0 / 16</span>
           <button class="btn" onclick="resetQuiz()">↺ Reiniciar</button>
         </div>
       </div>
@@ -997,12 +1053,12 @@
     <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
     <section id="tab-gal" class="panel">
       <div class="section-lead">
-        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 13 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
+        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 14 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (13)</button>
+        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (14)</button>
         <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Docker (3)</button>
-        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (10)</button>
+        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (11)</button>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
@@ -1724,7 +1780,10 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
         ans: 0, exp: "Las 3 señales se complementan (QUÉ/CUÁNDO, POR QUÉ y DÓNDE). Cuando agotas tus 43.2 minutos mensuales al 99.9%, priorizas confiabilidad sobre nuevas entregas." },
       { q: "15. En S8, Prometheus muestra tus Pods en DROPPED (ACTIVE: 0), y al aplicar KEDA te rechaza con 'admission webhook denied'. ¿Qué dos requisitos faltaron?",
         opts: ["Faltó 'name: http' en spec.ports del Service (para el ServiceMonitor) y borrar el HPA manual previo antes de crear el ScaledObject de KEDA", "Faltó reiniciar etcd y cambiar la versión de Docker Desktop", "Faltó poner el Service como NodePort y subir VPA a modo Auto"],
-        ans: 0, exp: "ServiceMonitor exige que el puerto del Service se llame exactamente como indica (ej. name: http). Además KEDA crea su propio HPA por debajo y su webhook bloquea duplicados." }
+        ans: 0, exp: "ServiceMonitor exige que el puerto del Service se llame exactamente como indica (ej. name: http). Además KEDA crea su propio HPA por debajo y su webhook bloquea duplicados." },
+      { q: "16. (S9) Aplicas un Pod con imagen :latest y sí entra sin error aun teniendo Kyverno instalado, mientras audit.log no existe en /var/log/kubernetes/audit/. ¿Qué dos cosas pasaron?",
+        opts: ["La ClusterPolicy está en modo Audit (no Enforce) y el apiserver arrancó sin flags --audit-log-path / --audit-policy-file", "Faltó poner base64 en el RoleBinding y subir HPA a 5 réplicas", "El kube-scheduler borró el archivo audit.log al reiniciar etcd"],
+        ans: 0, exp: "Kyverno usa Audit para avisar sin bloquear y Enforce para rechazar ('denied the request'). Y audit.log solo se escribe si habilitas flags de auditoría en kube-apiserver (en el nodo Control Plane)." }
     ];
 
     let quizAnswered = new Array(quizData.length).fill(null);
@@ -1780,7 +1839,9 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { cat: "k8s", src: "./assets/08-pruebas-vs-onpremise-vs-cloud.jpg", title: "K8s 09 — Pruebas (minikube) vs On-Premise vs Cloud (EKS/AKS/GKE)",
         desc: "Úsala al explicar cómo pasa el curso a producción y cómo cobra la nube por Control Plane vs Workers." },
       { cat: "k8s", src: "./assets/13-onpremise-ha-3x3-y-red-multihost.jpg", title: "K8s 10 — On-Premise Real: Regla 3×3 y Red Multi-Servidor",
-        desc: "Evitar SPOF (3 Hosts Físicos + Anti-Afinidad) y las 4 capas de red: VLAN, VIP :6443 + kubeadm join, CNI y MetalLB." }
+        desc: "Evitar SPOF (3 Hosts Físicos + Anti-Afinidad) y las 4 capas de red: VLAN, VIP :6443 + kubeadm join, CNI y MetalLB." },
+      { cat: "k8s", src: "./assets/14-sesion-9-seguridad-rbac-kyverno-cosign.jpg", title: "K8s 11 — Sesión 9: Seguridad (RBAC, audit.log, Kyverno y cosign)",
+        desc: "Adelanto S9: mínimo privilegio con can-i, rastro forense en audit.log, Kyverno Audit vs Enforce y firma cosign hacia S10." }
     ];
     let currentGallery = galleryData;
     let lbIndex = 0;
@@ -1841,12 +1902,13 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md", desc: "Código comentado línea por línea de practicas/01-docker." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-01-CONTEXTO-Y-HERRAMIENTAS.md", desc: "Mapa de las 14+ herramientas y script sandbox_floci.sh." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-02-DE-CERO-A-DOMINAR-S4-S5.md", desc: "S4 y S5 en orden lógico: película 8 pasos, Static Pods, PSS y Workloads." },
-      { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 21 + acordeón de 21 errores)." },
-      { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 22 + acordeón de 23 errores)." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML 00 a 13 comentados de practicas/02-kubernetes." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Costos y arquitectura: minikube vs On-Premise vs EKS/AKS/GKE." },
       { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Sesión 6 real: ConfigMap, Secret (base64), env vs 0444, kubeseal y tropiezos de clase." },
       { tag: "K8S", cls: "tag-core", path: "K8S-07-GUIA-PREVIA-SESION-7.md", desc: "Sesión 7 completa: Rollbacks, Blue-Green, Canary, Ingress + TLS, Longhorn (PV/PVC) y NetworkPolicy." },
       { tag: "K8S", cls: "tag-core", path: "K8S-08-GUIA-PREVIA-SESION-8.md", desc: "Sesión 8 aterrizada: orden real, Probes, HPA/VPA/KEDA, Prometheus+Loki+Tempo, 7 tropiezos y puente S9." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-09-GUIA-PREVIA-SESION-9.md", desc: "Adelanto S9: RBAC (can-i), audit.log, Kyverno Audit vs Enforce, cosign verifyImages y trampas." },
       { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original (respaldo histórico)." },
       { tag: "EXTRA", cls: "tag-future", path: "PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md", desc: "Notas iniciales de mejora al Playbook (respaldo histórico)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/00-entorno/crear-cluster.sh", desc: "Script transparente para crear mi-cluster (3 nodos)." },
@@ -1863,7 +1925,8 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/09-s6-env-y-volumen.yaml", desc: "ConfigMap en envFrom + Secret montado en /etc/secrets con permisos 0444 (S6)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/10-blue-green.yaml", desc: "Blue-Green completo (blue-v1 + green-v2 + Service conmutable) bajo PSS restricted (S7)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/11-canary.yaml", desc: "Canary (stable-v1 + canary-v2 + Service único por etiquetas) bajo PSS restricted (S7)." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/12-probes-hpa.yaml", desc: "Deployment con 3 Probes + requests + HPA autoscaling/v2 bajo PSS restricted (S8)." }
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/12-probes-hpa.yaml", desc: "Deployment con 3 Probes + requests + HPA autoscaling/v2 bajo PSS restricted (S8)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml", desc: "ServiceAccount + Role + RoleBinding mínimo (S9) + ejemplo comentado de Kyverno ClusterPolicy." }
     ];
 
     let activeDocCat = 'all';
@@ -2821,6 +2884,101 @@ sudo sysctl -w fs.inotify.max_user_watches=1048576 fs.inotify.max_user_instances
       document.getElementById('s8-real-grid').innerHTML = s8RealData[k].left + s8RealData[k].right;
     }
     simS8Real('order');
+
+    // ==================== TAB S9: RBAC, AUDITORIA, KYVERNO Y COSIGN ====================
+    const s9RbacData = {
+      read: {
+        exp: `<strong style="color:var(--emerald);">✅ Mínimo privilegio en acción:</strong> <code>Role demo-leer-configmaps</code> otorga solo <code>["get", "list"]</code> sobre <code>configmaps</code> dentro del namespace <code>demo-dev</code>, atado al <code>ServiceAccount demo-sa</code> con <code>RoleBinding</code>.`,
+        term: `<span class="term-cmd">$ kubectl apply -f practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml</span>
+<span class="term-cmd">$ kubectl auth can-i get configmaps --as=system:serviceaccount:demo-dev:demo-sa -n demo-dev</span>
+<span class="term-ok">yes</span>
+
+<span class="term-cmd"># ¿Puede leer Secrets del mismo namespace?</span>
+<span class="term-cmd">$ kubectl auth can-i get secrets --as=system:serviceaccount:demo-dev:demo-sa -n demo-dev</span>
+<span class="term-err">no</span>`
+      },
+      delete: {
+        exp: `<strong style="color:var(--rose);">🚫 Bloqueo por RBAC:</strong> Aunque <code>demo-sa</code> vive en <code>demo-dev</code>, su <code>Role</code> no incluye el recurso <code>deployments</code> ni el verbo <code>delete</code>. Si responde <code>yes</code>, revisa si alguien le pegó un <code>ClusterRoleBinding</code> amplio.`,
+        term: `<span class="term-cmd">$ kubectl auth can-i delete deployments --as=system:serviceaccount:demo-dev:demo-sa -n demo-dev</span>
+<span class="term-err">no</span>
+
+<span class="term-cmd"># Si saliera 'yes' por error, audita qué bindings aplican:</span>
+<span class="term-cmd">$ kubectl get rolebinding,clusterrolebinding -A | grep demo-sa</span>`
+      },
+      anon: {
+        exp: `<strong style="color:var(--cyan);">🔒 Cero acceso anónimo:</strong> Un clúster bien configurado JAMÁS deja que <code>system:anonymous</code> lea Secretos ni ConfigMaps. Si responde <code>yes</code>, hay una mala configuración crítica en <code>kube-apiserver</code> o un <code>ClusterRoleBinding</code> inseguro.`,
+        term: `<span class="term-cmd">$ kubectl auth can-i get secrets --as=system:anonymous -n demo-dev</span>
+<span class="term-err">no</span>   <span class="term-ok">&lt;-- Así DEBE responder siempre</span>
+
+<span class="term-cmd">$ kubectl auth can-i get nodes --as=system:anonymous</span>
+<span class="term-err">no</span>`
+      },
+      wild: {
+        exp: `<strong style="color:var(--amber);">⚠️ Anti-patrón mortal (<code>verbs: ["*"]</code> / <code>cluster-admin</code>):</strong> Si esa API sufre RCE o filtran el token de <code>/var/run/secrets/kubernetes.io/serviceaccount/token</code>, el atacante toma todo el clúster. Aplica siempre <em>Role acotado &lt; Role amplio &lt;&lt; ClusterRole</em>.`,
+        term: `<span class="term-err"># MALO (nunca en aplicaciones):</span>
+<span class="term-cmd">kind: ClusterRoleBinding</span>
+<span class="term-cmd">roleRef: { kind: ClusterRole, name: cluster-admin }</span>
+
+<span class="term-ok"># SANO: Role por namespace + recursos exactos + automountServiceAccountToken: false si no usa la API K8s</span>`
+      }
+    };
+    function simS9Rbac(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s9-rbac-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s9-rbac-exp').innerHTML = s9RbacData[k].exp;
+      document.getElementById('s9-rbac-term').innerHTML = s9RbacData[k].term;
+    }
+    simS9Rbac('read');
+
+    const s9PolData = {
+      audit: {
+        exp: `<strong style="color:var(--cyan);">📜 Auditoría forense (<code>audit.log</code>):</strong> Registra en JSON quién llamó al <code>kube-apiserver</code>, verbo, recurso y resultado HTTP. <strong>OJO antes de clase:</strong> solo existe en el nodo <strong>Control Plane</strong> y únicamente si el apiserver arrancó con flags <code>--audit-log-path</code> y <code>--audit-policy-file</code>.`,
+        term: `<span class="term-cmd"># En minikube (si el perfil activó auditoría):</span>
+<span class="term-cmd">$ minikube ssh -p mi-cluster -- 'sudo find /var/log -name "audit*" 2&gt;/dev/null'</span>
+<span class="term-ok">/var/log/kubernetes/audit/audit.log</span>
+
+<span class="term-cmd"># Busca tu rastro tras un kubectl get secrets:</span>
+<span class="term-cmd">$ minikube ssh -p mi-cluster -- 'sudo grep "secrets" /var/log/kubernetes/audit/audit.log | tail -2'</span>
+{"kind":"Event","verb":"list","user":{"username":"kubernetes-admin"},"responseStatus":{"code":200}}`
+      },
+      kyverno: {
+        exp: `<strong style="color:var(--emerald);">⚖️ Kyverno: <code>Audit</code> vs <code>Enforce</code>:</strong> Ambas escriben el mismo YAML de <code>ClusterPolicy</code> (sin aprender Rego). En <code>Audit</code> dejan pasar el Pod y anotan un <code>PolicyReport</code>; en <code>Enforce</code> el Admission Webhook responde <code>denied the request</code> antes de guardar en <code>etcd</code>.`,
+        term: `<span class="term-cmd">$ kubectl get clusterpolicy</span>
+NAME                  ADMISSION   BACKGROUND   VALIDATE ACTION   READY
+prohibir-latest       true        true         <span class="term-ok">Enforce</span>           True
+
+<span class="term-cmd">$ kubectl run test-malo --image=nginx:latest -n demo-dev</span>
+<span class="term-err">Error from server: admission webhook "validate.kyverno.svc-fail" denied the request:</span>
+<span class="term-err">policy disallow-latest-tag failed: Usa tag inmutable (ej. v1.0.2), no :latest</span>`
+      },
+      cosign: {
+        exp: `<strong style="color:var(--amber);">🔏 Supply Chain (<code>cosign</code> + <code>verifyImages</code> → S10):</strong> El pipeline de CI (S10) construye y firma el digest con clave privada; Kyverno valida en el clúster con la clave pública antes de dejar arrancar el contenedor.`,
+        term: `<span class="term-cmd"># Verificar firma manualmente (modo lab con clave pública sin Rekor):</span>
+<span class="term-cmd">$ cosign verify --insecure-ignore-tlog --key lab.pub registry.local/demo/api:v1</span>
+<span class="term-ok">Verification for registry.local/demo/api:v1 -- The following checks were performed: signed</span>
+
+<span class="term-cmd"># Si la imagen NO tiene firma y verifyImages está en Enforce:</span>
+<span class="term-err">Error: admission webhook denied: no matching signatures</span>`
+      },
+      traps: {
+        exp: `<strong style="color:var(--rose);">🧨 4 tropiezos clásicos de S9 (evítalos en vivo):</strong><br>1) <code>audit.log no existe</code>: falta flag en apiserver o buscaste en un Worker en vez del Control Plane.<br>2) <code>webhook timeout</code> al aplicar YAML tras instalar Kyverno: sus Pods aún no están <code>1/1 Ready</code>.<br>3) El manifiesto malo <em>sí pasa</em>: la política está en <code>Audit</code> en vez de <code>Enforce</code>, o <code>PSS restricted</code> ya lo bloqueó antes.<br>4) <code>cosign: no matching signatures</code>: falta <code>--insecure-ignore-tlog</code> o usaste un tag que el pipeline aún no firmó.`,
+        term: `<span class="term-cmd"># Diagnóstico rápido en vivo si algo atora en S9:</span>
+<span class="term-cmd">$ kubectl get pods -n kyverno                      # Verifica 1/1 Ready</span>
+<span class="term-cmd">$ kubectl get clusterpolicy -o yaml | grep Action  # Enforce vs Audit</span>
+<span class="term-cmd">$ kubectl get ns demo-dev --show-labels            # ¿PSS restricted activo?</span>`
+      }
+    };
+    function simS9Pol(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s9-pol-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s9-pol-exp').innerHTML = s9PolData[k].exp;
+      document.getElementById('s9-pol-term').innerHTML = s9PolData[k].term;
+    }
+    simS9Pol('audit');
   </script>
 </body>
 </html>

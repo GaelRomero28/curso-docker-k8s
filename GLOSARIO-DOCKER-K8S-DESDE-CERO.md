@@ -77,4 +77,8 @@
 | **`Promtail` (+ PII masking)** | Agente que lee logs de los nodos y puede enmascarar datos sensibles (tarjetas, correos, CURP) antes de mandarlos a Loki. | `loki-stack` |
 | **`Sidecar` (`grafana_datasource` / `dashboard`)** | `ConfigMap` con etiqueta especial que Grafana detecta automático al arrancar sin tener que configurar datasources/dashboards a mano. | `grafana_datasource: "1"` |
 | **`Admission Webhook`** | Guardia que valida o bloquea un `kubectl apply` antes de entrar a `etcd` (ej. KEDA rechazando doble HPA; anticipo de S9). | `denied the request` |
+| **`RBAC` (`ServiceAccount`, `Role`, `RoleBinding`)** | Control de acceso por mínimo privilegio: `ServiceAccount` = quién eres, `Role` = qué verbos/recursos puedes usar en un Namespace (`ClusterRole` en todo el clúster), `RoleBinding` = unión de ambos. | `kubectl auth can-i` |
+| **Auditoría (`audit.log`)** | Bitácora JSON del `kube-apiserver` que registra quién hizo qué, sobre qué recurso y si pasó o falló. | `/var/log/kubernetes/audit/` |
+| **`Kyverno` (`Audit` vs `Enforce`)** | Motor de políticas declarativas de admission en YAML: `Validate` rechaza (`Enforce`) o reporta (`Audit`), y `Mutate` corrige automáticamente. | `kubectl get clusterpolicy` |
+| **`verifyImages` (`cosign`)** | Regla de Kyverno que exige que toda imagen desplegada tenga firma criptográfica válida creada por tu pipeline (`S10 → S9`). | `cosign verify` |
 | **`SLO` y Error Budget** | Meta medible de disponibilidad (ej. `99.9%` = **`43.2 min/mes`** de margen de fallo) que decide si puedes desplegar o debes estabilizar. | `30*24*60*0.001` |

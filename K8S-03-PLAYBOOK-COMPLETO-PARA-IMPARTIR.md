@@ -1,4 +1,4 @@
-# K8s 03 — Playbook Completo para Impartir Kubernetes (Lecciones 9 a 21 · `S4–S8`)
+# K8s 03 — Playbook Completo para Impartir Kubernetes (Lecciones 9 a 22 · `S4–S9`)
 
 > **Cómo usar este documento cuando tú des el curso:** Está diseñado para que **nunca repitas el error de saltar conceptos sin contexto**. Cada lección sigue la misma receta:
 > 1. **Idea clave en 15 segundos** (para abrir el tema).
@@ -19,10 +19,11 @@ Para evitar mezclar dos repositorios distintos (como pasó con `flota-*` vs `dem
 - **Sesión 6 real (`ConfigMap`/`Secret`, `env` vs `0444`, `kubeseal`, rotación):** Guía pulida en [`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md) + manifiesto `09-s6-env-y-volumen.yaml`.
 - **Sesión 7 completa (`Rollbacks`, `Blue-Green`, `Canary`, `MetalLB`/`Ingress`/`TLS`, `Longhorn`, `NetworkPolicy`):** Ver [`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md) + plantillas `10-blue-green.yaml` y `11-canary.yaml`.
 - **Sesión 8 completa (`Probes`, `HPA`/`VPA`/`KEDA`, `Prometheus`/`Loki`/`Tempo`, `SLO`):** Ver [`K8S-08-GUIA-PREVIA-SESION-8.md`](./K8S-08-GUIA-PREVIA-SESION-8.md) + plantilla `12-probes-hpa.yaml`.
+- **Sesión 9 previa (`RBAC`, Auditoría `audit.log`, `Kyverno`, `cosign`):** Ver [`K8S-09-GUIA-PREVIA-SESION-9.md`](./K8S-09-GUIA-PREVIA-SESION-9.md) + plantilla `13-rbac-kyverno-ejemplo.yaml`.
 
 ---
 
-## Mapa Narrativo del Bloque 2 (Lecciones 9 a 21)
+## Mapa Narrativo del Bloque 2 (Lecciones 9 a 22)
 
 ```mermaid
 flowchart TD
@@ -38,6 +39,7 @@ flowchart TD
     L18 --> L19["19. Rollbacks, Blue-Green y Canary"]
     L19 --> L20["20. PV, PVC y StorageClass"]
     L20 --> L21["21. Probes, HPA/VPA/KEDA y Observabilidad"]
+    L21 --> L22["22. Seguridad: RBAC, Audit, Kyverno y cosign"]
 ```
 
 > **Decisión pedagógica clave:** En el curso original te mostraron primero las entrañas (`etcd`, borrar el `scheduler`, `Static Pods`) **antes** de enseñarte a desplegar una app. Aquí invertimos el orden: en la **Lección 11** el alumno logra levantar una app viva que se autorrepara, y recién en la **Lección 12** abrimos el cofre para ver qué pasó por dentro.
@@ -454,6 +456,27 @@ python3 -c "print(30*24*60*0.001, 'minutos/mes')"
 
 ---
 
+### Lección 22 (S9 — Adelanto) — Seguridad: `RBAC`, Auditoría, `Kyverno` y `cosign`
+
+#### 🎯 Idea clave en 15 segundos
+> "**`RBAC`** decide quién puede tocar el edificio; **`audit.log`** graba quién entró a qué cuarto; **`Kyverno`** bloquea YAML inseguros (`:latest`, `root`, sin `limits`) antes de guardarlos en `etcd`, y **`cosign verifyImages`** solo deja correr imágenes firmadas por tu pipeline."
+
+#### 🗣️ Qué explicar
+Apóyate en la lámina [`./assets/14-sesion-9-seguridad-rbac-kyverno-cosign.jpg`](./assets/14-sesion-9-seguridad-rbac-kyverno-cosign.jpg):
+1. **`RBAC` (`ServiceAccount` + `Role` + `RoleBinding`):** Nunca des `*` ni `cluster-admin`. Demuéstralo al instante con `kubectl auth can-i ... --as=...` y verifica que `system:anonymous` siempre responda `no`.
+2. **Auditoría (`audit.log`):** Vive en el nodo Control Plane; en `minikube` nuevo requiere habilitar flags `--audit-log-path` en el arranque del `apiserver` (usa `sudo find /var/log -name "audit*"` si cambia ruta).
+3. **`Kyverno` (`Validate`/`Mutate`, `Audit` vs `Enforce`) + `cosign verifyImages`:** Si una política está en `Audit` no bloquea; en `Enforce` responde `denied the request`. Conecta directo con **S10 (CI/CD)**: el pipeline firma con `cosign`, el clúster exige la firma.
+
+#### 💻 Demo en vivo (`13-rbac-kyverno-ejemplo.yaml`)
+```bash
+kubectl apply -f practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml
+kubectl auth can-i get configmaps --as=system:serviceaccount:demo-dev:demo-sa -n demo-dev      # yes
+kubectl auth can-i delete deployments --as=system:serviceaccount:demo-dev:demo-sa -n demo-dev # no
+kubectl auth can-i get secrets --as=system:anonymous -n demo-dev                              # no
+```
+
+---
+
 ## Pacing Sugerido por Sesión de 3 Horas (Para Impartir)
 
 | Tramo | Duración | Qué haces en clase |
@@ -467,7 +490,7 @@ python3 -c "print(30*24*60*0.001, 'minutos/mes')"
 
 ---
 
-## Acordeón de Emergencias en Clase (21 Errores Reales en Vivo)
+## Acordeón de Emergencias en Clase (23 Errores Reales en Vivo)
 
 | Qué dice la pantalla | Por qué pasó | Solución en 30 segundos |
 | --- | --- | --- |
@@ -492,3 +515,5 @@ python3 -c "print(30*24*60*0.001, 'minutos/mes')"
 | `KEDA ScaledObject` rechazado (`admission webhook denied`) | Ya existía otro `HPA` manual vivo en ese Deployment (KEDA crea el suyo). | `kubectl delete hpa <nombre>` antes de aplicar el `ScaledObject`. |
 | `curl` a Prometheus devuelve vacío / Loki UI `unexpected IDENTIFIER` | `curl` sin `-sgG` interpreta `{...}` PromQL; Grafana nuevo choca con healthcheck viejo de Loki. | `curl -sgG ... --data-urlencode 'query=...'` y cargar Loki vía `ConfigMap` (`grafana_datasource: "1"`). |
 | Nodo `NotReady` (`Too many open files`) o fallo `vpa-up.sh` (`1.8.1`) | Límites `inotify` de WSL2 agotados; `--depth 1` sin tags y `vpa-up.sh` fuera de ruta. | `sudo sysctl -w fs.inotify.max_user_watches=1048576 fs.inotify.max_user_instances=8192` + fetch tag y correr dentro de `vertical-pod-autoscaler`. |
+| `audit.log: No such file` en `minikube ssh` | Entraste a un Worker o el clúster arrancó sin flags de auditoría en `apiserver`. | Entra al Control Plane (`minikube ssh`) o busca con `sudo find /var/log -name "audit*"`. |
+| `Kyverno` bloquea con `webhook timeout` o deja pasar YAML malo | Pods de `kyverno` no están `Ready`; o `validationFailureAction` está en `Audit` (no `Enforce`). | Esperar `1/1 Running` en `kyverno` y cambiar política a `Enforce`. *(Para `cosign verify` usa `--insecure-ignore-tlog` con llave local).* |

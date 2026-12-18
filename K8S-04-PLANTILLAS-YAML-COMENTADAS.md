@@ -406,3 +406,10 @@ Ambas plantillas viven en `practicas/02-kubernetes/` y cumplen con los **4 canda
 
 Plantilla de la **Sesión 8** con los 3 Probes (`startupProbe`, `livenessProbe`, `readinessProbe`) bien configurados y un `HorizontalPodAutoscaler` (`autoscaling/v2`) listo para probar escalado horizontal por CPU:
 - **[`12-probes-hpa.yaml`](./practicas/02-kubernetes/12-probes-hpa.yaml):** Incluye `resources.requests.cpu: 50m` obligatorios para que `HPA` calcule porcentaje (`averageUtilization: 60`) y escala de `1` a `5` réplicas (compatible con `PSS restricted` en `demo-dev`).
+
+---
+
+## 10. `13-rbac-kyverno-ejemplo.yaml` (RBAC Mínimo Privilegio + Kyverno S9)
+
+Plantilla de la **Sesión 9**:
+- **[`13-rbac-kyverno-ejemplo.yaml`](./practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml):** La Parte A crea `ServiceAccount demo-sa` + `Role demo-leer-configmaps` (solo `get`/`list` en `configmaps`) + `RoleBinding` para probar `kubectl auth can-i`. La Parte B incluye `ClusterPolicy` de Kyverno comentadas (`:latest` prohibido y `requests`/`limits` obligatorios en modo `Enforce`) listas para descomentar una vez instalado Kyverno.

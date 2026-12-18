@@ -1,7 +1,7 @@
 # Curso Completo Docker & Kubernetes (De Cero a Instructor)
 
 > **Página Interactiva en Vivo:** **[https://gaelromero28.github.io/curso-docker-k8s/](https://gaelromero28.github.io/curso-docker-k8s/)** *(se actualiza automáticamente en cada `push` a `main`)*.  
-> **Empieza aquí:** Este repositorio reúne todo el curso (**Bloque 1: Docker `S1–S3`** + **Bloque 2: Kubernetes `S4–S8` completo**) unificado, sin saltos y con kit ejecutable en `practicas/`, ideal para **estudiar desde cero** y **proyectar en clase**.
+> **Empieza aquí:** Este repositorio reúne todo el curso (**Bloque 1: Docker `S1–S3`** + **Bloque 2: Kubernetes `S4–S9` completo**) unificado, sin saltos y con kit ejecutable en `practicas/`, ideal para **estudiar desde cero** y **proyectar en clase**.
 
 ---
 
@@ -32,10 +32,10 @@ kubectl apply -f 01-deployment-service.yaml
 
 1. **[`CURSO-VISUAL-INTERACTIVO.html`](./CURSO-VISUAL-INTERACTIVO.html)** (publicado en **[GitHub Pages](https://gaelromero28.github.io/curso-docker-k8s/)** y 100% funcional offline):
    - **🐳 Bloque 1 (Docker):** Simulador animado de `docker run` y ciclo de vida, Inspector de `Dockerfile` multi-stage + simulador de caché de capas, topología interactiva de redes/volúmenes/`Compose`, y Quiz Docker.
-   - **☸️ Bloque 2 (Kubernetes):** Mapa de las **17 herramientas por 3 Carriles (`S1–S8`)**, película animada paso a paso de `kubectl apply`, traductor Docker → K8s e Inspector YAML, Workloads + gobernanza S5 (`requests/limits/Quota/LimitRange`) + errores reales en 3 capas, laboratorio S6 (`ConfigMap`, `Secret`, `kubeseal`, rotación), simulador S7 (**Rollbacks, Blue-Green, Canary 90/10, Ingress + MetalLB y PVC/Longhorn**), módulo S8 (**Probes, HPA/VPA/KEDA, 3 Señales, SLO + orden lógico y solución a tropiezos reales en vivo**), calculadora Cloud/On-Premise HA 3×3 y Quiz K8s de **15 preguntas**.
-   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 13 infografías y lector integrado de guías y código.
+   - **☸️ Bloque 2 (Kubernetes):** Mapa de las **17 herramientas por 3 Carriles (`S1–S8`)**, película animada paso a paso de `kubectl apply`, traductor Docker → K8s e Inspector YAML, Workloads + gobernanza S5 (`requests/limits/Quota/LimitRange`) + errores reales en 3 capas, laboratorio S6 (`ConfigMap`, `Secret`, `kubeseal`, rotación), simulador S7 (**Rollbacks, Blue-Green, Canary 90/10, Ingress + MetalLB y PVC/Longhorn**), módulo S8 (**Probes, HPA/VPA/KEDA, 3 Señales, SLO + orden lógico y solución a tropiezos reales en vivo**), adelanto S9 (**Simulador RBAC `can-i`, `audit.log`, políticas Kyverno y firma `cosign`**), calculadora Cloud/On-Premise HA 3×3 y Quiz K8s de **16 preguntas**.
+   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las 14 infografías y lector integrado de guías y código.
 
-2. **13 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
+2. **14 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
    - Docker:
      - [`05-docker-engine-y-ciclo-vida.jpg`](./assets/05-docker-engine-y-ciclo-vida.jpg)
      - [`06-dockerfile-multistage-y-seguridad.jpg`](./assets/06-dockerfile-multistage-y-seguridad.jpg)
@@ -51,6 +51,7 @@ kubectl apply -f 01-deployment-service.yaml
      - [`11-sesion-8-probes-autoescalado-observabilidad.jpg`](./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg)
      - [`12-gobernanza-s5-requests-limits-quota-pss.jpg`](./assets/12-gobernanza-s5-requests-limits-quota-pss.jpg)
      - [`13-onpremise-ha-3x3-y-red-multihost.jpg`](./assets/13-onpremise-ha-3x3-y-red-multihost.jpg)
+     - [`14-sesion-9-seguridad-rbac-kyverno-cosign.jpg`](./assets/14-sesion-9-seguridad-rbac-kyverno-cosign.jpg)
 
 ---
 
@@ -60,9 +61,9 @@ kubectl apply -f 01-deployment-service.yaml
 
 | Tipo de archivo | Para quién es | Qué incluye (y qué NO) | Sesiones cubiertas |
 | --- | --- | --- | --- |
-| **`*-PULIDO-ALUMNO.md`** (`S1-S3`, `S4-S5`, `S6-S8`) + `M0` + `GLOSARIO` | **Para entregar directo al alumno** | Versiones limpias y directas: analogía, comandos esenciales, retos sin copiar/pegar y preguntas con respuesta oculta (`<details>`). **No** trae notas internas ni guion de pizarrón. | `S1–S8` completos *(Nota: **Blue-Green y Canary** están en **`S6-S8`**, no en `S4-S5`)* |
-| **`DOCKER-01`, `02`, `04`** y **`K8S-01`, `02`, `04`, `05`, `06`, `07`, `08`** | **Tu material de estudio a fondo** | Explican el *"por qué"* completo, errores reales de Bitácora, On-Premise HA `3×3` + red multi-host, Cloud (`EKS/AKS/GKE`), YAML comentados `00`–`12`, **Blue-Green/Canary** (`K8S-07`) y **Probes/HPA/VPA/KEDA/SLO** (`K8S-08`). | `S1–S8` completos |
-| **`DOCKER-03` y `K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`** | **Tu guion para dar la clase** | Qué decir en 15 segundos, qué dibujar, demos en vivo con salida esperada (incluye Blue-Green `10`, Canary `11`, Probes/HPA `12`), preguntas difíciles y acordeón de emergencias. | Lecciones 0 a 21 (`S1–S8`) |
+| **`*-PULIDO-ALUMNO.md`** (`S1-S3`, `S4-S5`, `S6-S8`) + `M0` + `GLOSARIO` | **Para entregar directo al alumno** | Versiones limpias y directas: analogía, comandos esenciales, retos sin copiar/pegar y preguntas con respuesta oculta (`<details>`). **No** trae notas internas ni guion de pizarrón. | `S1–S8` completos + términos S9 *(Nota: **Blue-Green y Canary** están en **`S6-S8`**, no en `S4-S5`)* |
+| **`DOCKER-01`, `02`, `04`** y **`K8S-01`, `02`, `04`, `05`, `06`, `07`, `08`, `09`** | **Tu material de estudio a fondo** | Explican el *"por qué"* completo, errores reales de Bitácora, On-Premise HA `3×3` + red multi-host, Cloud (`EKS/AKS/GKE`), YAML comentados `00`–`13`, **Blue-Green/Canary** (`K8S-07`), **Probes/HPA/VPA/KEDA/SLO** (`K8S-08`) y **RBAC/Auditoría/Kyverno/cosign** (`K8S-09`). | `S1–S8` + previa `S9` |
+| **`DOCKER-03` y `K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`** | **Tu guion para dar la clase** | Qué decir en 15 segundos, qué dibujar, demos en vivo con salida esperada (incluye Blue-Green `10`, Canary `11`, Probes/HPA `12`, RBAC `13`), preguntas difíciles y acordeón de emergencias. | Lecciones 0 a 22 (`S1–S9`) |
 | **`00-DIAGNOSTICO...`** y **`PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md`** | **Respaldo histórico inicial** | Auditoría original del día 1 antes de desdoblar el curso en las guías actuales; consúltalos solo como archivo histórico. | Inicial (`S1–S5`) |
 
 > **Atajo rápido — ¿Dónde están Blue-Green y Canary?**  
@@ -79,15 +80,16 @@ kubectl apply -f 01-deployment-service.yaml
 3. **[`DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase completo para las Lecciones 0 a 8 (qué decir en voz alta, qué dibujar, demos con salida esperada y retos sin plantilla).
 4. **[`DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md`](./DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md)** — Código fuente listo y comentado (`app.py`, `requirements.txt`, `.dockerignore`, `Dockerfile.basico`, `Dockerfile.antipatron`, `Dockerfile.seguro`, `compose.basico.yaml`, `compose.endurecido.yaml`).
 
-### Bloque 2 — Kubernetes (`S4–S8`)
+### Bloque 2 — Kubernetes (`S4–S9`)
 1. **[`K8S-01-CONTEXTO-Y-HERRAMIENTAS.md`](./K8S-01-CONTEXTO-Y-HERRAMIENTAS.md)** — Separa las 14+ herramientas en 3 cubetas (qué importa hoy vs qué es para después, incluyendo `floci`, `metallb`, `ingress`, `helm`, `kubeseal`) y desarma `scripts/sandbox_floci.sh` línea por línea.
 2. **[`K8S-02-DE-CERO-A-DOMINAR-S4-S5.md`](./K8S-02-DE-CERO-A-DOMINAR-S4-S5.md)** — Reconstrucción en orden lógico de todo `S4` y `S5`: puente Compose→K8s, película en 8 pasos de `kubectl apply`, misterios de `Static Pods` y `kube-scheduler`, `jsonpath` sin miedo, diagnóstico en 3 capas, `ResourceQuota`/`LimitRange`, la trampa de `nginx` vs `PSS restricted`, `PDB`, Workloads y prueba de fuego.
-3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 21 (`S4–S8`) y acordeón de **21 emergencias reales en vivo**.
-4. **[`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md)** — Manifiestos YAML `00` a `12` comentados línea por línea y compatibles con `PSS restricted` y `ResourceQuota`.
+3. **[`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md)** — Guion de clase unificado para Lecciones 9 a 22 (`S4–S9`) y acordeón de **23 emergencias reales en vivo**.
+4. **[`K8S-04-PLANTILLAS-YAML-COMENTADAS.md`](./K8S-04-PLANTILLAS-YAML-COMENTADAS.md)** — Manifiestos YAML `00` a `13` comentados línea por línea y compatibles con `PSS restricted` y `ResourceQuota`.
 5. **[`K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md)** — Por qué `minikube` no va a producción, cómo cobra la nube (`AWS EKS`, `Azure AKS`, `GKE`) por Control Plane vs Workers, On-Premise (`kubeadm`), y cómo los `Namespaces` ahorran dinero.
 6. **[`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md)** — **Sesión 6 real:** `ConfigMap`, `Secret` (`base64` ≠ cifrado), `env` vs archivo (`0444` en `tmpfs`), `kubeseal`, rotación con `rollout restart`, y los tropiezos reales resueltos en clase.
 7. **[`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md)** — **Sesión 7 al 100%:** `Rollbacks` (`v2` rota → `rollout undo`), **Blue-Green** (`10-blue-green.yaml`) y **Canary** (`11-canary.yaml`) explicados a detalle, `ClusterIP` → `MetalLB` → `Ingress + TLS`, almacenamiento `StorageClass → PV → PVC / Longhorn` y `NetworkPolicies`.
 8. **[`K8S-08-GUIA-PREVIA-SESION-8.md`](./K8S-08-GUIA-PREVIA-SESION-8.md)** — **Sesión 8 aterrizada al 100%:** Orden lógico real (`Probes → Service name: http → Observabilidad → HPA → VPA Off → KEDA`), Probes rotos vs sanos (`12-probes-hpa.yaml`), Autoescalado (`HPA`/`VPA`/`KEDA`), Observabilidad en 3 Señales (`Prometheus`, `Loki` + Promtail PII, `Tempo`), los 7 tropiezos reales resueltos (WSL2 `inotify`, `vpa-up.sh`, `DROPPED`, `curl -sgG`, webhook KEDA), **`SLO` (`43.2 min/mes`)** y puente directo a **S9**.
+9. **[`K8S-09-GUIA-PREVIA-SESION-9.md`](./K8S-09-GUIA-PREVIA-SESION-9.md)** — **Adelanto y guía previa Sesión 9:** RBAC de mínimo privilegio (`ServiceAccount`, `Role`, `RoleBinding`, `kubectl auth can-i`), `audit.log` forense en el Control Plane, políticas de admission con **Kyverno** (`Audit` vs `Enforce`, `:latest`, `runAsNonRoot`, `resources`), firma de imágenes con **cosign** (`verifyImages`, puente a S10), trampas clásicas de clase y plantilla lista para la tarea asíncrona (5 reglas de negocio → Kyverno) con [`13-rbac-kyverno-ejemplo.yaml`](./practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml).
 
 ---
 
