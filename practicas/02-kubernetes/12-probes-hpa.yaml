@@ -80,6 +80,8 @@ spec:
   selector:
     app: demo-api-s8
   ports:
+    # CLAVE S8: "name: http" es obligatorio para que Prometheus (ServiceMonitor) no descarte endpoints (DROPPED)
+    # y recuerda cargar con hey contra el Service/NodePort (port-forward solo apunta a 1 Pod).
     - name: http
       port: 80
       targetPort: 8080

@@ -90,19 +90,25 @@ flowchart LR
 2. **`livenessProbe` (`/healthz`):** *"¿Mi proceso se congeló?"* Si falla, `kubelet` **REINICIA** el contenedor. **JAMÁS** lo apuntes a una BD ni a una ruta `404` porque crea **`CrashLoopBackOff`** sobre un proceso sano.
 3. **`readinessProbe` (`/readyz`):** *"¿Puedo atender clientes?"* Si falla (ej. BD lenta), solo te saca del `Service` **sin reiniciar el Pod**.
 
-### 2. Autoescalado (`HPA` vs `VPA` vs `KEDA`)
-- **`HPA`:** Escala **más réplicas** por CPU/RAM (`metrics-server`) o latencia **`p95 > 200 ms`** (Prometheus Adapter). **Obligatorio:** declara `resources.requests.cpu` o no escalará.
-- **`VPA`:** Recomienda o ajusta **`requests`/`limits`** según uso real. Úsalo en modo **`Off`** como recomendador (`kubectl describe vpa`). **REGLA DE ORO:** nunca mezcles **`VPA-CPU` en `Auto`** con **`HPA-CPU`** (pelean por la misma métrica).
-- **`KEDA` (`ScaledObject`):** Escala por **eventos externos** (colas o consultas Prometheus) y **sí baja a `0` réplicas** tras su `cooldownPeriod`.
+### 2. Autoescalado (`HPA` vs `VPA` vs `KEDA`) — Orden Correcto
+- **Secuencia recomendada para no perderse:** `1. Probes` → `2. Service (con name: http)` → `3. Prometheus + Loki + Tempo` → `4. HPA (CPU)` → `5. VPA (Off)` → `6. Borrar HPA previo y activar KEDA`.
+- **`HPA`:** Escala **más réplicas** por CPU/RAM (`metrics-server`) o latencia **`p95 > 200 ms`** (requiere instalar `prometheus-adapter` aparte). **Obligatorio:** declara `resources.requests.cpu` y apunta tu carga (`hey`) al **`Service`**, porque `port-forward` conecta a **1 solo Pod** y no reparte tráfico entre réplicas.
+- **`VPA`:** Recomienda o ajusta **`requests`/`limits`** según uso real. Úsalo en modo **`Off`** como recomendador (`kubectl describe vpa`, `apiVersion: autoscaling.k8s.io/v1`). **REGLA DE ORO:** nunca mezcles **`VPA-CPU` en `Auto`** con **`HPA-CPU`**.
+- **`KEDA` (`ScaledObject`):** Escala por **eventos externos** (colas o consultas Prometheus) y **sí baja a `0` réplicas** tras su `cooldownPeriod`. **Ojo:** KEDA crea un `HPA` propio por debajo; si ya tienes un `HPA` manual vivo en ese Deployment, debes borrarlo antes o el webhook de KEDA rechazará el despliegue.
 
 ### 3. Las 3 Señales + `SLO` (`43.2 min/mes`)
 ```text
   Alerta de fallo
      ├─ 1. Métricas (Prometheus + ServiceMonitor + Grafana) ──▶ ¿QUÉ pasó y a QUÉ HORA? (p95, errores 5xx)
-     ├─ 2. Logs (Loki: {namespace="demo-dev"})              ──▶ ¿POR QUÉ falló a esa hora? (excepción exacta)
+     ├─ 2. Logs (Loki + Promtail con enmascarado PII)       ──▶ ¿POR QUÉ falló a esa hora? (excepción exacta)
      └─ 3. Trazas (Tempo / OTLP)                            ──▶ ¿DÓNDE se atoró? (Gateway -> API -> SQL 3.4s)
 ```
-- **Error Budget:** Un mes de 30 días tiene **`43,200 minutos`**. Con **SLO de `99.9%`**, solo puedes fallar **`43.2 minutos al mes`** (`0.1%`). Si todavía tienes margen, puedes liberar cambios; si agotaste el presupuesto, **congelas deploys riesgosos y estabilizas**.
+- **4 trucos clave de S8 que te ahorran horas:**
+  1. **`ServiceMonitor` en `DROPPED`:** Tu `Service` debe tener **`name: http`** en `spec.ports` y los *labels* exactos que busca Prometheus; si falta `name: http`, descarta los endpoints (`ACTIVE: 0`).
+  2. **`curl` a Prometheus y Alpine:** En PromQL usa siempre `curl -sgG ... --data-urlencode 'query=...'` (sin `-g`, `{...}` falla). Y dentro de pods Alpine usa `kubectl exec <pod> -- wget -qO- ...` (trae `--`, y Alpine no trae `curl`).
+  3. **Targets internos en `minikube` (`10257`, `10259`, `2381`):** Es normal verlos `DOWN` en `minikube`; lo importante es que tu API aparezca `ACTIVE` (`up == 1`).
+  4. **Loki en Grafana + `inotify` en WSL2:** Si *Save & test* falla en Grafana UI, el datasource se carga por `ConfigMap` (`grafana_datasource: "1"`). Si un nodo cae a `NotReady` por `Too many open files`, sube `fs.inotify.max_user_watches` en Linux.
+- **Error Budget:** Un mes de 30 días tiene **`43,200 minutos`**. Con **SLO de `99.9%`**, solo puedes fallar **`43.2 minutos al mes`** (`0.1%`). Si todavía tienes margen, puedes liberar cambios; si agotaste el presupuesto, **congelas deploys riesgosos y estabilizas**. *(Al cierre de S8 ya viste las bases de **S9 Seguridad**: avisos de `PSS restricted`, el webhook de KEDA y los permisos `RBAC` entre namespaces).*
 
 ---
 

@@ -432,11 +432,11 @@ for i in $(seq 1 20); do curl -s http://localhost:8083/version; done | sort | un
 #### 🎯 Idea clave en 15 segundos
 > "Un **`livenessProbe`** mal apuntado tumba apps sanas; **`HPA` escala réplicas, `VPA` recomienda `requests`, `KEDA` escala por eventos hasta 0**, y **Prometheus + Loki + Tempo** responden QUÉ pasó, DÓNDE y POR QUÉ."
 
-#### 🗣️ Qué explicar
-Apóyate en la lámina [`./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg`](./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg):
+#### 🗣️ Qué explicar (y en qué orden darlo para no confundir al grupo)
+Apóyate en la lámina [`./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg`](./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg) y sigue este orden lógico: **1. Probes → 2. `Service` con `name: http` → 3. Observabilidad (Prometheus/Loki/Tempo) → 4. `HPA` → 5. `VPA Off` → 6. Quitar `HPA` y activar `KEDA`**.
 1. **`startup` vs `liveness` vs `readiness`:** Si falla `liveness`, `kubelet` **reinicia** el contenedor (nunca lo apuntes a una BD ni a rutas `404`!). Si falla `readiness`, solo sale del `Service`.
-2. **Regla de oro `HPA` vs `VPA` vs `KEDA`:** `HPA` necesita `resources.requests` para calcular `%` (y puede usar métricas custom `p95 > 200ms` con Prometheus Adapter). Usa **`VPA` en modo `Off`** para obtener `requests` reales; **jamás combines `VPA-CPU Auto` con `HPA-CPU`**. **`KEDA`** (`ScaledObject`) escala por eventos/Prometheus y baja a `0` réplicas.
-3. **Las 3 Señales + `SLO 99.9%`:** Métricas (`Prometheus` + `ServiceMonitor`), Logs (`Loki`), Trazas (`Tempo`). Al `99.9%`, en `30` días tienes **`43.2 min/mes`** de Error Budget para decidir si despliegas o estabilizas.
+2. **Regla de oro `HPA` vs `VPA` vs `KEDA`:** `HPA` necesita `resources.requests` para calcular `%` (y cargar vía `Service`, no `port-forward` que pega a 1 solo Pod; `p95 > 200ms` requiere `prometheus-adapter` aparte). Usa **`VPA` en modo `Off`** (`autoscaling.k8s.io/v1`) para obtener `requests` reales; **jamás combines `VPA-CPU Auto` con `HPA-CPU`**. **`KEDA`** (`ScaledObject`) crea un `HPA` por debajo: borra cualquier `HPA` previo antes de activarlo.
+3. **Las 3 Señales + `SLO 99.9%`:** Métricas (`Prometheus` + `ServiceMonitor`, consulta con `curl -sgG --data-urlencode`), Logs (`Loki` + Promtail con PII masking), Trazas (`Tempo`). Al `99.9%`, en `30` días tienes **`43.2 min/mes`** de Error Budget para decidir si despliegas o estabilizas (y conecta con S9 vía `PSS`, `Admission` webhooks y `RBAC`).
 
 #### 💻 Demo en vivo (Probes + HPA + Error Budget)
 ```bash
@@ -467,7 +467,7 @@ python3 -c "print(30*24*60*0.001, 'minutos/mes')"
 
 ---
 
-## Acordeón de Emergencias en Clase (16 Errores Reales en Vivo)
+## Acordeón de Emergencias en Clase (21 Errores Reales en Vivo)
 
 | Qué dice la pantalla | Por qué pasó | Solución en 30 segundos |
 | --- | --- | --- |
@@ -486,4 +486,9 @@ python3 -c "print(30*24*60*0.001, 'minutos/mes')"
 | `SealedSecret` dice `DATA: 0` o `unchanged` | Había un `Secret` ajeno previo o solo borraste el `Secret` y no el `SealedSecret`. | `kubectl delete sealedsecret <nombre>`, sella con `kubeseal ... && rm secret.yaml` y reaplica. |
 | `dial tcp ...:10250: connect: connection refused` | Tras suspender WSL2, el `kubelet` de ese nodo Worker quedó en `NotReady`. | `minikube ssh -p mi-cluster -n <nodo> -- 'sudo systemctl restart kubelet'` y usa `deploy/<nombre>`. |
 | `HPA` muestra `TARGETS: <unknown>` y no escala | Falta `resources.requests.cpu` en el contenedor o `metrics-server` está apagado. | Declarar `requests.cpu` y validar `kubectl top pods`. |
-| `ServiceMonitor` no manda datos a Grafana | Faltan labels coincidentes o la etiqueta `release` que espera Prometheus. | `kubectl get svc --show-labels` y agregar `release` al `ServiceMonitor`. |
+| `ServiceMonitor` no manda datos a Grafana (`DROPPED: 3`) | Faltan labels coincidentes, la etiqueta `release` de Prometheus o **`name: http`** en `spec.ports` del `Service`. | `kubectl get svc --show-labels`, nombra el puerto `name: http` y agrega `release`. |
+| `kubectl exec` falla con `curl: executable file not found` | Faltó `--` antes del comando remoto y Alpine no trae `curl`. | `kubectl exec <pod> -- wget -qO- http://localhost:8000/healthz`. |
+| `hey` sobre `port-forward` no dispara HPA y `p95` sale `<unknown>` | `port-forward` pega a 1 solo Pod (no al `Service`), o falta `prometheus-adapter` para métricas custom. | Cargar directo al `Service` (`NodePort` o Pod interno) y probar HPA CPU primero. |
+| `KEDA ScaledObject` rechazado (`admission webhook denied`) | Ya existía otro `HPA` manual vivo en ese Deployment (KEDA crea el suyo). | `kubectl delete hpa <nombre>` antes de aplicar el `ScaledObject`. |
+| `curl` a Prometheus devuelve vacío / Loki UI `unexpected IDENTIFIER` | `curl` sin `-sgG` interpreta `{...}` PromQL; Grafana nuevo choca con healthcheck viejo de Loki. | `curl -sgG ... --data-urlencode 'query=...'` y cargar Loki vía `ConfigMap` (`grafana_datasource: "1"`). |
+| Nodo `NotReady` (`Too many open files`) o fallo `vpa-up.sh` (`1.8.1`) | Límites `inotify` de WSL2 agotados; `--depth 1` sin tags y `vpa-up.sh` fuera de ruta. | `sudo sysctl -w fs.inotify.max_user_watches=1048576 fs.inotify.max_user_instances=8192` + fetch tag y correr dentro de `vertical-pod-autoscaler`. |

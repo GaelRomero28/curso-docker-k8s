@@ -73,4 +73,8 @@
 | **Probes (`startup` / `liveness` / `readiness`)** | Controles de salud: `startup` da margen al arranque; `liveness` reinicia el Pod si falla; `readiness` solo lo saca temporalmente del `Service`. | `kubectl describe pod` |
 | **`HPA` / `VPA` / `KEDA`** | Autoescalado: `HPA` cambia **réplicas** por CPU o p95; `VPA` recomienda/ajusta **`requests`/`limits`**; `KEDA` escala por **eventos** (incluso a `0`). | `kubectl get hpa,vpa,scaledobject` |
 | **Las 3 Señales (`Prometheus` / `Loki` / `Tempo`)** | Observabilidad completa: **Métricas** (QUÉ/cuándo), **Logs** (POR QUÉ) y **Trazas** (DÓNDE se atoró la petición). | Grafana `:3000` |
+| **`ServiceMonitor`** | Objeto de Prometheus Operator que descubre qué Pods raspar en `/metrics`; exige `labels` coincidentes y puerto nombrado (`name: http`) en el `Service`. | `ACTIVE` vs `DROPPED` |
+| **`Promtail` (+ PII masking)** | Agente que lee logs de los nodos y puede enmascarar datos sensibles (tarjetas, correos, CURP) antes de mandarlos a Loki. | `loki-stack` |
+| **`Sidecar` (`grafana_datasource` / `dashboard`)** | `ConfigMap` con etiqueta especial que Grafana detecta automático al arrancar sin tener que configurar datasources/dashboards a mano. | `grafana_datasource: "1"` |
+| **`Admission Webhook`** | Guardia que valida o bloquea un `kubectl apply` antes de entrar a `etcd` (ej. KEDA rechazando doble HPA; anticipo de S9). | `denied the request` |
 | **`SLO` y Error Budget** | Meta medible de disponibilidad (ej. `99.9%` = **`43.2 min/mes`** de margen de fallo) que decide si puedes desplegar o debes estabilizar. | `30*24*60*0.001` |

@@ -368,7 +368,7 @@
         <button class="tab-btn" onclick="openTab('s7', this)">6. Blue-Green y Canary (S7)</button>
         <button class="tab-btn" onclick="openTab('s8', this)">7. Probes, Escalado, SLO (S8)</button>
         <button class="tab-btn" onclick="openTab('prod', this)">8. Prod (HA 3x3 y Red)</button>
-        <button class="tab-btn" onclick="openTab('quiz', this)">9. Quiz K8s (14)</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">9. Quiz K8s (15)</button>
       </div>
 
       <!-- TABS MEDIA & KIT -->
@@ -885,13 +885,25 @@
           <div id="slo-result"></div>
         </div>
       </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3>🗺️ 5. Aterrizaje Real de S8: Orden Lógico, Tropiezos de Clase y Puente hacia S9</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Si sentiste que S8 iba a mil por hora o que los comandos chocaban entre sí, revisa estas 4 tarjetas con exactamente lo que pasó y por qué:</p>
+        <div id="s8-real-filters" class="filter-bar">
+          <button class="pill-btn active" onclick="simS8Real('order', this)">🧭 Orden lógico real</button>
+          <button class="pill-btn" onclick="simS8Real('scale', this)">⚡ Trampas HPA / VPA / KEDA</button>
+          <button class="pill-btn" onclick="simS8Real('obs', this)">🔥 Trampas Prometheus / Loki / WSL2</button>
+          <button class="pill-btn" onclick="simS8Real('s9', this)">🛡️ Puente directo a S9</button>
+        </div>
+        <div id="s8-real-grid" class="split-2"></div>
+      </div>
     </section>
 
     <section id="tab-quiz" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span><strong>Prueba de Fuego K8s:</strong> 14 preguntas reales (<code>S4–S8</code>). Si sacas 12/14 o más, ya tienes el dominio para explicarlo.</span>
+        <span><strong>Prueba de Fuego K8s:</strong> 15 preguntas reales (<code>S4–S8</code>). Si sacas 13/15 o más, ya tienes el dominio para explicarlo.</span>
         <div style="display:flex; align-items:center; gap:8px;">
-          <span id="quiz-score" class="badge-top">Puntaje: 0 / 14</span>
+          <span id="quiz-score" class="badge-top">Puntaje: 0 / 15</span>
           <button class="btn" onclick="resetQuiz()">↺ Reiniciar</button>
         </div>
       </div>
@@ -1709,7 +1721,10 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
         ans: 0, exp: "Si liveness falla cuando cae la BD, reinicia en bucle tu API sana. Para escalar, usa VPA en modo Off solo como recomendador junto a HPA." },
       { q: "14. Ante un incidente de lentitud con SLO mensual de 99.9% (43.2 min de error budget), ¿en qué orden usas las 3 señales y qué decides si ya gastaste los 43.2 min?",
         opts: ["Métricas (Prometheus: QUÉ y a qué hora) -> Logs (Loki: POR QUÉ) -> Trazas (Tempo: DÓNDE); si el Error Budget llegó a 0 congelas despliegues riesgosos y estabilizas", "Solo miras kubectl get nodes y despliegas cambios urgentes un viernes", "Usas Tempo para ver cuánta RAM queda en etcd"],
-        ans: 0, exp: "Las 3 señales se complementan (QUÉ/CUÁNDO, POR QUÉ y DÓNDE). Cuando agotas tus 43.2 minutos mensuales al 99.9%, priorizas confiabilidad sobre nuevas entregas." }
+        ans: 0, exp: "Las 3 señales se complementan (QUÉ/CUÁNDO, POR QUÉ y DÓNDE). Cuando agotas tus 43.2 minutos mensuales al 99.9%, priorizas confiabilidad sobre nuevas entregas." },
+      { q: "15. En S8, Prometheus muestra tus Pods en DROPPED (ACTIVE: 0), y al aplicar KEDA te rechaza con 'admission webhook denied'. ¿Qué dos requisitos faltaron?",
+        opts: ["Faltó 'name: http' en spec.ports del Service (para el ServiceMonitor) y borrar el HPA manual previo antes de crear el ScaledObject de KEDA", "Faltó reiniciar etcd y cambiar la versión de Docker Desktop", "Faltó poner el Service como NodePort y subir VPA a modo Auto"],
+        ans: 0, exp: "ServiceMonitor exige que el puerto del Service se llame exactamente como indica (ej. name: http). Además KEDA crea su propio HPA por debajo y su webhook bloquea duplicados." }
     ];
 
     let quizAnswered = new Array(quizData.length).fill(null);
@@ -1826,12 +1841,12 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md", desc: "Código comentado línea por línea de practicas/01-docker." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-01-CONTEXTO-Y-HERRAMIENTAS.md", desc: "Mapa de las 14+ herramientas y script sandbox_floci.sh." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-02-DE-CERO-A-DOMINAR-S4-S5.md", desc: "S4 y S5 en orden lógico: película 8 pasos, Static Pods, PSS y Workloads." },
-      { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 21: S4–S8)." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 21 + acordeón de 21 errores)." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML comentados de practicas/02-kubernetes." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Costos y arquitectura: minikube vs On-Premise vs EKS/AKS/GKE." },
       { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Sesión 6 real: ConfigMap, Secret (base64), env vs 0444, kubeseal y tropiezos de clase." },
       { tag: "K8S", cls: "tag-core", path: "K8S-07-GUIA-PREVIA-SESION-7.md", desc: "Sesión 7 completa: Rollbacks, Blue-Green, Canary, Ingress + TLS, Longhorn (PV/PVC) y NetworkPolicy." },
-      { tag: "K8S", cls: "tag-core", path: "K8S-08-GUIA-PREVIA-SESION-8.md", desc: "Sesión 8 (Hoy): Probes rotos vs sanos, HPA/VPA/KEDA, Prometheus+Loki+Tempo y SLO." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-08-GUIA-PREVIA-SESION-8.md", desc: "Sesión 8 aterrizada: orden real, Probes, HPA/VPA/KEDA, Prometheus+Loki+Tempo, 7 tropiezos y puente S9." },
       { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original (respaldo histórico)." },
       { tag: "EXTRA", cls: "tag-future", path: "PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md", desc: "Notas iniciales de mejora al Playbook (respaldo histórico)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/00-entorno/crear-cluster.sh", desc: "Script transparente para crear mi-cluster (3 nodos)." },
@@ -2745,6 +2760,67 @@ histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by 
         </div>`;
     }
     calcSlo();
+
+    const s8RealData = {
+      order: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--cyan);">
+          <strong style="color:var(--cyan);">🧭 Por qué en clase parecía cruzado (Orden real S8):</strong><br><br>
+          1. <strong>Probes sanos</strong> → 2. <strong>Service</strong> (con <code>labels</code> y <code>name: http</code>)<br>
+          3. <strong>Observabilidad</strong> (<code>Prometheus + Loki + Tempo</code> en <code>monitoreo</code>)<br>
+          4. <strong>HPA por CPU</strong> → 5. <strong>VPA en modo <code>Off</code></strong> → 6. <strong>Quitar HPA y activar KEDA</strong>.
+        </div>`,
+        right: `<div class="explain-card" style="margin-top:0; border-color:var(--amber);">
+          <strong style="color:var(--amber);">💡 Qué conectó con qué al final del día:</strong><br><br>
+          • <strong>Métricas reales de tu app:</strong> Si la API solo expone contador de peticiones + uptime (sin histograma <code>p95</code> ni OTLP), graficas tráfico y CPU real en Grafana, y usas ese contador para disparar <strong>KEDA</strong>.
+        </div>`
+      },
+      scale: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--rose);">
+          <strong style="color:var(--rose);">❌ Por qué <code>hey</code> + <code>HPA</code> + <code>VPA</code> fallaban:</strong><br><br>
+          • <strong><code>port-forward</code> conecta a 1 solo Pod</strong> (no balancea tráfico entre réplicas): debes cargar directo contra el <code>Service</code>.<br>
+          • <code>HPA custom (p95)</code> pide <code>prometheus-adapter</code> aparte.<br>
+          • <strong><code>KEDA</code> choca con <code>HPA</code> previo:</strong> su webhook (<code>vscaledobject.kb.io</code>) niega duplicar escaladores.
+        </div>`,
+        right: `<div class="terminal" style="margin-top:0;"><span class="term-cmd"># Fix VPA installer (vpa-up.sh con --depth 1):</span>
+git -C /tmp/autoscaler fetch --depth 1 origin tag vertical-pod-autoscaler-1.8.1
+(cd /tmp/autoscaler/vertical-pod-autoscaler &amp;&amp; ./hack/vpa-up.sh)
+<span class="term-cmd"># YAML VPA exige: apiVersion: autoscaling.k8s.io/v1</span>
+<span class="term-ok"># Antes de aplicar KEDA ScaledObject: kubectl delete hpa &lt;nombre&gt;</span></div>`
+      },
+      obs: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--emerald);">
+          <strong style="color:var(--emerald);">✅ Prometheus, Loki y WSL2 en 3 puntos clave:</strong><br><br>
+          • <strong><code>DROPPED: 3 / ACTIVE: 0</code>:</strong> El <code>Service</code> necesita <code>name: http</code> en <code>ports</code>.<br>
+          • <strong><code>curl</code> PromQL vacío:</strong> Usa siempre <code>curl -sgG --data-urlencode</code> por las llaves <code>{}</code>. (En Alpine: usa <code>-- wget</code>, no <code>curl</code>).<br>
+          • <strong>Targets <code>10257/10259/2381</code> down:</strong> Normal en <code>minikube</code> (127.0.0.1).
+        </div>`,
+        right: `<div class="terminal" style="margin-top:0;"><span class="term-cmd"># 1. Si un nodo cae NotReady (Too many open files en WSL2):</span>
+sudo sysctl -w fs.inotify.max_user_watches=1048576 fs.inotify.max_user_instances=8192
+
+<span class="term-cmd"># 2. Si Loki Save &amp; test da 'unexpected IDENTIFIER':</span>
+# Se versiona ConfigMap con label grafana_datasource: "1" (sidecar)</div>`
+      },
+      s9: {
+        left: `<div class="explain-card" style="margin-top:0; border-color:var(--purple);">
+          <strong style="color:var(--purple);">🛡️ Ya viste S9 funcionando ayer sin saberlo:</strong><br><br>
+          • <strong>PSS (Estándares):</strong> Viste <code>Warning: would violate PodSecurity "restricted"</code> al lanzar Pods rápidos de carga.<br>
+          • <strong>Admission Webhooks:</strong> KEDA bloqueó doble HPA (<code>admission webhook denied</code>) y VPA levantó su webhook.
+        </div>`,
+        right: `<div class="explain-card" style="margin-top:0; border-color:var(--cyan);">
+          <strong style="color:var(--cyan);">🔑 RBAC (Lo que sigue en Sesión 9):</strong><br><br>
+          • Prometheus, Promtail, KEDA y VPA necesitaron <code>ServiceAccount</code> + <code>ClusterRole</code> para leer métricas y escalar Pods desde otro namespace.<br>
+          • En <strong>S9</strong> aprenderás a definir esos permisos mínimos para humanos y servicios.
+        </div>`
+      }
+    };
+    function simS8Real(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s8-real-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s8-real-grid').innerHTML = s8RealData[k].left + s8RealData[k].right;
+    }
+    simS8Real('order');
   </script>
 </body>
 </html>

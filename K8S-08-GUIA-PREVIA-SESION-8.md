@@ -1,14 +1,36 @@
-# K8s 08 — Guía Completa para Tu Sesión 8 (`Probes`, `HPA / VPA / KEDA`, Observabilidad en 3 Señales y `SLO`)
+# K8s 08 — Sesión 8 Aterrizada al 100%: `Probes`, `HPA / VPA / KEDA`, Observabilidad (`Prometheus + Loki + Tempo`), `SLO` y Tropiezos Reales
 
-> **Para qué sirve esta guía:** Llegar a tu clase de **hoy (Sesión 8)** entendiendo desde cero **todo** lo que vas a ver: por qué un `livenessProbe` mal apuntado provoca `CrashLoopBackOff` en una app sana, cómo elegir entre **`HPA`**, **`VPA`** y **`KEDA`**, cómo cazar un incidente en minutos combinando **Prometheus + Loki + Tempo**, y cómo calcular un **SLO y su presupuesto de error** (`43.2 min/mes`).
+> **Por qué tanta gente se pierde en S8 (y cómo aterrizarlo hoy en 10 minutos):**  
+> La **Sesión 8** mezcla demasiadas herramientas nuevas a la vez y, para colmo, muchas guías de laboratorio traen el **orden cruzado** (te piden probar `HPA custom` y `KEDA` por Prometheus *antes* de instalar Prometheus), **nombres de namespaces distintos** (`observability` vs `monitoreo`), **`Service` sin puerto nombrado** y varios **bugs reales de WSL2 / Helm / VPA**.  
+> Aquí tienes **exactamente qué hace cada pieza, en qué orden lógico van, cómo se conectaron entre sí y por qué falló cada cosa**.
 
 ![Sesión 8: Probes, Autoescalado y Observabilidad](./assets/11-sesion-8-probes-autoescalado-observabilidad.jpg)
 
 ---
 
-## 1. Los 3 Probes sin Confusión (El Error Clásico de Producción)
+## 0. El Mapa Mental Real: El Orden Correcto para No Perderte en S8
 
-Que un contenedor diga `Running` solo significa que el proceso Linux arrancó, **no** que tu API pueda responder clientes. Para eso existen los **3 Probes**, y confundir `liveness` con `readiness` es una de las causas más comunes de caídas en producción:
+Olvida el orden desordenado; en el mundo real **toda la Sesión 8 se construye en esta secuencia exacta**:
+
+```mermaid
+flowchart LR
+    P1["1. Probes Sanos<br/>(startup / liveness / readiness)"] --> P2["2. Service con labels<br/>y port name: http"]
+    P2 --> P3["3. Observabilidad (monitoreo)<br/>Prometheus + Loki + Tempo"]
+    P3 --> P4["4. HPA por CPU<br/>(carga sobre Service, no port-forward)"]
+    P4 --> P5["5. VPA en modo Off<br/>(lee requests reales)"]
+    P5 --> P6["6. Quitar HPA manual<br/>y activar KEDA (eventos)"]
+```
+
+- **Por qué en clase parecía que nada encajaba al principio:**
+  1. Sin `Service` (y sin `name: http` en su puerto), ni el tráfico de carga (`hey`) reparte entre réplicas ni Prometheus logra raspar métricas (`DROPPED`).
+  2. Si corres `HPA custom` o `KEDA` **antes** de desplegar Prometheus, no existen las series que esperan consultar.
+  3. **KEDA crea su propio HPA por debajo**: si dejas encendido un `HPA` previo en el mismo `Deployment`, el *webhook* de KEDA rechaza el despliegue.
+
+---
+
+## 1. Los 3 Probes sin Confusión (`startup`, `liveness` y `readiness`)
+
+Que un Pod diga `Running` solo significa que el proceso Linux arrancó, **no** que tu API pueda responder clientes.
 
 ```mermaid
 flowchart TD
@@ -24,108 +46,118 @@ flowchart TD
 | Probe | Pregunta que responde | Qué hace `kubelet` si falla | Qué debes probar ahí (y qué **JAMÁS** probar) |
 | --- | --- | --- | --- |
 | **`startupProbe`** | *"¿Ya terminé de cargar?"* | Frena a `liveness` y `readiness` hasta que la app termine su arranque lento. | Úsalo en Java/Spring o apps pesadas que tardan 30–60 s en iniciar. Evita que `liveness` las mate antes de nacer. |
-| **`livenessProbe`** | *"¿Mi proceso sigue vivo o se congeló en un deadlock?"* | **MATA y reinicia el contenedor** (`RESTARTS + 1` → `CrashLoopBackOff`). | Apunta a `/healthz` interno ligero. **REGLA DE ORO:** jamás lo apuntes a una ruta que dependa de la BD o a una ruta inexistente (`404`): si la BD parpadea, reiniciar tu API solo empeora el apagón! |
-| **`readinessProbe`** | *"¿Estoy listo para atender usuarios?"* | **Saca al Pod de los `Endpoints` del `Service`** sin reiniciarlo. Cuando mejora, vuelve solo. | Apunta a `/readyz` (aquí **SÍ** puedes revisar conexión a BD/Redis). Si la BD falla 10 s, deja de recibir peticiones sin entrar en `CrashLoopBackOff`. |
+| **`livenessProbe`** | *"¿Mi proceso sigue vivo o se congeló?"* | **MATA y reinicia el contenedor** (`RESTARTS + 1` → `CrashLoopBackOff`). | Apunta a `/healthz` interno ligero. **REGLA DE ORO:** jamás lo apuntes a una ruta que dependa de la BD ni a una ruta `404` (`/salud`): reiniciar una API sana por culpa de la BD o un `404` solo empeora la caída! |
+| **`readinessProbe`** | *"¿Estoy listo para atender usuarios?"* | **Saca al Pod de los `Endpoints` del `Service`** sin reiniciarlo. Cuando mejora, vuelve solo. | Apunta a `/readyz` (aquí **SÍ** puedes revisar conexión a BD/Redis). |
 
-### Pasos 1–3 del Lab: El Crimen (`404`), Autopsia y Corrección
-1. **El crimen:** Despliegas un Pod donde el proceso está 100% sano, pero `livenessProbe` apunta a `/healthz-que-no-existe`.
-2. **La autopsia en 2 comandos:**
-   ```bash
-   kubectl describe pod <pod> -n demo-dev | grep -A5 'Liveness\|Events' | tail -12
-   # Verás: Liveness probe failed: Get http://.../healthz-que-no-existe: statuscode 404
-   kubectl get deploy <nombre> -n demo-dev -o jsonpath='{.spec.template.spec.containers[*].livenessProbe}{"\n"}'
-   ```
-3. **La corrección:** Usar `startupProbe` generoso + `livenessProbe` en `/healthz` + `readinessProbe` en `/readyz` (ejemplo listo y compatible con `PSS restricted` en [`12-probes-hpa.yaml`](./practicas/02-kubernetes/12-probes-hpa.yaml)).
+### El experimento del Probe roto (`404`) y un tropiezo de `exec`
+```bash
+# 1. Ver el evento exacto del liveness fallando (404)
+kubectl describe pod <pod> -n demo-dev | grep -A5 'Liveness\|Events' | tail -12
+kubectl get deploy <nombre> -n demo-dev -o jsonpath='{.spec.template.spec.containers[*].livenessProbe}{"\n"}'
+
+# 2. Cuidado al probar dentro de contenedores Alpine (Error real de S8):
+# ❌ kubectl exec <pod> -c api curl -s localhost:8000/healthz  -> falla sin "--" y Alpine NO trae curl!
+# ✅ Usa "--" y wget (o Python) o port-forward desde tu host:
+kubectl exec <pod> -n demo-dev -- wget -qO- http://localhost:8000/healthz
+```
 
 ---
 
 ## 2. Autoescalado Inteligente: **`HPA` vs `VPA` vs `KEDA`**
 
-En Kubernetes hay **3 autoescaladores** completamente distintos. Entender qué mide cada uno y cuál **no** mezclar con otro evita guerras internas en el clúster:
+En Kubernetes hay **3 autoescaladores** distintos, y entender su relación evita todos los bloqueos que suelen aparecer en S8:
 
-| Herramienta | Qué ajusta | Disparador (Qué mira) | ¿Baja a `0` réplicas? | Regla de oro / Trampa clásica |
+| Herramienta | Qué ajusta | Disparador (Qué mira) | ¿Baja a `0` réplicas? | Regla de oro / Trampa real de laboratorio |
 | --- | --- | --- | --- | --- |
-| **`HPA`** *(Horizontal Pod Autoscaler)* | **Más o menos réplicas (Pods)** (`minReplicas: 1` a `max: 6`). | CPU / RAM (`metrics-server`) **o métrica custom** (latencia **p95 > 200 ms** vía **Prometheus Adapter**). | ❌ No nativo (`min >= 1`). | **Sin `resources.requests` declarados en el Deployment, el HPA NO escala** (no sabe qué significa "60%"). Cooldown de bajada por defecto: **~5 minutos** (para evitar rebotes). |
-| **`VPA`** *(Vertical Pod Autoscaler)* | **Tamaño (`requests` y `limits`)** de CPU/RAM dentro de cada Pod. | Historial real de consumo observado (tarda ~5 min con carga en juntar datos). | ❌ No cambia réplicas. | Úsalo en modo **`Off`** como **recomendador** (`lowerBound` / `target` / `upperBound`). En **`Auto`** reinicia Pods para reajustar RAM/CPU. **JAMÁS combines `VPA-CPU` en `Auto` con `HPA-CPU`**: ambos pelean por la misma métrica! |
-| **`KEDA`** *(Kubernetes Event-driven Autoscaling)* | **Réplicas (de `0` hasta `N`)** usando un `ScaledObject`. | **Eventos externos:** profundidad de colas (RabbitMQ, Kafka, SQS) o alertas/series de **Prometheus** (ej. p95 > umbral). | ✅ **Sí (Scale-to-Zero)** tras su `cooldownPeriod` (ej. `120s`). | Ideal para *workers* de colas o microservicios que pueden apagarse por la noche cuando no hay eventos. Si dice `no triggers found`, revisa `serverAddress` hacia Prometheus. |
+| **`HPA`** *(Horizontal Pod Autoscaler)* | **Número de réplicas (Pods)** (`minReplicas: 1` a `max: 6+`). | CPU / RAM (`metrics-server`) **o métrica custom** (p95 vía **Prometheus Adapter**). | ❌ No nativo (`min >= 1`). | **1)** Sin `resources.requests.cpu` en el Pod marca `<unknown>` y no escala. **2)** Cargar vía `port-forward` conecta a **1 solo Pod** (no balancea); pega directo al **`Service`** (`NodePort` o Pod generador interno). **3)** Métrica custom (`p95`) necesita `prometheus-adapter` instalado aparte! |
+| **`VPA`** *(Vertical Pod Autoscaler)* | **Tamaño (`requests` y `limits`)** de CPU/RAM dentro de cada Pod. | Historial real de consumo observado (~5 min con carga). | ❌ No cambia réplicas. | Úsalo en modo **`Off`** como **recomendador** (`lowerBound` / `target` / `upperBound`). **JAMÁS combines `VPA-CPU Auto` con `HPA-CPU`**. El YAML exige `apiVersion: autoscaling.k8s.io/v1` (no `autoscaling/v1`!). |
+| **`KEDA`** *(Event-driven Autoscaling)* | **Réplicas (de `0` hasta `N`)** usando un `ScaledObject`. | **Eventos externos:** colas (RabbitMQ, Kafka, SQS) o series reales de **Prometheus** (ej. req/s o p95). | ✅ **Sí (Scale-to-Zero)** tras `cooldownPeriod` (ej. `120 s`). | **KEDA crea un HPA automático por debajo.** Si ya existe otro `HPA` apuntando al mismo `Deployment`, el *webhook* (`vscaledobject.kb.io`) **bloquea la creación** hasta borrar el HPA manual! |
 
-### Cómo funciona el flujo completo en el Lab (Pasos 4–8)
-1. **HPA por CPU:**
-   ```bash
-   kubectl apply -f practicas/02-kubernetes/12-probes-hpa.yaml
-   kubectl get hpa -n demo-dev -w
-   # Generar carga sostenida (~60s) con hey o curl/wget en bucle y observar REPLICAS subir:
-   # hey -z 60s -c 20 http://localhost:8080/
-   ```
-   - Si ves `TARGETS: <unknown>/60%`, espera 1–2 min a `metrics-server` o verifica que tu Pod tiene `resources.requests.cpu` definido.
-2. **HPA por métrica custom (`p95 > 200 ms`):**
-   - La CPU puede estar al 20% mientras tu app espera lenta a una BD. Por eso **Prometheus Adapter** traduce una métrica de Prometheus (percentil 95 de latencia) al API de métricas custom de K8s (`200m` = `200 ms`).
-3. **VPA en modo `Off`:**
-   - Corre carga unos minutos y revisa `kubectl describe vpa <nombre> -n demo-dev`: ahí te dice tus **`requests` reales basados en datos**, en vez de adivinar al azar!
-4. **KEDA (`ScaledObject`):**
-   - Escucha un *trigger* de Prometheus (o cola) y, al desaparecer el tráfico durante `cooldownPeriod: 120`, reduce el Deployment hasta `0` Pods para ahorrar recursos.
+### Por qué fallaba el script oficial de VPA en el lab (y cómo se arregló)
+El comando rápido de muchas guías (`git clone --depth 1 ... /tmp/autoscaler && .../hack/vpa-up.sh`) falla con **`fatal: invalid reference: vertical-pod-autoscaler-1.8.1`** por dos razones:
+1. `--depth 1` no descarga los *tags* de Git (`vertical-pod-autoscaler-1.8.1`).
+2. `vpa-up.sh` ejecuta `git switch` dentro del directorio actual, no dentro de `/tmp/autoscaler`.
+- **Solución exacta:**
+  ```bash
+  git -C /tmp/autoscaler fetch --depth 1 origin tag vertical-pod-autoscaler-1.8.1
+  (cd /tmp/autoscaler/vertical-pod-autoscaler && ./hack/vpa-up.sh)
+  ```
 
 ---
 
 ## 3. Observabilidad en **3 Señales** (`Prometheus` + `Loki` + `Tempo` en `Grafana`)
 
-Separar la herramienta de observabilidad del negocio empieza creando el namespace dedicado **`observability`** (con `kube-prometheus-stack`, `loki` y `tempo` vía `helm`).
+Separar monitoreo del negocio en su propio namespace (como **`monitoreo`** u **`observability`**) evita mezclar infraestructura pesada con tus aplicaciones.
 
-### Por qué necesitas las 3 señales (y ninguna sola basta)
+### Qué hace cada señal y cómo se conecta sin magia
 
 ```mermaid
 flowchart LR
-    INC["🔥 Alerta: Usuarios reportan lentitud / errores"] --> S1["1. MÉTRICAS (Prometheus + Grafana)<br/>¿QUÉ pasa y a QUÉ HORA?<br/>(Pico de 5xx o p95 a las 14:22)"]
-    S1 --> S2["2. LOGS (Loki)<br/>¿POR QUÉ falló a esa hora?<br/>(Error exacto: timeout postgres)"]
-    S2 --> S3["3. TRAZAS (Tempo / OTLP)<br/>¿DÓNDE se atoró la petición?<br/>(api -> auth OK -> db tardó 3.4 s)"]
+    API["API (expone /metrics + stdout + OTLP)"] -->|"/metrics (Service port name: http)"| PROM["1. Métricas: Prometheus + Grafana<br/>¿QUÉ pasa y a QUÉ HORA?"]
+    API -->|"stdout + Promtail (PII masking)"| LOKI["2. Logs: Loki<br/>¿POR QUÉ falló en ese minuto?"]
+    API -->|"OTLP gRPC/HTTP"| TEMPO["3. Trazas: Tempo<br/>¿DÓNDE se atoró la petición?"]
 ```
 
-| Señal | Herramienta en S8 | Cómo se conecta con tu app | Consulta / Dato clave que practicas |
+| Señal | Piezas involucradas | Requisito oculto para que funcione | Qué responde en un incidente |
 | --- | --- | --- | --- |
-| **1. Métricas** | **Prometheus** (+ Alertmanager) | Tu API expone `/metrics` en HTTP. Creas un **`ServiceMonitor`** (con el `label` `release` correcto del chart) para que Prometheus la descubra y raspe sola. | **`up{job="..."} == 1`**, peticiones/seg y latencia **p95**. |
-| **2. Logs** | **Loki** (+ agente Promtail/Alloy) | Recolecta stdout de los contenedores automáticamente sin base de datos pesada de texto completo. | En Grafana → Explore → Loki: **`{namespace="demo-dev"}`** (filtra por hora exacta del pico!). |
-| **3. Trazas** | **Tempo** (estándar **OTLP**) | La app envía *spans* con un `trace_id` propagado entre microservicios. | En Grafana → Explore → Tempo: buscas la traza más lenta para ver qué salto exacto consumió los milisegundos. |
+| **1. Métricas** | **Prometheus** (`kube-prometheus-stack`) + **`ServiceMonitor`** + **Grafana** | El **`Service`** de tu API debe tener los *labels* que busca el `ServiceMonitor` **Y un puerto con nombre explícito (`name: http`)**; si solo pones `port: 80` sin `name: http`, Prometheus **descarta todos los Pods (`DROPPED: 3` / `ACTIVE: 0`)**! | **QUÉ pasa y a QUÉ HORA:** ves el pico de CPU, tasa de peticiones por segundo o errores `5xx`. |
+| **2. Logs** | **Loki** + agente **Promtail** (`loki-stack`) | En el lab, **Promtail** recoge logs de los nodos y puede **enmascarar datos sensibles (PII)** como tarjetas, correos o CURP antes de guardarlos en Loki. Si el botón *Save & test* da `unexpected IDENTIFIER` en Grafana UI, carga el datasource vía `ConfigMap` con label `grafana_datasource: "1"`. | **POR QUÉ falló:** lees el traceback/excepción exacta justo a la hora del pico (`{namespace="demo-dev"}`). |
+| **3. Trazas** | **Tempo** + estándar **OpenTelemetry (`OTLP`)** | La app debe instrumentarse con SDK **OTLP** para emitir *spans* hacia Tempo (si la app demo no envía OTLP, Tempo arranca listo pero no mostrará trazas propias aún). | **DÓNDE se atoró:** ves cuánto tardó cada salto (`Gateway -> API 12ms -> SQL 3,400ms`). |
 
-### Las 3 consultas PromQL que debes reconocer al instante
-No te asustes con la sintaxis de Prometheus; léela de adentro hacia afuera:
-1. **Peticiones por segundo por ruta (*throughput*):**
-   ```promql
-   sum(rate(http_requests_total[5m])) by (handler)
+### Trucos reales con `Prometheus` y `Grafana` en terminal
+1. **Por qué `curl` a Prometheus devolvía vacío en clase:**  
+   Sin las banderas **`-g`** y **`--data-urlencode`**, `curl` interpreta las llaves `{namespace="..."}` de PromQL como rangos *glob* y rompe la URL!
+   ```bash
+   # ✅ Forma correcta siempre:
+   curl -sgG 'http://localhost:9090/api/v1/query' --data-urlencode 'query=up{namespace="demo-dev"}' | python3 -m json.tool
    ```
-   *(Calcula el ritmo por segundo de los últimos 5 min y súmalo agrupado por ruta `handler`).*
-2. **Latencia percentil 95 (`p95`, la experiencia del 95% de tus usuarios más rápidos):**
-   ```promql
-   histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))
-   ```
-   *(El `le` son las cubetas de tiempo del histograma: si `p95 = 0.28`, el 95% de respuestas tardaron menos de 280 ms).*
-3. **Tasa de errores `5xx`:**
-   ```promql
-   sum(rate(http_requests_total{status=~"5.."}[2m]))
-   ```
-
-> **Tropiezo clásico en el lab de Prometheus (`no data` en `ServiceMonitor`):**  
-> Tu `Service` y tu `ServiceMonitor` deben coincidir en etiquetas (`kubectl get svc -n demo-dev --show-labels`), **y además** el `ServiceMonitor` debe llevar la etiqueta `release` que busca la instalación de Prometheus (si falta, `Grafana` muestra el datasource vacío).
+2. **Qué métricas usar si tu API demo no expone histograma `p95`:**  
+   `histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))` funciona cuando la app exporta un **Histograma** (`_bucket`). Si una app demo sencilla solo exporta un contador de peticiones (ej. `rate(..._requests_total[5m])`) y `uptime`, graficas tráfico real + CPU por Pod y verificas la serie `up == 1` en Grafana (`ConfigMap` con label `grafana_dashboard: "1"`).
+3. **Targets del Control Plane (`10257`, `10259`, `2381`) en `DOWN` en `minikube`:**  
+   Es **100% normal** en `minikube`: corresponden a `controller-manager`, `scheduler` y métricas locales de `etcd` escuchando solo en `127.0.0.1` dentro del nodo. Lo importante es que los targets de tu app (`ACTIVE`, `up="1"`), `kubelet` y `apiserver` estén `UP`.
 
 ---
 
-## 4. **`SLO`** y **Presupuesto de Error** (*Error Budget*)
+## 4. Todos los Tropiezos Reales de S8 en Resumen (Acordeón de Supervivencia)
 
-Tener 100% de disponibilidad todo el año es prácticamente imposible (y carísimo). Por eso SRE trabaja con **SLO (*Service Level Objective*)** y **Error Budget**:
-
-- **Ejemplo clásico de clase (`SLO 99.9%` mensual):**
-  - Un mes estándar de 30 días tiene: `30 × 24 × 60 = 43,200 minutos`.
-  - Si tu objetivo (**SLO**) es **`99.9%`** disponible, tu margen de fallo permitido (**Error Budget**) es el **`0.1%`** restante:
-    **`43,200 min × 0.001 = 43.2 minutos de caída o errores al mes`**
-- **Regla práctica de negocio (¿Se despliega o se frena?):**
-  - ✅ **Quedan 35 min de presupuesto:** Tienes margen sano → **sí puedes liberar cambios y experimentar** (con Blue-Green o Canary).
-  - 🚨 **Quedan 0 min (presupuesto quemado el día 18):** **Se congelan despliegues de nuevas features** → todo el equipo se enfoca únicamente en estabilidad y corregir bugs (de ninguna manera publicas un viernes por la tarde!).
+| Síntoma que viste en pantalla | Causa raíz real | Solución exacta |
+| --- | --- | --- |
+| **`exec: "curl": executable file not found`** | Faltó `--` en `kubectl exec` y la imagen Alpine no trae `curl`. | `kubectl exec <pod> -n <ns> -- wget -qO- http://localhost:8000/healthz` o `port-forward`. |
+| **`hey` no escala el HPA y sale `<unknown>/200`** | (1) `port-forward` pega a **1 solo Pod**; sin `Service` no hay reparto; (2) falta `prometheus-adapter` para métricas custom. | Crear `Service` con `selector` correcto, cargar contra el `Service` (Pod interno o `NodePort`), y probar HPA por CPU con `requests.cpu` definidos. |
+| **Prometheus muestra `DROPPED: 3` y `ACTIVE: 0`** | Al `Service` le falta **`name: http`** en `spec.ports` (o no coinciden `labels` con el `ServiceMonitor`). | Agregar `name: http` en el `Service` (`12-probes-hpa.yaml` ya lo trae!) y verificar `labels`. |
+| **`KEDA` falla al aplicar `ScaledObject` (`webhook denied`)** | Ya existía un `HorizontalPodAutoscaler` vivo sobre el mismo `Deployment` y KEDA crea uno propio por debajo. | Borrar el `HPA` previo (`kubectl delete hpa ...`) antes de aplicar el `ScaledObject`. |
+| **Nodo `m03` en `NotReady`: `Too many open files`** | Al levantar todo el stack en WSL2, se agotaron los límites de `inotify` del kernel. | `sudo sysctl -w fs.inotify.max_user_watches=1048576 fs.inotify.max_user_instances=8192` + reiniciar `kubelet` en ese nodo. |
+| **Loki `Save & test` falla (`unexpected IDENTIFIER`)** | Healthcheck de Grafana nuevo vs versión de Loki en `loki-stack`. | Cargar el datasource vía `ConfigMap` con label `grafana_datasource: "1"`. |
+| **`vpa-up.sh` falla con `invalid reference: ...-1.8.1`** | `--depth 1` omite tags y el script corre `git switch` fuera del repo. | `git -C /tmp/autoscaler fetch --depth 1 origin tag vertical-pod-autoscaler-1.8.1` y correr desde `/tmp/autoscaler/vertical-pod-autoscaler`. |
 
 ---
 
-## 5. Checklist de Hoy y Asignación Asíncrona (S8)
+## 5. **`SLO`** y **Presupuesto de Error** (*Error Budget*)
 
-- [ ] Reproducir el crimen del **`livenessProbe` en `404`** → confirmar con `kubectl describe` + `jsonpath` → reparar separando `startupProbe`, `livenessProbe` (`/healthz`) y `readinessProbe` (`/readyz`).
-- [ ] Probar **`HPA`** escalando réplicas al generar carga (confirmando `requests` declarados) y entender **`HPA` por `p95`**.
-- [ ] Leer la recomendación del **`VPA` en modo `Off`** y ver **`KEDA`** (`ScaledObject`) escalando por evento y bajando a `0`.
-- [ ] Confirmar targets `UP` y `ServiceMonitor` en **Prometheus (`:9090`)**, armar dashboard mínimo en **Grafana (`:3000`)** (RPS, `p95`, réplicas) y diagnosticar el incidente usando **Métricas → Logs (Loki) → Trazas (Tempo)**.
-- [ ] Escribir tu tabla comparativa **HPA vs VPA vs KEDA** + tu **SLO** con su presupuesto mensual (`43.2 min/mes` al `99.9%`) y 3 alertas accionables vinculadas al presupuesto.
+Tener 100% de disponibilidad todo el año es inviable. Por eso SRE define un **SLO** medible y un **Error Budget**:
+
+- **Fórmula para `SLO 99.9%` en un mes de 30 días (`43,200` minutos):**
+  - **`43,200 min × 0.001 = 43.2 minutos de caída o errores permitidos al mes`**
+- **Cómo gobierna tus despliegues (y alertas `PrometheusRule`):**
+  - ✅ **Quedan 30 min de margen:** Puedes liberar cambios nuevos (idealmente con Blue-Green o Canary).
+  - 🚨 **Quedan 0 min (Error Budget agotado):** **Congelas liberaciones riesgosas** (prohibido desplegar un viernes por la tarde!) y todo el equipo corrige causas raíz hasta recuperar estabilidad.
+
+---
+
+## 6. Puente Directo hacia la **Sesión 9** (Seguridad: `RBAC`, Auditoría, `PSS` y `Admission`)
+
+Sin darte cuenta, al final de S8 ya viste **3 piezas reales de S9** trabajando delante de ti:
+1. **`Pod Security Standards (PSS)`:** Cuando lanzabas Pods rápidos de prueba (`carga-hpa`), Kubernetes avisaba `Warning: would violate PodSecurity "restricted:latest"`. En S9 verás cómo **exigirlo** (`enforce=restricted`) para bloquear contenedores como `root`.
+2. **`Admission Controllers` (Webhooks):** Hoy el webhook de KEDA (`admission webhook "vscaledobject.kb.io" denied the request`) y `vpa-admission-controller` interceptaron tu `kubectl apply` antes de guardar en `etcd`. En S9 verás cómo funcionan estos guardianes (como Kyverno/OPA y webhooks nativos).
+3. **`RBAC` (Permisos Mínimos):** Prometheus, Promtail, KEDA y VPA necesitaron **`ServiceAccount` + `ClusterRole`** para leer métricas o escalar Pods en `demo-dev` desde otro namespace. En S9 aprenderás a crear roles mínimos para que ni humanos ni servicios lean `Secrets` (`base64`) sin permiso.
+
+---
+
+## 7. Plantilla Lista y Checklist (`S8`)
+
+- Plantilla compatible con `PSS restricted` y `ServiceMonitor` (`name: http` incluido): [`practicas/02-kubernetes/12-probes-hpa.yaml`](./practicas/02-kubernetes/12-probes-hpa.yaml).
+- [ ] Reproducir el **`livenessProbe` roto (`404`)** → confirmar con `describe` + `jsonpath` → corregir separando `startup` / `liveness` / `readiness`.
+- [ ] Comprobar **`Service` con `name: http`** + carga repartida + **`HPA`** escalando réplicas.
+- [ ] Confirmar **`up == 1`** en Prometheus (`curl -sgG --data-urlencode`), dashboard vivo en Grafana y datasource Loki sin errores.
+- [ ] Ver recomendación del **`VPA` en modo `Off`** y observar **`KEDA`** (`ScaledObject`) escalando tras quitar el HPA manual.
+- [ ] Escribir tu tabla **HPA vs VPA vs KEDA**, tu política de autoescalado, tu **`SLO` (`43.2 min/mes` al 99.9%)** y 3 alertas accionables vinculadas al presupuesto.
