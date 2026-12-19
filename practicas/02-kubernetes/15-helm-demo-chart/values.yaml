@@ -1,0 +1,15 @@
+# Nota S11: Revisa siempre "helm show values" antes de pasar --set.
+# Aqui la clave se llama "replicas" (no "replicaCount").
+replicas: 1
+image:
+  repository: nginxinc/nginx-unprivileged
+  tag: 1.27-alpine
+containerPort: 8080
+servicePort: 80
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 150m
+    memory: 128Mi

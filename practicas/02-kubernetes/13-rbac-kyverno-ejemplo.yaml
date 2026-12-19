@@ -53,6 +53,11 @@ roleRef:
 #         any:
 #           - resources:
 #               kinds: ["Pod"]
+#       # CLAVE S9: excluye siempre namespaces de sistema/infraestructura al activar Enforce
+#       exclude:
+#         any:
+#           - resources:
+#               namespaces: ["kube-system", "kyverno", "monitoreo", "observability", "keda", "metallb-system"]
 #       validate:
 #         message: "Prohibido usar imagenes sin tag o con :latest."
 #         pattern:

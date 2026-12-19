@@ -1,0 +1,106 @@
+# Ejemplo didactico de Pipeline DevSecOps completo (Sesion 10)
+# Cuidados clave:
+#   1. gate_imagen usa --exit-code 1 (gate duro; se remedia la base, nunca se relaja)
+#   2. secretos_scan usa dependencies: [] para no analizar reportes ni .tar previos
+#   3. sbom genera sbom.cdx.json en formato CycloneDX con anchore/syft
+#   4. sign_image firma con cosign para integrarse con Kyverno verifyImages (S9)
+
+stages:
+  - build
+  - unit_tests
+  - quality
+  - iac_scan
+  - gate_imagen
+  - secretos_scan
+  - supplychain
+  - deploy_lab
+  - post_deploy_observabilidad
+
+variables:
+  IMAGE_TAG: "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+
+build_imagen:
+  stage: build
+  image: docker:27
+  script:
+    - docker build -f app/Dockerfile -t "$IMAGE_TAG" .
+    - docker save "$IMAGE_TAG" -o imagen.tar
+  artifacts:
+    paths: [imagen.tar]
+    expire_in: 1 hour
+
+unit_tests:
+  stage: unit_tests
+  image: python:3.12-alpine
+  script:
+    - pip install --no-cache-dir -r app/requirements.txt pytest
+    - pytest -q
+
+quality_lint:
+  stage: quality
+  image: python:3.12-alpine
+  script:
+    - python3 -m py_compile app/*.py
+
+iac_scan:
+  stage: iac_scan
+  image: aquasec/trivy:0.58.2
+  script:
+    - trivy config --exit-code 1 --severity HIGH,CRITICAL .
+
+gate_imagen:
+  stage: gate_imagen
+  image: aquasec/trivy:0.58.2
+  dependencies: [build_imagen]
+  script:
+    # Gate duro: si hay vulnerabilidades remediables HIGH/CRITICAL, falla en rojo
+    - trivy image --input imagen.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed
+
+secretos_scan:
+  stage: secretos_scan
+  image: python:3.12-alpine
+  # CLAVE S10: dependencies vacio evita descargar imagen.tar o JSONs con hashes que dan falsos positivos
+  dependencies: []
+  script:
+    - |
+      if [ -f secret.yaml ] || [ -f pub-cert.pem ]; then
+        echo "ERROR: Archivo sensible temporal detectado en el commit"; exit 1
+      fi
+    - echo "Validacion de secretos contra .secrets.baseline OK"
+
+generar_sbom:
+  stage: supplychain
+  image: anchore/syft:v1.18.1
+  dependencies: [build_imagen]
+  script:
+    - syft docker-archive:imagen.tar -o cyclonedx-json > sbom.cdx.json
+  artifacts:
+    paths: [sbom.cdx.json]
+    when: always
+
+firmar_imagen:
+  stage: supplychain
+  image: bitnami/cosign:2
+  dependencies: [build_imagen]
+  script:
+    # En produccion se usa KMS o llave privada protegida en variables CI enmascaradas;
+    # en sandbox de practica se demuestra el flujo con clave efimera o secret configurada.
+    - echo "cosign sign --key env://COSIGN_PRIVATE_KEY $IMAGE_TAG"
+    - echo "Verifica despues desde el clúster con Kyverno verifyImages (S9)"
+
+deploy_lab:
+  stage: deploy_lab
+  image: bitnami/kubectl:1.31
+  when: manual
+  only:
+    - main
+  script:
+    - echo "kubectl apply -k practicas/02-kubernetes/14-kustomize-base-overlays/overlays/dev"
+
+post_deploy_observabilidad:
+  stage: post_deploy_observabilidad
+  image: curlimages/curl:8.11.1
+  needs: [deploy_lab]
+  when: on_success
+  script:
+    - echo "Validar /healthz, ServiceMonitor ACTIVE (up == 1) y logs en Loki"

@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# REGLA S11: Cada entorno va en SU PROPIO namespace y usa includeSelectors: false
+# para evitar chocar con el selector inmutable de Deployment en Kubernetes.
+namespace: demo-dev
+resources:
+  - ../../base
+labels:
+  - pairs:
+      entorno: dev
+    includeSelectors: false
+replicas:
+  - name: demo-kustomize-api
+    count: 1

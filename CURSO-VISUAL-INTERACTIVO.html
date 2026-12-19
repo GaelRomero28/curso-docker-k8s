@@ -345,7 +345,7 @@
         <h1><span>🚀</span> Curso Completo: Docker & Kubernetes (Estudio y Clase)</h1>
         <div class="block-switcher">
           <button class="block-btn active" id="blk-docker" onclick="switchBlock('docker')">🐳 Bloque 1: Docker (S1–S3)</button>
-          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S9)</button>
+          <button class="block-btn k8s" id="blk-k8s" onclick="switchBlock('k8s')">☸️ Bloque 2: Kubernetes (S4–S12)</button>
           <button class="block-btn media" id="blk-media" onclick="switchBlock('media')">🖼️ Láminas y Guías</button>
         </div>
       </div>
@@ -368,8 +368,11 @@
         <button class="tab-btn" onclick="openTab('s7', this)">6. Blue-Green y Canary (S7)</button>
         <button class="tab-btn" onclick="openTab('s8', this)">7. Probes, Escalado, SLO (S8)</button>
         <button class="tab-btn" onclick="openTab('s9', this)">8. Seguridad: RBAC y Kyverno (S9)</button>
-        <button class="tab-btn" onclick="openTab('prod', this)">9. Prod (HA 3x3 y Red)</button>
-        <button class="tab-btn" onclick="openTab('quiz', this)">10. Quiz K8s (16)</button>
+        <button class="tab-btn" onclick="openTab('s10', this)">9. CI/CD, SBOM y Cosign (S10)</button>
+        <button class="tab-btn" onclick="openTab('s11', this)">10. Helm, Kustomize y GitOps (S11)</button>
+        <button class="tab-btn" onclick="openTab('s12', this)">11. Proyecto Integrador (S12)</button>
+        <button class="tab-btn" onclick="openTab('prod', this)">12. Prod (HA 3x3 y Red)</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">13. Quiz K8s (20)</button>
       </div>
 
       <!-- TABS MEDIA & KIT -->
@@ -955,11 +958,145 @@
       </div>
     </section>
 
+    <section id="tab-s10" class="panel">
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Sesión 10 (CI/CD Seguro):</strong> El pipeline es la <strong>cadena de custodia</strong> del software: mismo commit → <code>build</code> → <code>pytest</code> → gate duro <code>Trivy</code> (<code>--exit-code 1</code>) + gate de secretos (<code>dependencies: []</code>) → <strong>SBOM CycloneDX</strong> (<code>Syft</code>) → firma <strong><code>cosign</code></strong> rumbo a <code>verifyImages</code> (S9).</span>
+        <button class="btn" onclick="openLightboxUrl('./assets/15-sesion-10-cicd-trivy-sbom-cosign.jpg', 'K8s 12 — Sesión 10: CI/CD Seguro (Trivy Gate, SBOM Syft y Cosign)')">🖼️ Ver lámina S10</button>
+      </div>
+
+      <div class="split-2">
+        <div class="box">
+          <h3>🔬 1. Simulador del Pipeline de 8 Etapas</h3>
+          <div id="s10-pipe-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS10Pipe('build', this)">1. Build + Tests</button>
+            <button class="pill-btn" onclick="simS10Pipe('trivy', this)">2. Trivy Gate (--exit-code 1)</button>
+            <button class="pill-btn" onclick="simS10Pipe('secretos', this)">3. Secretos (dependencies: [])</button>
+            <button class="pill-btn" onclick="simS10Pipe('sbom', this)">4. SBOM (Syft .cdx.json)</button>
+            <button class="pill-btn" onclick="simS10Pipe('cosign', this)">5. Firma Cosign → S9</button>
+          </div>
+          <div id="s10-pipe-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s10-pipe-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="box">
+          <h3>🧨 2. Las 4 Trampas Reales antes de <code>git push</code></h3>
+          <div id="s10-trap-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS10Trap('local', this)">📄 Olvidar secret.yaml / .pem</button>
+            <button class="pill-btn" onclick="simS10Trap('deps', this)">📦 Sin dependencies: []</button>
+            <button class="pill-btn" onclick="simS10Trap('symlink', this)">🐍 python vs python3 (OL9)</button>
+            <button class="pill-btn" onclick="simS10Trap('preflight', this)">💻 Pruebas locales pre-push</button>
+          </div>
+          <div id="s10-trap-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s10-trap-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3>🔐 Cadena de Custodia: Plantilla Real Comentada</h3>
+        <div class="explain-card" style="margin-top:0;">
+          • <strong>Regla del Gate duro:</strong> Si <code>trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed</code> falla en rojo, actualizas tu imagen base o dependencias; <strong>JAMÁS relajes el umbral</strong>.<br>
+          • <strong>Plantilla ejecutable:</strong> Consulta <code>practicas/02-kubernetes/16-pipeline-ci-cd-ejemplo.yml</code> y la guía <code>K8S-10-CICD-SEGURO-SBOM-FIRMA.md</code> en el lector integrado.
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-s11" class="panel">
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Sesión 11 (Helm, Kustomize y GitOps):</strong> Elimina los YAML copiados por entorno. Empaqueta con <strong>Helm</strong> (<code>templates/</code> + <code>values</code>), parchea YAML puro con <strong>Kustomize</strong> (<code>base</code> + <code>overlays</code>) y opera bajo la regla <strong>GitOps</strong>: <em>"lo que no está en Git no existe"</em>.</span>
+        <button class="btn" onclick="openLightboxUrl('./assets/16-sesion-11-helm-kustomize-gitops.jpg', 'K8s 13 — Sesión 11: Helm, Kustomize y GitOps con GitLab')">🖼️ Ver lámina S11</button>
+      </div>
+
+      <div class="split-2">
+        <div class="box">
+          <h3>⛵ 1. Comparador: Helm vs Kustomize vs GitOps</h3>
+          <div id="s11-mode-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS11Mode('helm', this)">⛵ Helm (Chart + Release)</button>
+            <button class="pill-btn" onclick="simS11Mode('kustomize', this)">🧱 Kustomize (kubectl -k)</button>
+            <button class="pill-btn" onclick="simS11Mode('gitops', this)">🔁 GitOps (git revert HEAD)</button>
+          </div>
+          <div id="s11-mode-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s11-mode-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="box">
+          <h3>🚨 2. La Trampa del Selector Inmutable y Kits S11</h3>
+          <div id="s11-trap-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS11Trap('selector', this)">💥 Selector inmutable (dev vs prod)</button>
+            <button class="pill-btn" onclick="simS11Trap('emptyhelm', this)">🫙 Chart sin templates/ + values</button>
+            <button class="pill-btn" onclick="simS11Trap('diff', this)">🔍 Previsualizar diff -u / kustomize</button>
+          </div>
+          <div id="s11-trap-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s11-trap-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3>🧰 Dos Kits Listos para Ejecutar Sin Fallas en tu Clúster</h3>
+        <div class="split-2">
+          <div class="explain-card" style="margin-top:0; border-color:var(--cyan);">
+            <strong style="color:var(--cyan);">🧱 Kit Kustomize (<code>14-kustomize-base-overlays/</code>)</strong><br>
+            Ya separa <code>overlays/dev</code> (<code>demo-dev</code>, 1 réplica) y <code>overlays/prod</code> (<code>demo-prod</code>, 3 réplicas) con <code>includeSelectors: false</code> para jamás chocar con Kubernetes.
+          </div>
+          <div class="explain-card" style="margin-top:0; border-color:var(--purple);">
+            <strong style="color:var(--purple);">⛵ Kit Helm Chart Completo (<code>15-helm-demo-chart/</code>)</strong><br>
+            Incluye <code>Chart.yaml</code>, <code>values.yaml</code> (clave <code>replicas</code>), <code>values-prod.yaml</code> y carpeta <strong><code>templates/</code> real</strong> compatible con <code>PSS restricted</code> y <code>name: http</code>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-s12" class="panel">
+      <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <span><strong>Sesión 12 (Proyecto Integrador y Defensa Final):</strong> Conecta <code>S1 → S12</code> en un solo directorio homologado, calcula tu avance real contra la rúbrica oficial (<strong>40% Examen + 60% Proyecto</strong>) y domina las <strong>4 pruebas de recuperación en vivo</strong>.</span>
+        <button class="btn" onclick="openLightboxUrl('./assets/17-sesion-12-arquitectura-integradora-defensa.jpg', 'K8s 14 — Sesión 12: Proyecto Integrador End-to-End y Defensa')">🖼️ Ver lámina S12</button>
+      </div>
+
+      <div class="split-2">
+        <div class="box">
+          <h3>🎓 1. Calculadora de Rúbrica (40% Examen + 60% Proyecto)</h3>
+          <p style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">Marca lo que ya tienes funcionando con evidencia viva y ajusta tu nota estimada de examen:</p>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:0.85rem; color:var(--cyan);">Examen teórico de bloque (40%): <strong id="s12-exam-lbl">85</strong>%</label>
+            <input type="range" id="s12-exam-range" min="0" max="100" value="85" oninput="calcS12Rubric()" style="width:100%;" />
+          </div>
+          <div id="s12-rubric-list" style="display:grid; gap:6px; font-size:0.84rem;"></div>
+          <div id="s12-rubric-result" class="explain-card" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="box">
+          <h3>🔥 2. Simulador: Las 4 Pruebas de Caos y Defensa (10–15 min)</h3>
+          <div id="s12-chaos-filters" class="filter-bar">
+            <button class="pill-btn active" onclick="simS12Chaos('pod', this)">1️⃣ Matar un Pod</button>
+            <button class="pill-btn" onclick="simS12Chaos('pvc', this)">2️⃣ Borrar Pod con PVC</button>
+            <button class="pill-btn" onclick="simS12Chaos('undo', this)">3️⃣ Rollout Undo (&lt;5s)</button>
+            <button class="pill-btn" onclick="simS12Chaos('hpa', this)">4️⃣ Carga hey + HPA</button>
+            <button class="pill-btn" onclick="simS12Chaos('script', this)">⏱️ Guion Defensa</button>
+          </div>
+          <div id="s12-chaos-exp" class="explain-card" style="margin-top:0;"></div>
+          <div id="s12-chaos-term" class="terminal" style="margin-top:10px;"></div>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:18px;">
+        <h3>✅ Plan de Homologación Obligatoria (Cero Caos el Día de la Defensa)</h3>
+        <div class="split-2">
+          <div class="explain-card" style="margin-top:0;">
+            • <strong>1. Directorio único + namespaces limpios:</strong> Concentra todo en una sola carpeta sin typos (<code>demo-dev</code>, <code>demo-qa</code>, <code>demo-prod</code>) y usa tags fijos cargados en el clúster.<br>
+            • <strong>2. Los 4 candados <code>PSS restricted</code> en todo Deployment:</strong> <code>runAsNonRoot: true</code>, <code>seccompProfile: RuntimeDefault</code>, <code>allowPrivilegeEscalation: false</code> y <code>capabilities.drop: ["ALL"]</code>.
+          </div>
+          <div class="explain-card" style="margin-top:0;">
+            • <strong>3. Puerto nombrado <code>name: http</code> en cada <code>Service</code>:</strong> Indispensable para que tu <code>ServiceMonitor</code> marque <code>ACTIVE (up = 1)</code> en Prometheus y Grafana no salga vacío.<br>
+            • <strong>4. Regla de oro ante evaluadores:</strong> <em>"La honestidad técnica respaldada con evidencia en vivo vale más que prometer algo que no está corriendo."</em>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-quiz" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span><strong>Prueba de Fuego K8s:</strong> 16 preguntas reales (<code>S4–S9</code>). Si sacas 14/16 o más, ya tienes el dominio para explicarlo.</span>
+        <span><strong>Prueba de Fuego K8s:</strong> 20 preguntas reales (<code>S4–S12</code>). Si sacas 17/20 o más, dominas todo el programa de principio a fin.</span>
         <div style="display:flex; align-items:center; gap:8px;">
-          <span id="quiz-score" class="badge-top">Puntaje: 0 / 16</span>
+          <span id="quiz-score" class="badge-top">Puntaje: 0 / 20</span>
           <button class="btn" onclick="resetQuiz()">↺ Reiniciar</button>
         </div>
       </div>
@@ -1053,12 +1190,12 @@
     <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
     <section id="tab-gal" class="panel">
       <div class="section-lead">
-        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 14 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
+        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 17 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (14)</button>
+        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (17)</button>
         <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Docker (3)</button>
-        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (11)</button>
+        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (14)</button>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
@@ -1783,7 +1920,19 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
         ans: 0, exp: "ServiceMonitor exige que el puerto del Service se llame exactamente como indica (ej. name: http). Además KEDA crea su propio HPA por debajo y su webhook bloquea duplicados." },
       { q: "16. (S9) Aplicas un Pod con imagen :latest y sí entra sin error aun teniendo Kyverno instalado, mientras audit.log no existe en /var/log/kubernetes/audit/. ¿Qué dos cosas pasaron?",
         opts: ["La ClusterPolicy está en modo Audit (no Enforce) y el apiserver arrancó sin flags --audit-log-path / --audit-policy-file", "Faltó poner base64 en el RoleBinding y subir HPA a 5 réplicas", "El kube-scheduler borró el archivo audit.log al reiniciar etcd"],
-        ans: 0, exp: "Kyverno usa Audit para avisar sin bloquear y Enforce para rechazar ('denied the request'). Y audit.log solo se escribe si habilitas flags de auditoría en kube-apiserver (en el nodo Control Plane)." }
+        ans: 0, exp: "Kyverno usa Audit para avisar sin bloquear y Enforce para rechazar ('denied the request'). Y audit.log solo se escribe si habilitas flags de auditoría en kube-apiserver (en el nodo Control Plane)." },
+      { q: "17. (S10) En GitLab CI, ¿por qué el job secretos_scan debe llevar 'dependencies: []' y qué ventaja da generar 'sbom.cdx.json' con Syft?",
+        opts: ["Evita descargar imagen.tar o reportes previos con hashes (que provocan falsos positivos) y deja el inventario exacto de paquetes para ubicar futuras CVEs en minutos sin recompilar", "Sirve para saltar el gate duro de Trivy HIGH/CRITICAL cuando hay prisa", "Sirve para guardar las contraseñas en Base64 dentro de secret.yaml en Git"],
+        ans: 0, exp: "dependencies: [] limpia los artefactos heredados al revisar secretos; jamás olvides borrar secret.yaml/.pem locales antes de git add. El SBOM CycloneDX permite auditar nuevas CVEs al instante." },
+      { q: "18. (S11) Tienes overlays/dev y overlays/prod de Kustomize apuntando al MISMO namespace con etiquetas distintas e 'includeSelectors: true'. ¿Por qué falla al aplicar prod encima de dev?",
+        opts: ["Porque Deployment.spec.selector es inmutable en Kubernetes y choca al intentar modificarlo; debes separar un namespace por entorno (demo-dev vs demo-prod) o usar includeSelectors: false", "Porque Kustomize requiere instalar un Chart de Helm dentro de kube-system primero", "Porque GitLab CI prohíbe tener más de un overlay en YAML"],
+        ans: 0, exp: "El selector de un Deployment nunca puede cambiar después de crearse. Por eso las buenas prácticas separan cada overlay en su propio namespace." },
+      { q: "19. (S11) Ejecutas 'helm install' sobre un Chart propio y termina sin errores, pero no se creó ningún Pod en el namespace. ¿Cuál es la causa más probable?",
+        opts: ["Falta la carpeta templates/ (o está vacía), o pasaste --set replicaCount cuando values.yaml usa otra clave como 'replicas'", "Helm solo funciona en AWS EKS y no en minikube", "Kyverno convirtió el Helm Chart en un Secret por defecto"],
+        ans: 0, exp: "Helm solo crea los recursos definidos dentro de templates/. Antes de instalar o actualizar valida siempre con 'helm lint', 'helm template' y 'helm show values'." },
+      { q: "20. (S12) En tu defensa final, ¿qué dos ajustes obligatorios evitan que PSS restricted bloquee tu Deployment y que Prometheus ignore tus endpoints (DROPPED)?",
+        opts: ["Agregar los 4 campos de PSS restricted (runAsNonRoot, seccomp RuntimeDefault, allowPrivilegeEscalation: false, drop ALL) y nombrar el puerto del Service como 'name: http'", "Quitar los ReadinessProbes y usar la etiqueta :latest en todos los Pods", "Poner todos los Deployments dentro del namespace kube-system"],
+        ans: 0, exp: "Sin esos 4 candados el ReplicaSet queda bloqueado en CURRENT: 0 bajo PSS restricted; y sin 'name: http' en spec.ports del Service, el ServiceMonitor descarta los targets en Prometheus." }
     ];
 
     let quizAnswered = new Array(quizData.length).fill(null);
@@ -1841,7 +1990,13 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { cat: "k8s", src: "./assets/13-onpremise-ha-3x3-y-red-multihost.jpg", title: "K8s 10 — On-Premise Real: Regla 3×3 y Red Multi-Servidor",
         desc: "Evitar SPOF (3 Hosts Físicos + Anti-Afinidad) y las 4 capas de red: VLAN, VIP :6443 + kubeadm join, CNI y MetalLB." },
       { cat: "k8s", src: "./assets/14-sesion-9-seguridad-rbac-kyverno-cosign.jpg", title: "K8s 11 — Sesión 9: Seguridad (RBAC, audit.log, Kyverno y cosign)",
-        desc: "Adelanto S9: mínimo privilegio con can-i, rastro forense en audit.log, Kyverno Audit vs Enforce y firma cosign hacia S10." }
+        desc: "Sesión 9: mínimo privilegio con can-i, rastro forense en audit.log, Kyverno Audit vs Enforce y firma cosign hacia S10." },
+      { cat: "k8s", src: "./assets/15-sesion-10-cicd-trivy-sbom-cosign.jpg", title: "K8s 12 — Sesión 10: CI/CD Seguro (Trivy Gate, SBOM Syft y Cosign)",
+        desc: "Cadena de custodia en 8 etapas: Trivy gate duro (--exit-code 1), secretos con dependencies: [], SBOM CycloneDX y firma cosign." },
+      { cat: "k8s", src: "./assets/16-sesion-11-helm-kustomize-gitops.jpg", title: "K8s 13 — Sesión 11: Helm, Kustomize y GitOps con GitLab",
+        desc: "Empaquetado y operación declarativa: Helm vs Kustomize, trampa del selector inmutable y reversión auditable con git revert HEAD." },
+      { cat: "k8s", src: "./assets/17-sesion-12-arquitectura-integradora-defensa.jpg", title: "K8s 14 — Sesión 12: Proyecto Integrador End-to-End y Defensa",
+        desc: "Arquitectura completa S1–S12, Plan de Homologación (PSS restricted + name: http), Rúbrica 40/60 y las 4 pruebas en vivo." }
     ];
     let currentGallery = galleryData;
     let lbIndex = 0;
@@ -1895,20 +2050,24 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { tag: "BASES", cls: "tag-base", alumno: true, path: "GLOSARIO-DOCKER-K8S-DESDE-CERO.md", desc: "Diccionario en español simple de todos los términos." },
       { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S1-S3-DOCKER-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — Bloque 1 Docker (S1–S3)." },
       { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S4-S5-KUBERNETES-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — K8s Base (S4–S5)." },
-      { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S6-S8-KUBERNETES-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — K8s Avanzado (S6–S8) + Retos + Quiz." },
+      { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S6-S8-KUBERNETES-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — K8s Intermedio (S6–S8) + Retos + Quiz." },
+      { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S9-S12-KUBERNETES-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — K8s Final (S9–S12): Seguridad, CI/CD, GitOps y Defensa + Quiz." },
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-01-CONTEXTO-Y-ARQUITECTURA.md", desc: "VM vs Contenedor, namespaces/cgroups y motor docker run." },
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-02-DE-CERO-A-DOMINAR-S1-S3.md", desc: "Capas, Dockerfile seguro, Multi-stage, redes, volúmenes y Compose." },
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion para dar clase de Docker (Lecciones 0 a 8)." },
       { tag: "DOCKER", cls: "tag-addon", path: "DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md", desc: "Código comentado línea por línea de practicas/01-docker." },
-      { tag: "K8S", cls: "tag-ext", path: "K8S-01-CONTEXTO-Y-HERRAMIENTAS.md", desc: "Mapa de las 14+ herramientas y script sandbox_floci.sh." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-01-CONTEXTO-Y-HERRAMIENTAS.md", desc: "Mapa de las 17+ herramientas (S4–S12) y script sandbox_floci.sh." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-02-DE-CERO-A-DOMINAR-S4-S5.md", desc: "S4 y S5 en orden lógico: película 8 pasos, Static Pods, PSS y Workloads." },
-      { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 22 + acordeón de 23 errores)." },
-      { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos YAML 00 a 13 comentados de practicas/02-kubernetes." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md", desc: "Guion completo de K8s (Lecciones 9 a 25 · S4–S12 + acordeón de 27 errores)." },
+      { tag: "K8S", cls: "tag-ext", path: "K8S-04-PLANTILLAS-YAML-COMENTADAS.md", desc: "Manifiestos y kits 00 a 16 comentados de practicas/02-kubernetes." },
       { tag: "K8S", cls: "tag-ext", path: "K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md", desc: "Costos y arquitectura: minikube vs On-Premise vs EKS/AKS/GKE." },
       { tag: "K8S", cls: "tag-core", path: "K8S-06-GUIA-PREVIA-SESION-6.md", desc: "Sesión 6 real: ConfigMap, Secret (base64), env vs 0444, kubeseal y tropiezos de clase." },
       { tag: "K8S", cls: "tag-core", path: "K8S-07-GUIA-PREVIA-SESION-7.md", desc: "Sesión 7 completa: Rollbacks, Blue-Green, Canary, Ingress + TLS, Longhorn (PV/PVC) y NetworkPolicy." },
-      { tag: "K8S", cls: "tag-core", path: "K8S-08-GUIA-PREVIA-SESION-8.md", desc: "Sesión 8 aterrizada: orden real, Probes, HPA/VPA/KEDA, Prometheus+Loki+Tempo, 7 tropiezos y puente S9." },
-      { tag: "K8S", cls: "tag-core", path: "K8S-09-GUIA-PREVIA-SESION-9.md", desc: "Adelanto S9: RBAC (can-i), audit.log, Kyverno Audit vs Enforce, cosign verifyImages y trampas." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-08-GUIA-PREVIA-SESION-8.md", desc: "Sesión 8 aterrizada: orden real, Probes, HPA/VPA/KEDA, Prometheus+Loki (logs-loki:3100)+Tempo y puente S9." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-09-GUIA-PREVIA-SESION-9.md", desc: "Sesión 9 real: RBAC (can-i), audit.log, Kyverno (repo add + exclude sistema + Enforce), cosign y trampas." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-10-CICD-SEGURO-SBOM-FIRMA.md", desc: "Sesión 10: CI/CD Seguro, gate duro Trivy, secretos dependencies: [], SBOM CycloneDX y firma cosign." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-11-HELM-KUSTOMIZE-GITOPS.md", desc: "Sesión 11: Helm vs Kustomize vs GitOps, trampa del selector inmutable, Charts sin templates/ y git revert." },
+      { tag: "K8S", cls: "tag-core", path: "K8S-12-PROYECTO-INTEGRADOR-Y-DEFENSA.md", desc: "Sesión 12: Proyecto Integrador S1–S12, rúbrica 40/60, homologación, guion de defensa y 4 pruebas en vivo." },
       { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original (respaldo histórico)." },
       { tag: "EXTRA", cls: "tag-future", path: "PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md", desc: "Notas iniciales de mejora al Playbook (respaldo histórico)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/00-entorno/crear-cluster.sh", desc: "Script transparente para crear mi-cluster (3 nodos)." },
@@ -1926,7 +2085,14 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/10-blue-green.yaml", desc: "Blue-Green completo (blue-v1 + green-v2 + Service conmutable) bajo PSS restricted (S7)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/11-canary.yaml", desc: "Canary (stable-v1 + canary-v2 + Service único por etiquetas) bajo PSS restricted (S7)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/12-probes-hpa.yaml", desc: "Deployment con 3 Probes + requests + HPA autoscaling/v2 bajo PSS restricted (S8)." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml", desc: "ServiceAccount + Role + RoleBinding mínimo (S9) + ejemplo comentado de Kyverno ClusterPolicy." }
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml", desc: "ServiceAccount + Role + RoleBinding mínimo (S9) + ejemplo comentado de Kyverno con exclusión de sistema." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/14-kustomize-base-overlays/base/deployment-service.yaml", desc: "Base Kustomize compatible con PSS restricted y puerto name: http (S11)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/14-kustomize-base-overlays/overlays/dev/kustomization.yaml", desc: "Overlay dev en namespace demo-dev (evita colisión de selector inmutable, S11)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/14-kustomize-base-overlays/overlays/prod/kustomization.yaml", desc: "Overlay prod en namespace demo-prod con 3 réplicas (S11)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/15-helm-demo-chart/Chart.yaml", desc: "Metadatos del Chart educativo completo de Sesión 11." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/15-helm-demo-chart/values.yaml", desc: "Valores por defecto del Helm Chart (usa clave 'replicas', S11)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/15-helm-demo-chart/templates/deployment.yaml", desc: "Plantilla Go real del Deployment dentro de templates/ bajo PSS restricted (S11)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/16-pipeline-ci-cd-ejemplo.yml", desc: "Pipeline DevSecOps completo en 8 etapas: Trivy gate, secretos dependencies:[], SBOM Syft y cosign (S10)." }
     ];
 
     let activeDocCat = 'all';
@@ -2860,8 +3026,8 @@ git -C /tmp/autoscaler fetch --depth 1 origin tag vertical-pod-autoscaler-1.8.1
         right: `<div class="terminal" style="margin-top:0;"><span class="term-cmd"># 1. Si un nodo cae NotReady (Too many open files en WSL2):</span>
 sudo sysctl -w fs.inotify.max_user_watches=1048576 fs.inotify.max_user_instances=8192
 
-<span class="term-cmd"># 2. Si Loki Save &amp; test da 'unexpected IDENTIFIER':</span>
-# Se versiona ConfigMap con label grafana_datasource: "1" (sidecar)</div>`
+<span class="term-cmd"># 2. Si Loki Save &amp; test da 'unexpected IDENTIFIER' o Promtail da timeout en 'logs:3100':</span>
+# Datasource vía ConfigMap (grafana_datasource: "1") y en values: clients: [{url: http://logs-loki:3100/loki/api/v1/push}]</div>`
       },
       s9: {
         left: `<div class="explain-card" style="margin-top:0; border-color:var(--purple);">
@@ -2963,11 +3129,12 @@ prohibir-latest       true        true         <span class="term-ok">Enforce</sp
 <span class="term-err">Error: admission webhook denied: no matching signatures</span>`
       },
       traps: {
-        exp: `<strong style="color:var(--rose);">🧨 4 tropiezos clásicos de S9 (evítalos en vivo):</strong><br>1) <code>audit.log no existe</code>: falta flag en apiserver o buscaste en un Worker en vez del Control Plane.<br>2) <code>webhook timeout</code> al aplicar YAML tras instalar Kyverno: sus Pods aún no están <code>1/1 Ready</code>.<br>3) El manifiesto malo <em>sí pasa</em>: la política está en <code>Audit</code> en vez de <code>Enforce</code>, o <code>PSS restricted</code> ya lo bloqueó antes.<br>4) <code>cosign: no matching signatures</code>: falta <code>--insecure-ignore-tlog</code> o usaste un tag que el pipeline aún no firmó.`,
-        term: `<span class="term-cmd"># Diagnóstico rápido en vivo si algo atora en S9:</span>
+        exp: `<strong style="color:var(--rose);">🧨 5 tropiezos reales de S9 (evítalos en clase):</strong><br>1) <code>helm install kyverno</code> falla sin agregar repo: ejecuta primero <code>helm repo add kyverno https://kyverno.github.io/kyverno/</code>.<br>2) <code>Enforce</code> global rompe pods de sistema: excluye <code>kube-system</code>, <code>monitoreo</code>, <code>kyverno</code>, <code>keda</code> y <code>metallb-system</code>.<br>3) Faltan archivos <code>test-*.yaml</code>: prueba directo con <code>kubectl run --overrides='{"spec":{"securityContext":{"runAsUser":0}}}'</code>.<br>4) <code>audit.log no existe</code>: falta flag en apiserver del Control Plane. 5) <code>cosign: no matching signatures</code>: exige llave pública y tag exacto (conecta con S10).`,
+        term: `<span class="term-cmd"># Preparación y prueba directa de rechazo root en S9:</span>
+<span class="term-cmd">$ helm repo add kyverno https://kyverno.github.io/kyverno/ &amp;&amp; helm repo update kyverno</span>
 <span class="term-cmd">$ kubectl get pods -n kyverno                      # Verifica 1/1 Ready</span>
-<span class="term-cmd">$ kubectl get clusterpolicy -o yaml | grep Action  # Enforce vs Audit</span>
-<span class="term-cmd">$ kubectl get ns demo-dev --show-labels            # ¿PSS restricted activo?</span>`
+<span class="term-cmd">$ kubectl run test-root --image=busybox:1.36 -n demo-dev --restart=Never --overrides='{"spec":{"securityContext":{"runAsUser":0}}}'</span>
+<span class="term-err">Error from server (Forbidden): ... denied the request (PSS / Kyverno Enforce)</span>`
       }
     };
     function simS9Pol(k, btn) {
@@ -2979,6 +3146,253 @@ prohibir-latest       true        true         <span class="term-ok">Enforce</sp
       document.getElementById('s9-pol-term').innerHTML = s9PolData[k].term;
     }
     simS9Pol('audit');
+
+    // ==================== TAB S10: CICD SEGURO, TRIVY, SBOM, COSIGN ====================
+    const s10PipeData = {
+      build: {
+        exp: `<strong style="color:var(--cyan);">1️⃣ Build + Tests (<code>pytest</code> + <code>quality</code>):</strong> Compila siempre desde Git con el tag del commit (<code>$CI_COMMIT_SHORT_SHA</code>). Nadie sube imágenes armadas en su laptop. Valida lógica y sintaxis antes de invertir tiempo en escaneos pesados.`,
+        term: `<span class="term-cmd"># Flujo automático al hacer git push en tu rama:</span>
+<span class="term-cmd">$ docker build -f app/Dockerfile -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .</span>
+<span class="term-ok">Successfully tagged registry/demo-api:a1b2c3d</span>
+<span class="term-cmd">$ pytest -q</span>
+<span class="term-ok">12 passed in 0.42s</span>`
+      },
+      trivy: {
+        exp: `<strong style="color:var(--rose);">2️⃣ Gate Duro con Trivy (<code>iac_scan</code> + <code>gate_imagen</code>):</strong> Escanea primero YAML/Dockerfiles (<code>trivy config</code>) y luego paquetes dentro de la imagen compilada. Con <code>--exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed</code> detiene el pipeline si hay vulnerabilidades remediables. <strong>Regla:</strong> remedia la base, jamás relajes el gate.`,
+        term: `<span class="term-cmd">$ trivy image --input imagen.tar --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed</span>
+<span class="term-err">Total: 2 (HIGH: 2, CRITICAL: 0)  --&gt; Pipeline detenido en ROJO ❌</span>
+
+<span class="term-cmd"># Tras actualizar imagen base / dependencias:</span>
+<span class="term-ok">Total: 0 (HIGH: 0, CRITICAL: 0)  --&gt; Gate superado en VERDE ✅</span>`
+      },
+      secretos: {
+        exp: `<strong style="color:var(--amber);">3️⃣ Gate de Secretos con <code>dependencies: []</code>:</strong> Revisa que el código no contenga llaves API ni contraseñas (contra <code>.secrets.baseline</code>). Lleva <code>dependencies: []</code> obligatoriamente para <strong>no</strong> descargar <code>imagen.tar</code> ni reportes JSON con hashes largos que provocan falsos positivos.`,
+        term: `<span class="term-cmd"># En .gitlab-ci.yml:</span>
+secretos_scan:
+  stage: secretos_scan
+  <span class="term-ok">dependencies: []</span>   # NO descarga imagen.tar ni reportes previos
+  script:
+    - python3 scripts/gate_secretos.py
+<span class="term-ok">Secretos en código fuente: 0 fugas fuera de baseline ✅</span>`
+      },
+      sbom: {
+        exp: `<strong style="color:var(--emerald);">4️⃣ Inventario SBOM con Syft (<code>sbom.cdx.json</code>):</strong> Genera un archivo <strong>CycloneDX</strong> con todas las librerías del OS y Python/Node dentro de la imagen. Si mañana aparece una nueva vulnerabilidad mundial, buscas en este JSON en segundos sin recompilar nada.`,
+        term: `<span class="term-cmd">$ syft docker-archive:imagen.tar -o cyclonedx-json &gt; sbom.cdx.json</span>
+<span class="term-cmd">$ grep -iE 'flask|gunicorn|openssl' sbom.cdx.json | head -4</span>
+<span class="term-ok">"name": "Flask", "version": "3.1.0", "purl": "pkg:pypi/flask@3.1.0"</span>`
+      },
+      cosign: {
+        exp: `<strong style="color:var(--purple);">5️⃣ Firma Criptográfica con Cosign (→ S9 <code>verifyImages</code>):</strong> Solo después de pasar tests, Trivy y secretos, el pipeline firma la imagen. Luego en Kubernetes (<strong>S9</strong>), Kyverno exige esa firma antes de permitir correr ningún Pod.`,
+        term: `<span class="term-cmd">$ cosign sign --key env://COSIGN_PRIVATE_KEY $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA</span>
+<span class="term-ok">Pushing signature to: registry/demo-api:sha256-....sig ✅</span>
+<span class="term-cmd"># Cierra el ciclo en S9: Kyverno verifyImages valida con cosign.pub</span>`
+      }
+    };
+    function simS10Pipe(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s10-pipe-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s10-pipe-exp').innerHTML = s10PipeData[k].exp;
+      document.getElementById('s10-pipe-term').innerHTML = s10PipeData[k].term;
+    }
+    simS10Pipe('build');
+
+    const s10TrapData = {
+      local: {
+        exp: `<strong style="color:var(--rose);">📄 Olvidar <code>secret.yaml</code> o <code>pub-cert.pem</code> de S6 en tu repo:</strong> Si hiciste pruebas locales de <code>kubeseal</code> y luego corres <code>git add .</code> sin revisar <code>git status -s</code>, GitLab Secret Detection reprobará tu commit en rojo al instante.`,
+        term: `<span class="term-cmd">$ git status -s</span>
+<span class="term-err">?? pub-cert.pem</span>
+<span class="term-err">?? secret.yaml</span>
+<span class="term-ok"># Limpia ANTES de commitear (y confirma en .gitignore):</span>
+<span class="term-cmd">$ rm -f secret.yaml pub-cert.pem</span>`
+      },
+      deps: {
+        exp: `<strong style="color:var(--amber);">📦 Omitir <code>dependencies: []</code> en <code>secretos_scan</code>:</strong> Por defecto GitLab descarga los artefactos de etapas previas. Al escanear <code>imagen.tar</code> o reportes con cadenas hexadecimales, el detector marca falsas contraseñas.`,
+        term: `<span class="term-err">Detected high-entropy string in artifacts/trivy-report.json (FALSO POSITIVO)</span>
+<span class="term-ok"># Solución: agregar 'dependencies: []' al job secretos_scan</span>`
+      },
+      symlink: {
+        exp: `<strong style="color:var(--cyan);">🐍 Error <code>No such file: 'python'</code> (Oracle Linux 9):</strong> Aunque lances <code>python3 scripts/gate_secretos.py</code>, el script puede invocar <code>"python"</code> en un subproceso.`,
+        term: `<span class="term-err">FileNotFoundError: [Errno 2] No such file or directory: 'python'</span>
+<span class="term-cmd">$ sudo ln -sf /usr/bin/python3 /usr/local/bin/python</span>
+<span class="term-ok">$ python3 scripts/gate_secretos.py   # Ejecuta desde la raíz del repo ✅</span>`
+      },
+      preflight: {
+        exp: `<strong style="color:var(--emerald);">💻 Pruebas locales antes de gastar tiempo del Runner:</strong> Ejecuta exactamente los mismos controles de CI en tu WSL2 antes de hacer <code>git push</code>.`,
+        term: `<span class="term-cmd">$ trivy config --severity HIGH,CRITICAL . --format table | head -20</span>
+<span class="term-cmd">$ trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed demo-segura:v1</span>
+<span class="term-cmd">$ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/syft docker:demo-segura:v1 -o cyclonedx-json &gt; /tmp/sbom.cdx.json</span>`
+      }
+    };
+    function simS10Trap(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s10-trap-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s10-trap-exp').innerHTML = s10TrapData[k].exp;
+      document.getElementById('s10-trap-term').innerHTML = s10TrapData[k].term;
+    }
+    simS10Trap('local');
+
+    // ==================== TAB S11: HELM, KUSTOMIZE Y GITOPS ====================
+    const s11ModeData = {
+      helm: {
+        exp: `<strong style="color:var(--cyan);">⛵ Helm (Gestor de Paquetes con <code>templates/</code> + <code>values</code>):</strong> Empaqueta tu app como un <em>Release</em> versionado. Si falla la v2, regresas con <code>helm rollback</code> en segundos. Ideal también para instalar stacks de terceros (Prometheus, Kyverno).`,
+        term: `<span class="term-cmd">$ helm lint practicas/02-kubernetes/15-helm-demo-chart/</span>
+<span class="term-cmd">$ helm install demo-app practicas/02-kubernetes/15-helm-demo-chart/ -n demo-dev</span>
+<span class="term-cmd">$ helm upgrade demo-app practicas/02-kubernetes/15-helm-demo-chart/ -n demo-dev --set replicas=2</span>
+<span class="term-cmd">$ helm rollback demo-app 1 -n demo-dev</span>`
+      },
+      kustomize: {
+        exp: `<strong style="color:var(--purple);">🧱 Kustomize (YAML Puro integrado en <code>kubectl</code>):</strong> Sin plantillas <code>{{ }}</code>. Tienes una base limpia en <code>base/</code> y aplicas parches mínimos por ambiente en <code>overlays/dev</code> y <code>overlays/prod</code> directo con <code>kubectl apply -k</code>.`,
+        term: `<span class="term-cmd">$ kubectl apply -k practicas/02-kubernetes/14-kustomize-base-overlays/overlays/dev</span>
+<span class="term-ok">service/demo-kustomize-api created (namespace: demo-dev)</span>
+<span class="term-ok">deployment.apps/demo-kustomize-api created (replicas: 1)</span>
+
+<span class="term-cmd">$ kubectl apply -k practicas/02-kubernetes/14-kustomize-base-overlays/overlays/prod</span>
+<span class="term-ok">deployment.apps/demo-kustomize-api created (namespace: demo-prod, replicas: 3)</span>`
+      },
+      gitops: {
+        exp: `<strong style="color:var(--emerald);">🔁 GitOps (Git como única fuente de verdad):</strong> Regla absoluta: <em>"lo que no está en Git no existe en el clúster"</em>. Prohibido correr <code>kubectl edit</code> en producción. Todo cambio entra por commit/MR y revertir es tan trazable como <code>git revert HEAD</code>.`,
+        term: `<span class="term-cmd">$ git add . &amp;&amp; git commit -m "gitops: escalar a 3 replicas en prod" &amp;&amp; git push</span>
+<span class="term-ok"># El pipeline / GitLab Agent aplica el cambio en prod automático</span>
+
+<span class="term-cmd"># ¿Falló tras el deploy? Vuelta atrás auditada en Git:</span>
+<span class="term-cmd">$ git revert HEAD --no-edit &amp;&amp; git push</span>`
+      }
+    };
+    function simS11Mode(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s11-mode-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s11-mode-exp').innerHTML = s11ModeData[k].exp;
+      document.getElementById('s11-mode-term').innerHTML = s11ModeData[k].term;
+    }
+    simS11Mode('helm');
+
+    const s11TrapData = {
+      selector: {
+        exp: `<strong style="color:var(--rose);">💥 Trampa mortal: <code>Deployment.spec.selector</code> inmutable:</strong> En Kustomize, si <code>overlays/dev</code> y <code>overlays/prod</code> comparten el <strong>mismo namespace</strong> y además agregas una etiqueta distinta (ej. <code>env: dev</code> vs <code>env: prod</code>) con <code>includeSelectors: true</code>, Kubernetes rechaza el <code>apply</code> del segundo entorno.`,
+        term: `<span class="term-err">Error from server (Invalid): Deployment.apps "demo-api" is invalid:</span>
+<span class="term-err">spec.selector: Invalid value: field is immutable</span>
+
+<span class="term-ok"># Solución limpia: 1 namespace por ambiente (demo-dev / demo-prod) + includeSelectors: false</span>`
+      },
+      emptyhelm: {
+        exp: `<strong style="color:var(--amber);">🫙 Chart sin carpeta <code>templates/</code> o clave <code>values</code> distinta:</strong> Si tu Chart solo trae <code>Chart.yaml</code> y <code>values.yaml</code> pero falta <code>templates/</code>, <code>helm install</code> <strong>no marca error</strong> e instala 0 Pods. Revisa además las claves exactas con <code>helm show values</code> (ej. <code>replicas</code> vs <code>replicaCount</code>).`,
+        term: `<span class="term-cmd">$ helm show values practicas/02-kubernetes/15-helm-demo-chart/</span>
+<span class="term-ok">replicas: 1   &lt;-- Aquí NO se llama replicaCount!</span>
+<span class="term-cmd">$ ls practicas/02-kubernetes/15-helm-demo-chart/templates/</span>
+<span class="term-ok">deployment.yaml   service.yaml ✅</span>`
+      },
+      diff: {
+        exp: `<strong style="color:var(--cyan);">🔍 Inspección segura sin tocar el clúster:</strong> Antes de aplicar cualquier cambio, previsualiza el YAML final con <code>kubectl kustomize</code> y compara entornos con <code>diff -u</code> o <code>kubectl diff -k</code>.`,
+        term: `<span class="term-cmd">$ diff -u &lt;(kubectl kustomize .../overlays/dev) &lt;(kubectl kustomize .../overlays/prod) || true</span>
+<span class="term-err">-  namespace: demo-dev</span>
+<span class="term-ok">+  namespace: demo-prod</span>
+<span class="term-err">-  replicas: 1</span>
+<span class="term-ok">+  replicas: 3</span>`
+      }
+    };
+    function simS11Trap(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s11-trap-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s11-trap-exp').innerHTML = s11TrapData[k].exp;
+      document.getElementById('s11-trap-term').innerHTML = s11TrapData[k].term;
+    }
+    simS11Trap('selector');
+
+    // ==================== TAB S12: PROYECTO INTEGRADOR Y DEFENSA ====================
+    const s12Criteria = [
+      { id: "c1", label: "1. Imagen segura multi-stage no-root (S2)", weight: 15, done: true },
+      { id: "c2", label: "2. Pipeline CI/CD: Trivy Gate + SBOM + Cosign (S10)", weight: 20, done: false },
+      { id: "c3", label: "3. Empaquetado Helm (con templates/) o Kustomize (S11)", weight: 15, done: true },
+      { id: "c4", label: "4. Configuración y Secretos: ConfigMap + SealedSecret (S6)", weight: 10, done: true },
+      { id: "c5", label: "5. Red y Persistencia: Ingress + TLS y PVC Bound (S7)", weight: 10, done: false },
+      { id: "c6", label: "6. Probes diferenciados y HPA/KEDA escalando (S8)", weight: 10, done: true },
+      { id: "c7", label: "7. Observabilidad: ServiceMonitor (http) + Grafana + Loki (S8)", weight: 10, done: true },
+      { id: "c8", label: "8. Seguridad del Clúster: RBAC + PSS restricted + Kyverno (S9)", weight: 5, done: false },
+      { id: "c9", label: "9. Defensa Cronometrada (10–15m) + 4 Pruebas + Plan 30d (S12)", weight: 5, done: false }
+    ];
+    function initS12Rubric() {
+      const box = document.getElementById('s12-rubric-list');
+      box.innerHTML = s12Criteria.map((c, idx) => `
+        <label style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#090f1d; border:1px solid var(--border); padding:6px 10px; border-radius:8px; cursor:pointer;">
+          <span><input type="checkbox" id="s12-${c.id}" ${c.done ? 'checked' : ''} onchange="s12Toggle(${idx})" /> ${c.label}</span>
+          <strong style="color:var(--amber); white-space:nowrap;">${c.weight}%</strong>
+        </label>
+      `).join('');
+      calcS12Rubric();
+    }
+    function s12Toggle(idx) {
+      s12Criteria[idx].done = document.getElementById('s12-' + s12Criteria[idx].id).checked;
+      calcS12Rubric();
+    }
+    function calcS12Rubric() {
+      const exam = Number(document.getElementById('s12-exam-range').value);
+      document.getElementById('s12-exam-lbl').textContent = exam;
+      const proj = s12Criteria.filter(c => c.done).reduce((a, b) => a + b.weight, 0);
+      const total = +(exam * 0.4 + proj * 0.6).toFixed(1);
+      const pending = s12Criteria.filter(c => !c.done).map(c => c.label.split(' (')[0]);
+      document.getElementById('s12-rubric-result').innerHTML = `
+        <strong>Proyecto Integrador (60%):</strong> <span style="color:var(--cyan);">${proj} / 100 pts</span> ·
+        <strong>Nota Final Combinada:</strong> <span style="color:${total >= 80 ? 'var(--emerald)' : 'var(--amber)'}; font-size:1.05rem;">${total} / 100</span><br>
+        ${pending.length === 0
+          ? '<span style="color:var(--emerald);">🏆 Todos los criterios de rúbrica listos. Ensaya tus 4 pruebas en vivo!</span>'
+          : `<span style="color:var(--muted);">Por cerrar para el 100%: ${pending.join(' · ')}</span>`}
+      `;
+    }
+    initS12Rubric();
+
+    const s12ChaosData = {
+      pod: {
+        exp: `<strong style="color:var(--cyan);">1️⃣ Prueba de Autocuración:</strong> Eliminas un Pod de la API frente al evaluador y demuestras cómo el <code>ReplicaSet</code> levanta uno nuevo al instante sin intervención humana.`,
+        term: `<span class="term-cmd">$ kubectl delete pod -l app=demo-api -n demo-dev</span>
+<span class="term-cmd">$ kubectl get pods -l app=demo-api -n demo-dev -w</span>
+<span class="term-ok">demo-api-7f9b-x2k   1/1   Running   0   4s ✅</span>`
+      },
+      pvc: {
+        exp: `<strong style="color:var(--emerald);">2️⃣ Prueba de Persistencia (StatefulSet / PVC Bound):</strong> Escribes un archivo en disco, destruyes el Pod, esperas a que vuelva a nacer y lees exactamente el mismo dato intacto.`,
+        term: `<span class="term-cmd">$ kubectl exec deploy/demo-db -n demo-dev -- sh -c 'echo defensa-ok &gt; /data/test.txt'</span>
+<span class="term-cmd">$ kubectl delete pod -l app=demo-db -n demo-dev</span>
+<span class="term-cmd">$ kubectl wait --for=condition=ready pod -l app=demo-db -n demo-dev --timeout=90s</span>
+<span class="term-cmd">$ kubectl exec deploy/demo-db -n demo-dev -- cat /data/test.txt</span>
+<span class="term-ok">defensa-ok ✅</span>`
+      },
+      undo: {
+        exp: `<strong style="color:var(--amber);">3️⃣ Prueba de Rollback en Segundos:</strong> Despliegas un cambio de imagen (o versión con falla) y regresas al instante con <code>kubectl rollout undo</code> (o <code>helm rollback</code> / <code>git revert HEAD</code>).`,
+        term: `<span class="term-cmd">$ kubectl set image deploy/demo-api web=nginxinc/nginx-unprivileged:1.27.3-alpine -n demo-dev</span>
+<span class="term-cmd">$ kubectl rollout undo deploy/demo-api -n demo-dev</span>
+<span class="term-ok">deployment.apps/demo-api rolled back ✅</span>`
+      },
+      hpa: {
+        exp: `<strong style="color:var(--purple);">4️⃣ Prueba de Carga, HPA y Observabilidad:</strong> Lanzas tráfico HTTP sostenido contra el <code>Service</code> (recuerda: no sobre <code>port-forward</code>) y muestras el dashboard de Grafana junto al <code>HPA</code> subiendo réplicas.`,
+        term: `<span class="term-cmd">$ hey -z 30s -c 20 http://&lt;IP-O-SERVICE&gt;/</span>
+<span class="term-cmd">$ kubectl get hpa -n demo-dev</span>
+<span class="term-ok">demo-api-hpa   cpu: 84%/60%   MIN: 1   MAX: 5   REPLICAS: 3 ✅</span>`
+      },
+      script: {
+        exp: `<strong style="color:var(--cyan);">⏱️ Guion Sugerido (10–15 min exactos):</strong><br>1. <strong>Contexto (2 min):</strong> Servicio homologado y problema operativo.<br>2. <strong>Recorrido vivo (5 min):</strong> Pipeline GitLab (Trivy + SBOM + cosign) → clúster (Helm/Kustomize + Secret/Ingress/Observabilidad).<br>3. <strong>3 Decisiones Técnicas (3 min):</strong> Despliegue, escalado/probes y <code>PSS/RBAC</code>.<br>4. <strong>4 Pruebas en vivo (3 min)</strong> + <strong>5. Plan a 30 días (2 min)</strong>.`,
+        term: `<span class="term-cmd"># Plan realista a 30 días para presentar al cierre:</span>
+Semana 1: Dockerfiles multi-stage no-root + .dockerignore + Trivy en CI
+Semana 2: Namespaces dev/qa/prod + requests/limits + Probes + PSS warn
+Semana 3: Prometheus (port name: http) + Loki sin PII + SealedSecrets
+Semana 4: Helm/Kustomize GitOps + Kyverno Audit-&gt;Enforce + cosign + SLO`
+      }
+    };
+    function simS12Chaos(k, btn) {
+      if (btn) {
+        document.querySelectorAll('#s12-chaos-filters .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('s12-chaos-exp').innerHTML = s12ChaosData[k].exp;
+      document.getElementById('s12-chaos-term').innerHTML = s12ChaosData[k].term;
+    }
+    simS12Chaos('pod');
   </script>
 </body>
 </html>

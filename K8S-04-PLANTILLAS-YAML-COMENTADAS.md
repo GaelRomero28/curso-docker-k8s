@@ -412,4 +412,26 @@ Plantilla de la **Sesión 8** con los 3 Probes (`startupProbe`, `livenessProbe`,
 ## 10. `13-rbac-kyverno-ejemplo.yaml` (RBAC Mínimo Privilegio + Kyverno S9)
 
 Plantilla de la **Sesión 9**:
-- **[`13-rbac-kyverno-ejemplo.yaml`](./practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml):** La Parte A crea `ServiceAccount demo-sa` + `Role demo-leer-configmaps` (solo `get`/`list` en `configmaps`) + `RoleBinding` para probar `kubectl auth can-i`. La Parte B incluye `ClusterPolicy` de Kyverno comentadas (`:latest` prohibido y `requests`/`limits` obligatorios en modo `Enforce`) listas para descomentar una vez instalado Kyverno.
+- **[`13-rbac-kyverno-ejemplo.yaml`](./practicas/02-kubernetes/13-rbac-kyverno-ejemplo.yaml):** La Parte A crea `ServiceAccount demo-sa` + `Role demo-leer-configmaps` (solo `get`/`list` en `configmaps`) + `RoleBinding` para probar `kubectl auth can-i`. La Parte B incluye `ClusterPolicy` de Kyverno comentadas (`:latest` prohibido con `exclude` de namespaces de sistema y `requests`/`limits` obligatorios en modo `Enforce`).
+
+---
+
+## 11. `14-kustomize-base-overlays/` (Kustomize Base + Overlays S11)
+
+Kit completo de **Sesión 11** en [`practicas/02-kubernetes/14-kustomize-base-overlays/`](./practicas/02-kubernetes/14-kustomize-base-overlays/):
+- **`base/deployment-service.yaml` + `base/kustomization.yaml`:** Manifiesto base compatible con `PSS restricted` y puerto `name: http` (para `ServiceMonitor`).
+- **`overlays/dev/` y `overlays/prod/`:** Separan `namespace` (`demo-dev` vs `demo-prod`) y usan `includeSelectors: false` para escalar réplicas (`1` vs `3`) sin chocar con el **`selector` inmutable** de Kubernetes.
+
+---
+
+## 12. `15-helm-demo-chart/` (Helm Chart Completo con `templates/` S11)
+
+Chart funcional de **Sesión 11** en [`practicas/02-kubernetes/15-helm-demo-chart/`](./practicas/02-kubernetes/15-helm-demo-chart/):
+- Incluye `Chart.yaml`, `values.yaml` (con clave `replicas`), `values-prod.yaml` y una carpeta **`templates/` completa** (`deployment.yaml` y `service.yaml`) compatible con `helm lint`, `helm template`, `helm install`, `helm upgrade` y `helm rollback`.
+
+---
+
+## 13. `16-pipeline-ci-cd-ejemplo.yml` (Pipeline DevSecOps Completo S10)
+
+Pipeline GitLab CI de referencia en [`practicas/02-kubernetes/16-pipeline-ci-cd-ejemplo.yml`](./practicas/02-kubernetes/16-pipeline-ci-cd-ejemplo.yml):
+- Recorre las etapas `build`, `unit_tests`, `quality_lint`, `iac_scan`, `gate_imagen` (`trivy image --exit-code 1`), `secretos_scan` (con **`dependencies: []`** y verificación contra `secret.yaml`), `generar_sbom` (`syft` → `sbom.cdx.json`), `firmar_imagen` (`cosign`) y despliegue declarativo.

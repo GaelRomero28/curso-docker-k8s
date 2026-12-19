@@ -1,4 +1,4 @@
-# K8s 03 — Playbook Completo para Impartir Kubernetes (Lecciones 9 a 22 · `S4–S9`)
+# K8s 03 — Playbook Completo para Impartir Kubernetes (Lecciones 9 a 25 · `S4–S12`)
 
 > **Cómo usar este documento cuando tú des el curso:** Está diseñado para que **nunca repitas el error de saltar conceptos sin contexto**. Cada lección sigue la misma receta:
 > 1. **Idea clave en 15 segundos** (para abrir el tema).
@@ -19,11 +19,14 @@ Para evitar mezclar dos repositorios distintos (como pasó con `flota-*` vs `dem
 - **Sesión 6 real (`ConfigMap`/`Secret`, `env` vs `0444`, `kubeseal`, rotación):** Guía pulida en [`K8S-06-GUIA-PREVIA-SESION-6.md`](./K8S-06-GUIA-PREVIA-SESION-6.md) + manifiesto `09-s6-env-y-volumen.yaml`.
 - **Sesión 7 completa (`Rollbacks`, `Blue-Green`, `Canary`, `MetalLB`/`Ingress`/`TLS`, `Longhorn`, `NetworkPolicy`):** Ver [`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md) + plantillas `10-blue-green.yaml` y `11-canary.yaml`.
 - **Sesión 8 completa (`Probes`, `HPA`/`VPA`/`KEDA`, `Prometheus`/`Loki`/`Tempo`, `SLO`):** Ver [`K8S-08-GUIA-PREVIA-SESION-8.md`](./K8S-08-GUIA-PREVIA-SESION-8.md) + plantilla `12-probes-hpa.yaml`.
-- **Sesión 9 previa (`RBAC`, Auditoría `audit.log`, `Kyverno`, `cosign`):** Ver [`K8S-09-GUIA-PREVIA-SESION-9.md`](./K8S-09-GUIA-PREVIA-SESION-9.md) + plantilla `13-rbac-kyverno-ejemplo.yaml`.
+- **Sesión 9 (`RBAC`, Auditoría `audit.log`, `Kyverno`, `cosign`):** Ver [`K8S-09-GUIA-PREVIA-SESION-9.md`](./K8S-09-GUIA-PREVIA-SESION-9.md) + plantilla `13-rbac-kyverno-ejemplo.yaml`.
+- **Sesión 10 (`CI/CD` Seguro, `Trivy`, `SBOM`, `cosign`):** Ver [`K8S-10-CICD-SEGURO-SBOM-FIRMA.md`](./K8S-10-CICD-SEGURO-SBOM-FIRMA.md) + `16-pipeline-ci-cd-ejemplo.yml`.
+- **Sesión 11 (`Helm`, `Kustomize`, `GitOps`):** Ver [`K8S-11-HELM-KUSTOMIZE-GITOPS.md`](./K8S-11-HELM-KUSTOMIZE-GITOPS.md) + kits `14-kustomize-base-overlays/` y `15-helm-demo-chart/`.
+- **Sesión 12 (`Proyecto Integrador`, Rúbrica y Defensa en Vivo):** Ver [`K8S-12-PROYECTO-INTEGRADOR-Y-DEFENSA.md`](./K8S-12-PROYECTO-INTEGRADOR-Y-DEFENSA.md) y cuadernillo [`S9-S12-KUBERNETES-PULIDO-ALUMNO.md`](./S9-S12-KUBERNETES-PULIDO-ALUMNO.md).
 
 ---
 
-## Mapa Narrativo del Bloque 2 (Lecciones 9 a 22)
+## Mapa Narrativo del Bloque 2 (Lecciones 9 a 25)
 
 ```mermaid
 flowchart TD
@@ -39,7 +42,10 @@ flowchart TD
     L18 --> L19["19. Rollbacks, Blue-Green y Canary"]
     L19 --> L20["20. PV, PVC y StorageClass"]
     L20 --> L21["21. Probes, HPA/VPA/KEDA y Observabilidad"]
-    L21 --> L22["22. Seguridad: RBAC, Audit, Kyverno y cosign"]
+    L21 --> L22["22. Seguridad: RBAC, Audit, Kyverno y cosign (S9)"]
+    L22 --> L23["23. CI/CD Seguro: Trivy Gate, SBOM y cosign (S10)"]
+    L23 --> L24["24. Helm, Kustomize y GitOps con Git (S11)"]
+    L24 --> L25["25. Proyecto Integrador y Defensa en Vivo (S12)"]
 ```
 
 > **Decisión pedagógica clave:** En el curso original te mostraron primero las entrañas (`etcd`, borrar el `scheduler`, `Static Pods`) **antes** de enseñarte a desplegar una app. Aquí invertimos el orden: en la **Lección 11** el alumno logra levantar una app viva que se autorrepara, y recién en la **Lección 12** abrimos el cofre para ver qué pasó por dentro.
@@ -456,16 +462,16 @@ python3 -c "print(30*24*60*0.001, 'minutos/mes')"
 
 ---
 
-### Lección 22 (S9 — Adelanto) — Seguridad: `RBAC`, Auditoría, `Kyverno` y `cosign`
+### Lección 22 (S9) — Seguridad: `RBAC`, Auditoría, `Kyverno` y `cosign`
 
 #### 🎯 Idea clave en 15 segundos
 > "**`RBAC`** decide quién puede tocar el edificio; **`audit.log`** graba quién entró a qué cuarto; **`Kyverno`** bloquea YAML inseguros (`:latest`, `root`, sin `limits`) antes de guardarlos en `etcd`, y **`cosign verifyImages`** solo deja correr imágenes firmadas por tu pipeline."
 
 #### 🗣️ Qué explicar
 Apóyate en la lámina [`./assets/14-sesion-9-seguridad-rbac-kyverno-cosign.jpg`](./assets/14-sesion-9-seguridad-rbac-kyverno-cosign.jpg):
-1. **`RBAC` (`ServiceAccount` + `Role` + `RoleBinding`):** Nunca des `*` ni `cluster-admin`. Demuéstralo al instante con `kubectl auth can-i ... --as=...` y verifica que `system:anonymous` siempre responda `no`.
+1. **`RBAC` (`ServiceAccount` + `Role` + `RoleBinding`):** Nunca des `*` ni `cluster-admin`. Demuéstralo al instante con `kubectl auth can-i ... --as=...` (ej. un perfil de app de lectura vs un perfil `auditor`) y verifica que `system:anonymous` siempre responda `no`.
 2. **Auditoría (`audit.log`):** Vive en el nodo Control Plane; en `minikube` nuevo requiere habilitar flags `--audit-log-path` en el arranque del `apiserver` (usa `sudo find /var/log -name "audit*"` si cambia ruta).
-3. **`Kyverno` (`Validate`/`Mutate`, `Audit` vs `Enforce`) + `cosign verifyImages`:** Si una política está en `Audit` no bloquea; en `Enforce` responde `denied the request`. Conecta directo con **S10 (CI/CD)**: el pipeline firma con `cosign`, el clúster exige la firma.
+3. **`Kyverno` (`Validate`/`Mutate`, `Audit` vs `Enforce`) + `cosign verifyImages`:** Recuerda agregar primero el repo (`helm repo add kyverno ...`), esperar `1/1 Ready`, y si aplicas `Enforce` globalmente **excluir** `kube-system`, `kyverno`, `monitoreo`, `keda`, `metallb-system`. Si faltan archivos de test, prueba directo con `kubectl run --overrides='{"spec":{"securityContext":{"runAsUser":0}}}'`.
 
 #### 💻 Demo en vivo (`13-rbac-kyverno-ejemplo.yaml`)
 ```bash
@@ -474,6 +480,59 @@ kubectl auth can-i get configmaps --as=system:serviceaccount:demo-dev:demo-sa -n
 kubectl auth can-i delete deployments --as=system:serviceaccount:demo-dev:demo-sa -n demo-dev # no
 kubectl auth can-i get secrets --as=system:anonymous -n demo-dev                              # no
 ```
+
+---
+
+### Lección 23 (S10) — CI/CD Seguro: Pipeline, Gate Duro `Trivy`, `SBOM` y `cosign`
+
+#### 🎯 Idea clave en 15 segundos
+> "Nadie sube imágenes compiladas a mano desde su laptop: el pipeline es la **cadena de custodia**. Compila, prueba, bloquea en rojo si hay vulnerabilidades remediables (`Trivy`) o secretos, entrega el inventario (**`SBOM` CycloneDX**) y **firma con `cosign`**."
+
+#### 🗣️ Qué explicar
+Apóyate en la lámina [`./assets/15-sesion-10-cicd-trivy-sbom-cosign.jpg`](./assets/15-sesion-10-cicd-trivy-sbom-cosign.jpg):
+1. **Gate duro (`--exit-code 1`):** En `Trivy`, nunca relajes el filtro `HIGH,CRITICAL`: se actualiza la imagen base o librerías. Complementa con `trivy config` (`iac_scan`) sobre YAML y Dockerfiles.
+2. **Por qué `secretos_scan` exige `dependencies: []`:** Si hereda `imagen.tar` o reportes JSON previos, detecta hashes `sha256` como si fueran contraseñas reales (falsos positivos). Y recuerda: limpia `secret.yaml` o `.pem` locales antes de `git add .`!
+3. **`SBOM` (`sbom.cdx.json` con `Syft`) + `cosign`:** El SBOM responde en minutos qué servicios traen un CVE nuevo sin recompilar; la firma `cosign` cierra el círculo hacia Kyverno `verifyImages` (S9).
+
+#### 💻 Demo en vivo (`16-pipeline-ci-cd-ejemplo.yml`)
+```bash
+git status -s
+trivy config --severity HIGH,CRITICAL practicas/02-kubernetes/14-kustomize-base-overlays/base/
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/syft docker:demo-segura:v1 -o cyclonedx-json > /tmp/sbom.cdx.json
+```
+
+---
+
+### Lección 24 (S11) — Empaquetado y Despliegue Declarativo (`Helm`, `Kustomize` y `GitOps`)
+
+#### 🎯 Idea clave en 15 segundos
+> "Si copias 6 YAML para `dev`, `qa` y `prod`, al mes nadie sabe qué corre en producción. **Helm** empaqueta con plantillas y versiona releases; **Kustomize** parchea YAML puro desde `kubectl`, y **GitOps** dicta: lo que no está en Git no existe."
+
+#### 🗣️ Qué explicar
+Apóyate en la lámina [`./assets/16-sesion-11-helm-kustomize-gitops.jpg`](./assets/16-sesion-11-helm-kustomize-gitops.jpg):
+1. **Helm vs Kustomize:** Helm usa `Chart.yaml` + `templates/` + `values.yaml` (si `templates/` falta, instala vacío; revisa nombres reales con `helm show values` ej. `replicas` vs `replicaCount`). Kustomize va integrado en `kubectl apply -k` / `kubectl diff -k`.
+2. **La trampa del `selector` inmutable:** Si dos *overlays* (`dev` y `prod`) comparten el **mismo namespace** y usan `includeSelectors: true` con etiquetas distintas, `Deployment.spec.selector` choca por inmutabilidad. Solución: separar `namespace` por entorno (`demo-dev` vs `demo-prod`).
+3. **GitOps puro:** Nunca corras `kubectl edit` en prod; todo pasa por commit / MR y volver atrás es **`git revert HEAD --no-edit`**.
+
+#### 💻 Demo en vivo (`14-kustomize-base-overlays/` y `15-helm-demo-chart/`)
+```bash
+diff -u <(kubectl kustomize practicas/02-kubernetes/14-kustomize-base-overlays/overlays/dev) <(kubectl kustomize practicas/02-kubernetes/14-kustomize-base-overlays/overlays/prod) || true
+helm lint practicas/02-kubernetes/15-helm-demo-chart/
+helm template demo-app practicas/02-kubernetes/15-helm-demo-chart/ --values practicas/02-kubernetes/15-helm-demo-chart/values-prod.yaml | head -n 30
+```
+
+---
+
+### Lección 25 (S12) — Proyecto Integrador End-to-End y Defensa en Vivo (`40% + 60%`)
+
+#### 🎯 Idea clave en 15 segundos
+> "Un proyecto maduro no se defiende con diapositivas ni archivos sueltos: se demuestra en **un directorio homologado**, pasando los **9 criterios** (Imagen, CI/CD, Empaquetado, Config, Red/PVC, Probes/HPA, Observabilidad, Seguridad) y **4 pruebas reales de caída y recuperación**."
+
+#### 🗣️ Qué explicar (Guion de 10–15 min + Homologación)
+Apóyate en la lámina [`./assets/17-sesion-12-arquitectura-integradora-defensa.jpg`](./assets/17-sesion-12-arquitectura-integradora-defensa.jpg):
+1. **Homologación antes del examen:** Un solo directorio limpio, namespaces consistentes (`demo-dev`/`qa`/`prod`), 4 candados `PSS restricted`, e indispensable **`name: http`** en los puertos del `Service`.
+2. **Las 4 pruebas obligatorias en vivo:** (1) Matar un Pod y verlo recrearse, (2) Borrar un Pod con `PVC` y leer el archivo recuperado, (3) Subir cambio y revertir con `kubectl rollout undo`, (4) Generar carga con `hey` y mostrar métricas + `HPA` escalando.
+3. **Cierre honesto:** Si algo quedó parcial, dilo con evidencia en tu plan de adopción a **30 días**; la honestidad técnica con métricas vale más que prometer código que no corre.
 
 ---
 
@@ -490,7 +549,7 @@ kubectl auth can-i get secrets --as=system:anonymous -n demo-dev                
 
 ---
 
-## Acordeón de Emergencias en Clase (23 Errores Reales en Vivo)
+## Acordeón de Emergencias en Clase (27 Errores Reales en Vivo)
 
 | Qué dice la pantalla | Por qué pasó | Solución en 30 segundos |
 | --- | --- | --- |
@@ -516,4 +575,8 @@ kubectl auth can-i get secrets --as=system:anonymous -n demo-dev                
 | `curl` a Prometheus devuelve vacío / Loki UI `unexpected IDENTIFIER` | `curl` sin `-sgG` interpreta `{...}` PromQL; Grafana nuevo choca con healthcheck viejo de Loki. | `curl -sgG ... --data-urlencode 'query=...'` y cargar Loki vía `ConfigMap` (`grafana_datasource: "1"`). |
 | Nodo `NotReady` (`Too many open files`) o fallo `vpa-up.sh` (`1.8.1`) | Límites `inotify` de WSL2 agotados; `--depth 1` sin tags y `vpa-up.sh` fuera de ruta. | `sudo sysctl -w fs.inotify.max_user_watches=1048576 fs.inotify.max_user_instances=8192` + fetch tag y correr dentro de `vertical-pod-autoscaler`. |
 | `audit.log: No such file` en `minikube ssh` | Entraste a un Worker o el clúster arrancó sin flags de auditoría en `apiserver`. | Entra al Control Plane (`minikube ssh`) o busca con `sudo find /var/log -name "audit*"`. |
-| `Kyverno` bloquea con `webhook timeout` o deja pasar YAML malo | Pods de `kyverno` no están `Ready`; o `validationFailureAction` está en `Audit` (no `Enforce`). | Esperar `1/1 Running` en `kyverno` y cambiar política a `Enforce`. *(Para `cosign verify` usa `--insecure-ignore-tlog` con llave local).* |
+| `Kyverno` bloquea con `webhook timeout` / rompe `kube-system` | Pods de `kyverno` no están `Ready`; o `Enforce` global afectó sistema sin `exclude`. | Esperar `1/1 Running`, agregar `helm repo add kyverno ...` previo y excluir `kube-system`/`monitoreo`/`kyverno`/`keda` en la política. |
+| Promtail en Loki tira `lookup logs: i/o timeout` (logs vacíos) | `loki-stack` apunta por defecto a `http://logs:3100` en lugar del Service real `logs-loki:3100`. | Definir `clients: [{url: http://logs-loki:3100/loki/api/v1/push}]` en `values`, hacer `helm upgrade` y reiniciar `ds/logs-promtail`. |
+| Gate secretos da falsos positivos o falla por `secret.yaml` local | Faltó `dependencies: []` en CI (escaneó `.tar`/reportes) o olvidó `secret.yaml`/`.pem` en `git add`. | Limpiar temporales con `git status -s` antes del commit y agregar `dependencies: []` en el job `secretos_scan`. |
+| `helm install` crea 0 objetos o `--set replicaCount` no escala | Falta carpeta `templates/` en el Chart o `values.yaml` nombra la variable distinto (ej. `replicas`). | Revisar `templates/` con `helm lint` + `helm template` e inspeccionar claves reales con `helm show values`. |
+| Kustomize falla (`Deployment.spec.selector: field is immutable`) | Dos *overlays* (`dev`/`prod`) comparten el mismo `namespace` usando `includeSelectors: true`. | Separar cada ambiente en su **propio `namespace`** (`demo-dev` vs `demo-prod`) o fijar `includeSelectors: false`. |

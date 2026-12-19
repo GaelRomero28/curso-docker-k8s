@@ -60,10 +60,10 @@ Mientras que `RBAC` revisa *"¿tienes permiso de presentar este papel?"*, un **A
     - `validationFailureAction: Audit` → **deja entrar** el Pod y solo anota un reporte de incumplimiento.
     - `validationFailureAction: Enforce` → **bloquea en la puerta** devolviendo `denied the request` antes de crear el objeto.
 
-> **3 Tropiezos clásicos con Kyverno para no atorarte en clase:**  
-> 1. **`webhook timeout` tras instalar Kyverno:** espera a que TODOS los Pods en `kube-system`/`kyverno` estén `1/1 Running` y `Ready` antes de lanzar `kubectl apply`. Si tu WSL2 anda corto de descriptores, recuerda subir `fs.inotify`.  
-> 2. **Si un manifiesto "malo" sí pasa sin error:** revisa si la `ClusterPolicy` está en `Audit` en lugar de `Enforce`, o si el Namespace tiene una excepción.  
-> 3. **`PodSecurity` vs `Kyverno`:** si tu namespace ya tiene `PSS enforce=restricted` (`S5`), un Pod con `runAsUser: 0` puede ser rechazado primero por `PodSecurity "restricted"` antes que por el webhook de Kyverno; ambos bloquean la entrada, pero lee qué componente firmó el rechazo.
+> **3 Tropiezos clásicos con Kyverno + Ajustes reales vistos en clase (para no atorarte):**  
+> 1. **Falta agregar el repo antes de instalar:** ejecuta primero `helm repo add kyverno https://kyverno.github.io/kyverno/ && helm repo update kyverno` antes de `helm install kyverno kyverno/kyverno -n kyverno --create-namespace`.  
+> 2. **`webhook timeout` o ruptura en sistema:** espera a que TODOS los Pods en `kyverno` estén `1/1 Running` antes de aplicar políticas; y si aplicas una `ClusterPolicy` en `Enforce`, **excluye** namespaces de sistema (`kube-system`, `kyverno`, `monitoreo`, `observability`, `keda`, `metallb-system`) en `exclude.any` para no bloquear componentes de infraestructura.  
+> 3. **Si no existen `test-latest.yaml` / `test-root.yaml`:** puedes disparar el rechazo directo con `kubectl run test-root --image=busybox:1.36 -n demo-dev --restart=Never --overrides='{"spec":{"securityContext":{"runAsUser":0}}}'`. Además revisa si la política está en `Audit` vs `Enforce`, o si `PodSecurity "restricted"` (`S5`) la rechazó primero.
 
 ---
 
@@ -72,7 +72,7 @@ Incluso si prohíbes `:latest` y `root`, ¿cómo sabes que la imagen `mi-api:1.0
 - **Ciclo completo `S10` + `S9`:**
   1. En **Sesión 10 (CI/CD)**, el pipeline construye la imagen, la escanea con `trivy`, genera el **SBOM**, y la firma con **`cosign sign`** usando su **llave privada**.
   2. En **Sesión 9**, la política **`verifyImages`** de Kyverno en el clúster verifica la firma con la **llave pública** del laboratorio antes de permitir correr el Pod.
-- **Tip de comando `cosign` en sandbox local:** cuando firmas con llaves locales sin registro público Rekor, se verifica con `cosign verify --insecure-ignore-tlog --key <clave-publica> <imagen>:<tag-exacto>`. Si dice **`no matching signatures`**, revisa que estés apuntando al **tag exacto** firmado (no a otro) y con la llave pública correcta.
+- **Tip de comando `cosign` en sandbox local:** cuando firmas con llaves locales sin registro público Rekor, se verifica con `cosign verify --insecure-ignore-tlog --key <clave-publica> <imagen>:<tag-exacto>`. Si aún no llegas a S10, las políticas `verifyImages` suelen traer un placeholder en `key:` únicamente para demostrar el rechazo de imágenes sin firma; al cerrar S10 conectas la llave pública real. Si dice **`no matching signatures`**, revisa que estés apuntando al **tag exacto** firmado.
 
 ---
 

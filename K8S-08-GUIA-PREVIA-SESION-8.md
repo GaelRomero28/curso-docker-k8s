@@ -113,7 +113,9 @@ flowchart LR
    ```
 2. **Qué métricas usar si tu API demo no expone histograma `p95`:**  
    `histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))` funciona cuando la app exporta un **Histograma** (`_bucket`). Si una app demo sencilla solo exporta un contador de peticiones (ej. `rate(..._requests_total[5m])`) y `uptime`, graficas tráfico real + CPU por Pod y verificas la serie `up == 1` en Grafana (`ConfigMap` con label `grafana_dashboard: "1"`).
-3. **Targets del Control Plane (`10257`, `10259`, `2381`) en `DOWN` en `minikube`:**  
+4. **Si Promtail no manda logs a Loki (`lookup logs: i/o timeout`):**  
+   El chart `loki-stack` configura por defecto `clients[0].url` como `http://<release>:3100/...` (`http://logs:3100`), mientras que el `Service` real de Loki se llama **`logs-loki:3100`**. Solución: fijar `clients: [{url: http://logs-loki:3100/loki/api/v1/push}]` en `values`, correr `helm upgrade` y reiniciar `ds/logs-promtail`.
+5. **Targets del Control Plane (`10257`, `10259`, `2381`) en `DOWN` en `minikube`:**  
    Es **100% normal** en `minikube`: corresponden a `controller-manager`, `scheduler` y métricas locales de `etcd` escuchando solo en `127.0.0.1` dentro del nodo. Lo importante es que los targets de tu app (`ACTIVE`, `up="1"`), `kubelet` y `apiserver` estén `UP`.
 
 ---
@@ -129,6 +131,7 @@ flowchart LR
 | **Nodo `m03` en `NotReady`: `Too many open files`** | Al levantar todo el stack en WSL2, se agotaron los límites de `inotify` del kernel. | `sudo sysctl -w fs.inotify.max_user_watches=1048576 fs.inotify.max_user_instances=8192` + reiniciar `kubelet` en ese nodo. |
 | **Loki `Save & test` falla (`unexpected IDENTIFIER`)** | Healthcheck de Grafana nuevo vs versión de Loki en `loki-stack`. | Cargar el datasource vía `ConfigMap` con label `grafana_datasource: "1"`. |
 | **`vpa-up.sh` falla con `invalid reference: ...-1.8.1`** | `--depth 1` omite tags y el script corre `git switch` fuera del repo. | `git -C /tmp/autoscaler fetch --depth 1 origin tag vertical-pod-autoscaler-1.8.1` y correr desde `/tmp/autoscaler/vertical-pod-autoscaler`. |
+| **Promtail sin logs (`lookup logs on ...:53: i/o timeout`)** | `loki-stack` apunta por defecto a `http://logs:3100` en lugar del Service real `logs-loki:3100`. | Definir `clients: [{url: http://logs-loki:3100/loki/api/v1/push}]` en `loki-tempo-values.yaml`, hacer `helm upgrade` y reiniciar `ds/logs-promtail`. |
 
 ---
 

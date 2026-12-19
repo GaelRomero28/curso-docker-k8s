@@ -81,4 +81,10 @@
 | **Auditoría (`audit.log`)** | Bitácora JSON del `kube-apiserver` que registra quién hizo qué, sobre qué recurso y si pasó o falló. | `/var/log/kubernetes/audit/` |
 | **`Kyverno` (`Audit` vs `Enforce`)** | Motor de políticas declarativas de admission en YAML: `Validate` rechaza (`Enforce`) o reporta (`Audit`), y `Mutate` corrige automáticamente. | `kubectl get clusterpolicy` |
 | **`verifyImages` (`cosign`)** | Regla de Kyverno que exige que toda imagen desplegada tenga firma criptográfica válida creada por tu pipeline (`S10 → S9`). | `cosign verify` |
+| **`SBOM` (`sbom.cdx.json` / `Syft`)** | *Software Bill of Materials*: inventario completo en formato CycloneDX de paquetes OS y dependencias de una imagen para detectar nuevas CVEs en segundos. | `anchore/syft -o cyclonedx-json` |
+| **Secret Detection (`dependencies: []`)** | En pipelines GitLab CI, vaciar `dependencies` en el job de secretos evita descargar `.tar` o reportes con hashes largos que provocan falsos positivos. | `dependencies: []` |
+| **`Helm` (`Chart` / `Release`)** | Gestor de paquetes K8s basado en plantillas Go (`Chart.yaml` + `templates/` + `values.yaml`) con historial (`helm history`) y vuelta atrás (`helm rollback`). | `helm upgrade` / `helm lint` |
+| **`Kustomize` (`base` / `overlays`)** | Personalizador nativo dentro de `kubectl` (`apply -k` / `diff -k`) que aplica parches YAML limpios por entorno sin llaves de plantilla `{{ }}`. | `kubectl kustomize overlays/dev` |
+| **Selector Inmutable (K8s)** | En `Deployment`, `spec.selector.matchLabels` no puede cambiarse tras crearse: usar `includeSelectors: true` en dos entornos bajo el mismo namespace produce colisión. | Separar `namespace` por overlay |
+| **`GitOps`** | Modelo operativo donde Git es la única fuente de verdad: ningún humano edita el clúster a mano (`kubectl edit`); todo cambio pasa por commit/MR y revertir es `git revert HEAD`. | GitLab Agent / ArgoCD / Flux |
 | **`SLO` y Error Budget** | Meta medible de disponibilidad (ej. `99.9%` = **`43.2 min/mes`** de margen de fallo) que decide si puedes desplegar o debes estabilizar. | `30*24*60*0.001` |

@@ -14,7 +14,7 @@ Si vienes saliendo de Docker (`S1–S3`), todo el ecosistema de la sesión `S4` 
 
 1. **Lo ÚNICO que necesitas dominar hoy (`S4–S5`):** `minikube` y `kubectl`. Nada más.
 2. **Addons que el script prendió "por adelantado" (`S6–S8`):** `metrics-server`, `ingress` y `metallb`. No los usas a fondo todavía; el script los dejó prendidos para no tener que activarlos después.
-3. **Herramientas de otros bloques (ignóralas mientras asimilas lo básico):** `floci` (simulador AWS), `helm`, `kubeseal`, `cosign`, `hey`, `glab`, `kubectx`, `stern`, `kube-bench`.
+3. **Herramientas de Bloque 3 y Seguridad/GitOps (`S9–S12`):** `floci` (simulador AWS), `kyverno`, `kubeseal`, `trivy` (`iac_scan`), `syft` (SBOM), `cosign` (firma), `helm`, `kustomize`, `hey`, `glab`, `kubectx`, `stern`, `kube-bench`.
 
 ```mermaid
 flowchart LR
@@ -81,9 +81,11 @@ Una de las cosas que más confunde en este curso es que **`floci` aparece desde 
 | Herramienta | Qué es exactamente | ¿Es parte de Kubernetes? | En qué momento real se usa |
 | --- | --- | --- | --- |
 | **`floci` (`floci-cli`)** | Emulador ligero de servicios de nube (AWS, Azure, GCP, OCI) que corre en local (similar a *LocalStack*). | **No.** Es una herramienta externa. | En el curso sirve para simular servicios cloud locales (como un registry privado o buckets S3 / secretos en nube) **sin gastar dinero ni requerir cuenta real de AWS**. Si estás practicando K8s puro, puedes ignorar qué hace por debajo. |
-| **`helm`** | Gestor de paquetes de Kubernetes (como `apt`, `npm` o `pip`, pero para clústeres). | Herramienta del ecosistema K8s. | En lugar de escribir 15 archivos YAML para instalar Postgres, Grafana o Prometheus, ejecutas `helm install ...` usando un paquete llamado **Chart**. (Bloque 3). |
-| **`kubeseal`** | CLI de *Bitnami Sealed Secrets*. Cifra secretos de Kubernetes. | Seguridad K8s. | Un `Secret` normal de K8s solo usa **Base64** (cualquiera lo decodifica en 1 segundo). `kubeseal` lo convierte en un `SealedSecret` cifrado que **sí puedes subir a Git** con tranquilidad. |
-| **`cosign`** | Firma criptográfica de imágenes de contenedores (Sigstore). | Seguridad / Supply Chain. | Sirve para demostrar matemáticamente que la imagen que va a correr en K8s realmente la construyó tu pipeline y nadie la manipuló en el camino. |
+| **`helm`** | Gestor de paquetes de Kubernetes (como `apt`, `npm` o `pip`, pero para clústeres). Usa `Chart.yaml` + `templates/` + `values-{env}.yaml`. | Herramienta del ecosistema K8s. | Permite instalar stacks completos (Prometheus, Kyverno) y publicar versiones propias con `helm upgrade`, `helm history` y `helm rollback` (**S11**). |
+| **`kustomize`** | Personalizador declarativo de YAML puro (`base/` + `overlays/{dev,qa,prod}`) integrado nativamente en **`kubectl`** (`apply -k`, `diff -k`). | Core nativo de `kubectl`. | Cambia réplicas, recursos o namespace por ambiente sin usar plantillas `{{ }}`, evitando tocar el YAML base (**S11**). |
+| **`syft`** | Generador de inventario de paquetes de software (**SBOM**, archivo `sbom.cdx.json` en formato CycloneDX). | Supply Chain / DevSecOps. | Documenta qué librerías y paquetes trae cada imagen para ubicar vulnerabilidades futuras en segundos (**S10**). |
+| **`kubeseal`** | CLI de *Bitnami Sealed Secrets*. Cifra secretos de Kubernetes. | Seguridad K8s. | Un `Secret` normal de K8s solo usa **Base64** (cualquiera lo decodifica en 1 segundo). `kubeseal` lo convierte en un `SealedSecret` cifrado que **sí puedes subir a Git** con tranquilidad (**S6**). |
+| **`cosign`** | Firma criptográfica de imágenes de contenedores (Sigstore). | Seguridad / Supply Chain. | Demuestra matemáticamente en **S10** que la imagen salió de tu pipeline y permite que **Kyverno `verifyImages` (`S9`)** bloquee imágenes no firmadas. |
 | **`hey` / `k6`** | Generadores de tráfico HTTP falso (pruebas de carga). | Pruebas de rendimiento. | Lanzan miles de peticiones por segundo a tu API para medir latencia y comprobar que Kubernetes crea réplicas nuevas cuando sube la carga (HPA). |
 | **`glab`** | CLI oficial de GitLab. | CI/CD y GitOps. | Permite lanzar y vigilar pipelines de GitLab y Merge Requests desde tu terminal. |
 
