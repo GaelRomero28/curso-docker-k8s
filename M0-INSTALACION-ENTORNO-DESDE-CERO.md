@@ -115,6 +115,10 @@ sudo install -m 0755 cosign /usr/local/bin/cosign && rm -f cosign
 docker run --rm -v /tmp:/out golang:1.24-alpine sh -c \
   "CGO_ENABLED=0 go install github.com/rakyll/hey@v0.1.5 && cp /go/bin/hey /out/hey" \
   && sudo install -m 0755 /tmp/hey /usr/local/bin/hey && rm -f /tmp/hey
+
+# 5. kompose (traductor didáctico Docker Compose -> YAML K8s en S3/Lección 8)
+curl -fsSL https://github.com/kubernetes/kompose/releases/latest/download/kompose-linux-amd64 -o kompose \
+  && sudo install -m 0755 kompose /usr/local/bin/kompose && rm -f kompose
 ```
 
 ---
@@ -123,7 +127,7 @@ docker run --rm -v /tmp:/out golang:1.24-alpine sh -c \
 Si usas Mac (Apple Silicon o Intel) con Homebrew:
 ```bash
 brew install --cask docker       # O Colima / OrbStack + docker cli
-brew install git python3 kubectl minikube helm trivy kubeseal cosign hey
+brew install git python3 kubectl minikube helm trivy kubeseal cosign hey kompose
 ```
 
 ---
