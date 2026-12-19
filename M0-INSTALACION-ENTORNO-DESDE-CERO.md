@@ -112,9 +112,9 @@ curl -fsSL "https://github.com/sigstore/cosign/releases/download/${COSIGN_VER}/c
 sudo install -m 0755 cosign /usr/local/bin/cosign && rm -f cosign
 
 # 4. hey (generador de carga HTTP — compilado limpio con Docker por si tu proxy bloquea S3)
-docker run --rm -v /tmp:/out golang:1.23-alpine sh -c \
-  "CGO_ENABLED=0 go install github.com/rakyll/hey@latest && cp /go/bin/hey /out/hey"
-sudo install -m 0755 /tmp/hey /usr/local/bin/hey && rm -f /tmp/hey
+docker run --rm -v /tmp:/out golang:1.24-alpine sh -c \
+  "CGO_ENABLED=0 go install github.com/rakyll/hey@v0.1.5 && cp /go/bin/hey /out/hey" \
+  && sudo install -m 0755 /tmp/hey /usr/local/bin/hey && rm -f /tmp/hey
 ```
 
 ---
