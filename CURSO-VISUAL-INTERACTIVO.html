@@ -123,6 +123,18 @@
       background: rgba(56, 189, 248, 0.08);
       border-radius: 8px 8px 0 0;
     }
+    .tab-group-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      align-self: center;
+      padding: 4px 6px 4px 10px;
+      border-left: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab-group-lbl:first-child { border-left: none; padding-left: 2px; }
     main { max-width: 1200px; margin: 0 auto; padding: 24px; }
     .panel { display: none; animation: fadeIn 0.2s ease; }
     .panel.active { display: block; }
@@ -360,17 +372,21 @@
 
       <!-- TABS K8S -->
       <div class="tabs hidden" id="tabs-k8s">
-        <button class="tab-btn" onclick="openTab('tools', this)">1. Herramientas (3 Carriles)</button>
+        <span class="tab-group-lbl">Base</span>
+        <button class="tab-btn" onclick="openTab('tools', this)">1. Herramientas (22)</button>
         <button class="tab-btn" onclick="openTab('sim', this)">2. Flujo kubectl apply</button>
         <button class="tab-btn" onclick="openTab('yaml', this)">3. Docker→K8s + YAML</button>
         <button class="tab-btn" onclick="openTab('debug', this)">4. Workloads, S5 y Errores</button>
+        <span class="tab-group-lbl">Operación</span>
         <button class="tab-btn" onclick="openTab('s6', this)">5. Config y Secrets (S6)</button>
         <button class="tab-btn" onclick="openTab('s7', this)">6. Blue-Green y Canary (S7)</button>
         <button class="tab-btn" onclick="openTab('s8', this)">7. Probes, Escalado, SLO (S8)</button>
+        <span class="tab-group-lbl">Seguridad &amp; GitOps</span>
         <button class="tab-btn" onclick="openTab('s9', this)">8. Seguridad: RBAC y Kyverno (S9)</button>
         <button class="tab-btn" onclick="openTab('s10', this)">9. CI/CD, SBOM y Cosign (S10)</button>
         <button class="tab-btn" onclick="openTab('s11', this)">10. Helm, Kustomize y GitOps (S11)</button>
         <button class="tab-btn" onclick="openTab('s12', this)">11. Proyecto Integrador (S12)</button>
+        <span class="tab-group-lbl">Cierre</span>
         <button class="tab-btn" onclick="openTab('prod', this)">12. Prod (HA 3x3 y Red)</button>
         <button class="tab-btn" onclick="openTab('quiz', this)">13. Quiz K8s (20)</button>
       </div>
@@ -555,16 +571,16 @@
     <!-- ==================== BLOQUE 2: KUBERNETES ==================== -->
     <section id="tab-tools" class="panel">
       <div class="section-lead" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span><strong>Mapa Completo de Herramientas (S1–S8 por 3 Carriles):</strong> Para no abrumar a tus alumnos, separa qué va en <strong>Carril 1 (Núcleo)</strong>, qué en <strong>Carril 2 (Config/Red/Discos)</strong> y qué en <strong>Carril 3 (Escala y Observabilidad S8)</strong>.</span>
+        <span><strong>Mapa Completo de Herramientas (S1–S12 por 3 Carriles):</strong> Para no abrumar a tus alumnos, separa qué va en <strong>Carril 1 (Núcleo)</strong>, qué en <strong>Carril 2 (Config/Red/Discos)</strong>, qué en <strong>Carril 3 (Escala, Observabilidad y GitOps S8–S11)</strong> y qué es <strong>Seguridad CI/K8s (S9–S10)</strong>.</span>
         <button class="btn" onclick="openLightboxUrl('./assets/01-mapa-herramientas-curso.jpg', 'K8s 01 — Mapa Completo de Herramientas')">🖼️ Ver lámina</button>
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterTools('all', this)">Todas (17)</button>
+        <button class="pill-btn active" onclick="filterTools('all', this)">Todas (22)</button>
         <button class="pill-btn" onclick="filterTools('core', this)">🟢 Carril 1: Núcleo K8s (S4–S5)</button>
-        <button class="pill-btn" onclick="filterTools('base', this)">🧱 Base Docker / WSL2 (S1–S3)</button>
+        <button class="pill-btn" onclick="filterTools('base', this)">🧱 Base Docker / WSL2 / Git (S1–S3)</button>
         <button class="pill-btn" onclick="filterTools('addon', this)">🟡 Carril 2: Config, Red y Discos (S6–S7)</button>
-        <button class="pill-btn" onclick="filterTools('scale', this)">🔵 Carril 3: Escala y Observabilidad (S8)</button>
-        <button class="pill-btn" onclick="filterTools('ext', this)">🛠️ Seguridad y Extras (CI / Pruebas)</button>
+        <button class="pill-btn" onclick="filterTools('scale', this)">🔵 Carril 3: Escala, Obs y GitOps (S8–S11)</button>
+        <button class="pill-btn" onclick="filterTools('ext', this)">🛡️ Seguridad CI/K8s y Extras (S9–S10)</button>
       </div>
       <div id="tools-grid" class="grid-cards"></div>
     </section>
@@ -1190,12 +1206,12 @@
     <!-- ==================== BLOQUE 3: LAMINAS & KIT ==================== -->
     <section id="tab-gal" class="panel">
       <div class="section-lead">
-        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 17 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
+        <strong>Modo Proyector de Clase:</strong> Haz clic en cualquiera de las 19 infografías para abrirla en pantalla completa (puedes avanzar con las flechas del teclado <code>◀</code> <code>▶</code> y cerrar con <code>Esc</code>).
       </div>
       <div class="filter-bar">
-        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (17)</button>
-        <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Docker (3)</button>
-        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (14)</button>
+        <button class="pill-btn active" onclick="filterGallery('all', this)">Todas (19)</button>
+        <button class="pill-btn" onclick="filterGallery('docker', this)">🐳 Bases y Docker (4)</button>
+        <button class="pill-btn" onclick="filterGallery('k8s', this)">☸️ Kubernetes (15)</button>
       </div>
       <div id="gallery-grid" class="gallery-grid"></div>
     </section>
@@ -1546,21 +1562,41 @@ BLOQUEADO: db no alcanzable desde frontend (correcto)</span>
       { name: "Prometheus + Loki + Tempo", cat: "scale", tag: "CARRIL 3 · S8", cls: "tag-ext",
         desc: "Las 3 Señales en Grafana: Métricas (QUÉ/cuándo), Logs (POR QUÉ) y Trazas OTLP (DÓNDE se atoró).",
         analogy: "Analogía: Tablero del auto + caja negra + GPS del recorrido completo.",
-        cmd: "kubectl get pods -n observability" },
-      { name: "helm", cat: "scale", tag: "CARRIL 3 · S8", cls: "tag-ext",
-        desc: "Gestor de paquetes (Charts) para instalar stacks completos (kube-prometheus-stack, loki, tempo, keda).",
+        cmd: "kubectl get pods -n monitoreo   # (o -n observability)" },
+      { name: "Promtail (PII Masking)", cat: "scale", tag: "CARRIL 3 · S8", cls: "tag-ext",
+        desc: "Agente DaemonSet que lee los logs de cada Nodo, enmascara datos sensibles (PII) y los empuja a Loki (logs-loki:3100).",
+        analogy: "Analogía: El cartero que censura tarjetas/CURP antes de archivar los logs.",
+        cmd: "kubectl get ds -A | grep promtail" },
+      { name: "helm", cat: "scale", tag: "CARRIL 3 · S8–S11", cls: "tag-ext",
+        desc: "Gestor de paquetes (Chart.yaml + templates/ + values) con releases versionados, historial y helm rollback.",
         analogy: "Analogía: El 'apt' o 'npm' oficial de Kubernetes.",
-        cmd: "helm list -A" },
-      { name: "trivy", cat: "ext", tag: "SEGURIDAD CI", cls: "tag-future",
-        desc: "Escáner de vulnerabilidades (CVEs), secretos expuestos y malas configuraciones en imágenes y YAML.",
+        cmd: "helm lint practicas/02-kubernetes/15-helm-demo-chart/ && helm list -A" },
+      { name: "Kustomize", cat: "scale", tag: "CARRIL 3 · S11", cls: "tag-ext",
+        desc: "Personalizador declarativo de YAML puro (base/ + overlays/{dev,qa,prod}) integrado nativamente dentro de kubectl.",
+        analogy: "Analogía: Hojas de calca sobre el mismo plano sin llaves de plantilla {{ }}.",
+        cmd: "kubectl kustomize practicas/02-kubernetes/14-kustomize-base-overlays/overlays/dev" },
+      { name: "GitOps (GitLab / ArgoCD)", cat: "scale", tag: "CARRIL 3 · S11", cls: "tag-ext",
+        desc: "Modelo donde Git es la única fuente de verdad: prohibido kubectl edit a mano; revertir es git revert HEAD.",
+        analogy: "Analogía: Lo que no está firmado en el libro mayor (Git), no existe en producción.",
+        cmd: "git revert HEAD --no-edit && git push" },
+      { name: "Kyverno (Admission)", cat: "ext", tag: "SEGURIDAD K8S · S9", cls: "tag-future",
+        desc: "Motor de políticas declarativas en YAML (Audit vs Enforce): prohíbe :latest, root, exige limits y valida firmas cosign.",
+        analogy: "Analogía: El guardia de aduana antes de guardar cualquier YAML en etcd.",
+        cmd: "kubectl get clusterpolicy" },
+      { name: "trivy", cat: "ext", tag: "SEGURIDAD CI · S2/S10", cls: "tag-future",
+        desc: "Escáner de vulnerabilidades (CVEs), secretos expuestos y malas configuraciones IaC con gate duro (--exit-code 1).",
         analogy: "Analogía: El arco detector de metales antes de dejar pasar una imagen.",
         cmd: "trivy image --severity HIGH,CRITICAL --exit-code 1 demo-segura:v1" },
-      { name: "cosign", cat: "ext", tag: "SEGURIDAD CI", cls: "tag-future",
-        desc: "Firma criptográficamente imágenes de contenedor para probar quién las compiló y que no fueron alteradas.",
+      { name: "Syft (SBOM CycloneDX)", cat: "ext", tag: "SEGURIDAD CI · S10", cls: "tag-future",
+        desc: "Genera el inventario completo de paquetes y librerías (sbom.cdx.json) dentro de cada imagen compilada.",
+        analogy: "Analogía: La tabla nutricional exacta de ingredientes para ubicar CVEs en minutos.",
+        cmd: "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/syft docker:demo-segura:v1 -o cyclonedx-json" },
+      { name: "cosign", cat: "ext", tag: "SEGURIDAD CI · S9/S10", cls: "tag-future",
+        desc: "Firma criptográficamente imágenes de contenedor en S10 para que Kyverno verifyImages (S9) bloquee imágenes no oficiales.",
         analogy: "Analogía: El sello notarial lacrado en la caja de la imagen.",
-        cmd: "cosign verify <imagen>" },
-      { name: "floci", cat: "ext", tag: "EXTERNA AWS", cls: "tag-future",
-        desc: "Emulador local de servicios cloud (AWS S3, registros, etc.). NO es parte de Kubernetes.",
+        cmd: "cosign verify --insecure-ignore-tlog --key cosign.pub <imagen>" },
+      { name: "floci (opcional)", cat: "ext", tag: "EXTERNA AWS", cls: "tag-future",
+        desc: "Emulador local opcional de servicios cloud (AWS S3, registros, etc.). NO es parte de Docker ni Kubernetes.",
         analogy: "Analogía: Un 'AWS falso' en tu laptop para practicar sin tarjeta de crédito.",
         cmd: "floci aws status" },
       { name: "kompose", cat: "ext", tag: "PUENTE S3->S4", cls: "tag-future",
@@ -1570,7 +1606,7 @@ BLOQUEADO: db no alcanzable desde frontend (correcto)</span>
       { name: "hey & glab", cat: "ext", tag: "CARGA & CI", cls: "tag-future",
         desc: "'hey' genera tráfico HTTP paralelo para disparar HPA/Canary; 'glab' opera pipelines de GitLab desde CLI.",
         analogy: "Analogía: Simulador de hora pico (hey) + control remoto de CI/CD (glab).",
-        cmd: "hey -z 60s -c 20 http://localhost:8080/api/unidades" }
+        cmd: "hey -z 60s -c 20 http://localhost:18080/api/unidades" }
     ];
 
     function renderTools(cat) {
@@ -1589,8 +1625,10 @@ BLOQUEADO: db no alcanzable desde frontend (correcto)</span>
       `).join('');
     }
     function filterTools(cat, btn) {
-      document.querySelectorAll('#tab-tools .pill-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if (btn) {
+        document.querySelectorAll('#tab-tools .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
       renderTools(cat);
     }
     renderTools('all');
@@ -1963,16 +2001,20 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
 
     // ==================== BLOQUE 3: GALERIA Y GUÍAS ====================
     const galleryData = [
+      { cat: "docker", src: "./assets/18-m0-wsl2-redes-puertos-yaml.jpg", title: "Base 00 — M0 Desde Cero: Windows, WSL2, Puertos (-p) y Redes",
+        desc: "Úsala antes de S1 (Lección 0) para explicar 127.0.0.1 vs 0.0.0.0, mapeo -p Host:Contenedor, YAML y Git seguro." },
       { cat: "docker", src: "./assets/05-docker-engine-y-ciclo-vida.jpg", title: "Docker 01 — Cómo funciona docker run y Ciclo de Vida",
         desc: "Úsala en Lección 2 y 3 para explicar CLI → dockerd → containerd+shim → runC y las capas lowerdir/upperdir." },
       { cat: "docker", src: "./assets/06-dockerfile-multistage-y-seguridad.jpg", title: "Docker 02 — Dockerfile Seguro, Caché y Multi-stage",
         desc: "Úsala en Lección 4 y 5 para explicar la regla de caché de capas y construir como root en builder → correr como USER 10001." },
       { cat: "docker", src: "./assets/07-redes-volumenes-y-compose.jpg", title: "Docker 03 — Redes Aisladas, Volúmenes y Docker Compose",
         desc: "Úsala en Lección 6, 7 y 8 para mostrar proxy → api → db, contención entre redes, datos_db y el puente kompose." },
-      { cat: "k8s", src: "./assets/01-mapa-herramientas-curso.jpg", title: "K8s 01 — Mapa Completo de las 14+ Herramientas",
+      { cat: "k8s", src: "./assets/01-mapa-herramientas-curso.jpg", title: "K8s 01 — Mapa Completo de las Herramientas del Curso",
         desc: "Úsala al arrancar Kubernetes (Lección 10) para quitar el ruido mental y separar Core vs Addons vs Bloque 3." },
       { cat: "k8s", src: "./assets/03-puente-docker-a-kubernetes.jpg", title: "K8s 02 — Tabla Traductora Docker Compose → Kubernetes",
         desc: "Úsala en Lección 9 y 11 para conectar Pod, Deployment, Service, PVC, Namespace y el pegamento labels/selector." },
+      { cat: "k8s", src: "./assets/19-anatomia-yaml-k8s-labels-pss.jpg", title: "K8s 02B — Anatomía Visual de un YAML: Deployment + Service + PSS",
+        desc: "Úsala en Lección 11 y 13 para mostrar exactamente dónde conectan labels↔selector, targetPort, name: http y PSS restricted." },
       { cat: "k8s", src: "./assets/02-pelicula-kubectl-apply.jpg", title: "K8s 03 — La Película de kubectl apply (Pasos 1 a 8)",
         desc: "Úsala en Lección 12 para mostrar Control Plane vs Workers paso a paso y explicar Static Pods + kube-scheduler." },
       { cat: "k8s", src: "./assets/04-workloads-y-diagnostico-k8s.jpg", title: "K8s 04 — Los 4 Workloads y Diagnóstico en 3 Capas",
@@ -2046,8 +2088,10 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
     let docsList = [
       { tag: "INICIO", cls: "tag-core", path: "README.md", desc: "Portada y ruta de lectura completa." },
       { tag: "INICIO", cls: "tag-core", path: "METODO-APRENDIZAJE-Y-DISENO-ALUMNOS.md", desc: "Método de estudio (4 pasos) y diseño por 3 Carriles para alumnos." },
-      { tag: "BASES", cls: "tag-base", alumno: true, path: "M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md", desc: "WSL2, terminal, IPs, puertos y YAML desde cero." },
+      { tag: "BASES", cls: "tag-base", alumno: true, path: "M0-INSTALACION-ENTORNO-DESDE-CERO.md", desc: "Instalación paso a paso: WSL2 (OL9/Ubuntu), Docker Engine, Docker Desktop, kubectl, minikube y herramientas." },
+      { tag: "BASES", cls: "tag-base", alumno: true, path: "M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md", desc: "WSL2, terminal, IPs, puertos, YAML y Git esencial desde cero." },
       { tag: "BASES", cls: "tag-base", alumno: true, path: "GLOSARIO-DOCKER-K8S-DESDE-CERO.md", desc: "Diccionario en español simple de todos los términos." },
+      { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "CHEATSHEET-COMANDOS-ALUMNO.md", desc: "Acordeón rápido imprimible de 1 página con todos los comandos M0–S12." },
       { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S1-S3-DOCKER-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — Bloque 1 Docker (S1–S3)." },
       { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S4-S5-KUBERNETES-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — K8s Base (S4–S5)." },
       { tag: "ALUMNOS", cls: "tag-base", alumno: true, path: "S6-S8-KUBERNETES-PULIDO-ALUMNO.md", desc: "Cuadernillo para alumnos — K8s Intermedio (S6–S8) + Retos + Quiz." },
@@ -2068,13 +2112,15 @@ mi-secreto   Opaque   <span class="term-err">0</span>      12s   &lt;-- ¡Vacío
       { tag: "K8S", cls: "tag-core", path: "K8S-10-CICD-SEGURO-SBOM-FIRMA.md", desc: "Sesión 10: CI/CD Seguro, gate duro Trivy, secretos dependencies: [], SBOM CycloneDX y firma cosign." },
       { tag: "K8S", cls: "tag-core", path: "K8S-11-HELM-KUSTOMIZE-GITOPS.md", desc: "Sesión 11: Helm vs Kustomize vs GitOps, trampa del selector inmutable, Charts sin templates/ y git revert." },
       { tag: "K8S", cls: "tag-core", path: "K8S-12-PROYECTO-INTEGRADOR-Y-DEFENSA.md", desc: "Sesión 12: Proyecto Integrador S1–S12, rúbrica 40/60, homologación, guion de defensa y 4 pruebas en vivo." },
-      { tag: "EXTRA", cls: "tag-future", path: "00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original (respaldo histórico)." },
-      { tag: "EXTRA", cls: "tag-future", path: "PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md", desc: "Notas iniciales de mejora al Playbook (respaldo histórico)." },
+      { tag: "EXTRA", cls: "tag-future", path: "archivo-historico/00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md", desc: "Auditoría pedagógica del curso original (archivo histórico)." },
+      { tag: "EXTRA", cls: "tag-future", path: "archivo-historico/PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md", desc: "Notas iniciales de mejora al Playbook (archivo histórico)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/00-entorno/verificar-entorno.sh", desc: "Verificador de entorno agrupado por bloque (Base, K8s Core y DevSecOps)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/00-entorno/crear-cluster.sh", desc: "Script transparente para crear mi-cluster (3 nodos)." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/app.py", desc: "API Flask de ejemplo (/healthz y /api/unidades)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/app.py", desc: "API Flask End-to-End (/healthz, /readyz, /api/unidades y /metrics Prometheus)." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/test_app.py", desc: "Pruebas unitarias de la API demo listas para unittest / pytest (S10)." },
       { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/Dockerfile.seguro", desc: "Dockerfile multi-stage con wheels y USER 10001." },
       { tag: "CODE", cls: "tag-base", path: "practicas/01-docker/compose.endurecido.yaml", desc: "Docker Compose con redes aisladas y read_only." },
-      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/00-namespaces-cuotas.yaml", desc: "Namespaces + PSS restricted + ResourceQuota + LimitRange." },
+      { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/00-namespaces-cuotas.yaml", desc: "Namespaces demo-dev/qa/prod + PSS restricted + ResourceQuota + LimitRange." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/01-deployment-service.yaml", desc: "Deployment no-root + Probes + Service ClusterIP." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/03-workloads.yaml", desc: "StatefulSet Postgres + DaemonSet + CronJob." },
       { tag: "CODE", cls: "tag-base", path: "practicas/02-kubernetes/04-configmap-secret.yaml", desc: "ConfigMap + Secret con stringData (S6)." },

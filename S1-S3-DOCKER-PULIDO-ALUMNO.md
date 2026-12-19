@@ -1,7 +1,8 @@
 # Bloque 1 Pulido (S1–S3) — Docker desde Cero para Principiantes
 
-> **Antes de empezar:** Asegúrate de haber completado [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](./M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md). Ten a mano [`GLOSARIO-DOCKER-K8S-DESDE-CERO.md`](./GLOSARIO-DOCKER-K8S-DESDE-CERO.md) para cualquier palabra nueva.
-> **Nota sobre carpetas del curso:** Si tu repositorio tiene carpetas llamadas `ejercicios/s04/` o `ejercicios/s06/`, no te asustes: provienen del temario original de sesiones de 2 horas que se integró en **S1–S3** de 3 horas.
+> **Antes de empezar:** Asegúrate de haber completado [`M0-INSTALACION-ENTORNO-DESDE-CERO.md`](./M0-INSTALACION-ENTORNO-DESDE-CERO.md) y [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](./M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md). Ten a mano [`GLOSARIO-DOCKER-K8S-DESDE-CERO.md`](./GLOSARIO-DOCKER-K8S-DESDE-CERO.md) y [`CHEATSHEET-COMANDOS-ALUMNO.md`](./CHEATSHEET-COMANDOS-ALUMNO.md).
+
+![Motor Docker: docker run, capas overlay2 y ciclo de vida](./assets/05-docker-engine-y-ciclo-vida.jpg)
 
 ---
 
@@ -102,27 +103,29 @@ docker rm -f mirador
 
 ---
 
-### 4. Preparar el repositorio del laboratorio y Floci (¿Qué es Floci?)
+### 4. Preparar tu carpeta de prácticas del curso
 
-En este curso usamos **Floci**, un emulador local de servicios cloud, para tener un **registro privado de imágenes** en tu propia laptop sin pagar nube ni depender de internet para subir imágenes.
+Todo el código listo para practicar este bloque vive dentro de **`practicas/01-docker/`** en este mismo repositorio:
 
 ```bash
-# Arranca Floci y carga sus variables en tu terminal actual
-floci aws start
-eval "$(floci aws env -o text)"
-floci aws status -o json
-
-# Clona el repo del curso en tu carpeta personal (~)
+# Clona el repo en tu carpeta personal Linux (~) y verifica el entorno
 cd ~
-git clone <URL_DEL_REPOSITORIO_DEL_CURSO>
-cd <CARPETA_DEL_REPO>
+git clone https://github.com/GaelRomero28/curso-docker-k8s.git
+cd curso-docker-k8s
+bash practicas/00-entorno/verificar-entorno.sh
+
+# Entra a la carpeta de prácticas del Bloque 1
+cd practicas/01-docker
+ls -la
 ```
 
-> *(Nota de seguridad sobre `/var/run/docker.sock` y grupo `docker`: pertenecer al grupo `docker` permite controlar todos los contenedores y montar rutas del sistema host, por lo que en servidores compartidos equivale a tener acceso `root`. Nunca montes `/var/run/docker.sock` dentro de contenedores sin necesidad estricta).*
+> *(Nota sobre registries y seguridad: en empresas las imágenes se suben a un **Registry privado** —como Harbor, GitLab Registry o AWS ECR; algunos laboratorios usan un emulador local como `floci`—. Además, pertenecer al grupo `docker` permite controlar todos los contenedores a través de `/var/run/docker.sock`, por lo que nunca debes montar ese socket dentro de contenedores sin necesidad estricta).*
 
 ---
 
 ## S2 Pulido — Cómo crear tu propio `Dockerfile` (de simple a seguro multi-stage)
+
+![Dockerfile Seguro: Caché de capas, Multi-stage y USER 10001](./assets/06-dockerfile-multistage-y-seguridad.jpg)
 
 ### 1. Primero gatea antes de correr: Un `Dockerfile` mínimo de 7 líneas
 
@@ -177,36 +180,39 @@ CMD ["python", "-m", "gunicorn", "-b", "0.0.0.0:8000", "app:app"]
 
 ---
 
-### 3. Comandos clave de S2 (corregidos y comentados)
+### 3. Comandos clave de S2 (ejecutables directo en `practicas/01-docker/`)
 
 ```bash
+cd ~/curso-docker-k8s/practicas/01-docker
+
 # 1. Comparar la etapa builder vs la imagen final segura
-# (Nota: verifica si tu Dockerfile llama a la etapa "AS build" o "AS builder")
-docker build --target builder -t flota-builder:lab app/
-docker build -t flota-api:segura app/
-docker images | grep flota
+docker build -f Dockerfile.seguro --target builder -t demo-builder:v1 .
+docker build -f Dockerfile.seguro -t demo-segura:v1 .
+docker images | grep demo-
 
 # 2. Comprobar que NO corre como root
-docker inspect -f '{{.Config.User}}' flota-api:segura    # Esperado: 10001
-docker run --rm flota-api:segura id                      # Esperado: uid=10001
+docker inspect -f '{{.Config.User}}' demo-segura:v1      # Esperado: 10001
+docker run --rm demo-segura:v1 id                        # Esperado: uid=10001
 
 # 3. Levantar y comprobar salud (/healthz)
-docker run -d --name segura -p 8080:8000 flota-api:segura  # Ajusta :8000 u :8080 según el EXPOSE real de tu app
+docker run -d --name segura -p 18080:8000 demo-segura:v1
 sleep 8
 docker inspect -f '{{.State.Health.Status}}' segura      # Esperado: healthy
-curl -s localhost:8080/healthz
+curl -s http://localhost:18080/healthz
 docker rm -f segura
 
 # 4. Gates de seguridad: si encuentra HIGH o CRITICAL, devuelve exit=1 y bloquea el CI/CD
-trivy image --severity HIGH,CRITICAL --exit-code 1 flota-api:segura; echo "exit=$?"
-trivy fs --scanners secret,misconfig --exit-code 1 app/; echo "exit=$?"
+trivy image --severity HIGH,CRITICAL --exit-code 1 demo-segura:v1; echo "exit=$?"
+trivy fs --scanners secret,misconfig --exit-code 1 .; echo "exit=$?"
 ```
 
-*(Tip: si corres un script local como `scripts/gate_secretos.py` en Oracle Linux 9 y te da `No such file or directory: 'python'`, crea el enlace `sudo ln -s /usr/bin/python3 /usr/local/bin/python` una sola vez).*
+*(Tip: si en Oracle Linux 9 algún script falla con `No such file or directory: 'python'`, crea el enlace `sudo ln -sf /usr/bin/python3 /usr/local/bin/python` una sola vez).*
 
 ---
 
 ## S3 Pulido — Redes, Volúmenes y Docker Compose sin confusiones
+
+![Redes Aisladas, Volúmenes Persistentes y Docker Compose](./assets/07-redes-volumenes-y-compose.jpg)
 
 ### 1. Qué resuelve `Docker Compose`
 En cuanto tienes **3 contenedores** (`proxy` + `api` + `db`), correr comandos `docker run` largos a mano se vuelve frágil. **`compose.yaml`** guarda toda esa arquitectura en un archivo versionable en Git.

@@ -9,8 +9,8 @@
 | Término | Qué significa en español simple | Ejemplo / Dónde aparece |
 | --- | --- | --- |
 | **Contenedor** | Proceso normal de Linux aislado (cree tener su propio disco, red y usuarios), mucho más ligero que una Máquina Virtual. | `docker run alpine` |
-| **Imagen** | Plantilla congelada de solo lectura con todo lo necesario para arrancar una app (sistema mínimo + librerías + tu código). | `python:3.12-alpine`, `flota-api:segura` |
-| **Capa (Layer)** | Cada instrucción (`FROM`, `RUN`, `COPY`) agrega una capa de solo lectura apilada. Se cachean para acelerar builds. | `docker history flota-api:segura` |
+| **Imagen** | Plantilla congelada de solo lectura con todo lo necesario para arrancar una app (sistema mínimo + librerías + tu código). | `python:3.12-alpine`, `demo-segura:v1` |
+| **Capa (Layer)** | Cada instrucción (`FROM`, `RUN`, `COPY`) agrega una capa de solo lectura apilada. Se cachean para acelerar builds. | `docker history demo-segura:v1` |
 | **Copy-on-Write (CoW)** | Al arrancar un contenedor, Docker pone 1 sola capa escribible arriba de las capas congeladas. Si borras el contenedor (`rm`), solo se borra esa capa. | `docker diff <contenedor>` |
 | **Namespaces (Linux)** | Lentes de aislamiento: controlan **qué puede ver** un contenedor (`pid` procesos, `net` red, `mnt` archivos, `uts` hostname, `user` usuarios). | `docker top` |
 | **Cgroups (Linux)** | Presupuesto de recursos: limitan **cuánta RAM, CPU y disco puede gastar** un contenedor. | `--memory="64m" --cpus="0.5"` |
@@ -21,8 +21,8 @@
 | **Dockerfile** | Receta paso a paso en texto plano para construir **una** imagen (`docker build`). | `app/Dockerfile` |
 | **`.dockerignore`** | Lista de archivos que NO quieres enviar al build (`.git`, `.env`, `.venv`) para acelerar y evitar filtrar secretos. | Junto al `Dockerfile` |
 | **Multi-stage Build** | `Dockerfile` con 2+ `FROM`: la primera etapa compila con herramientas pesadas y la última copia solo el resultado final limpio. | `FROM ... AS builder` |
-| **Registry** | Almacén remoto de imágenes (como GitHub pero para imágenes Docker: Docker Hub, Harbor, GitLab Registry o Floci en el lab). | `docker push ...` |
-| **Tag** | Etiqueta de versión de una imagen (`:v1`, `:3.20`). Evita `:latest` en producción porque cambia sin avisar. | `flota-api:v1` |
+| **Registry** | Almacén remoto de imágenes (como GitHub pero para imágenes Docker: Docker Hub, Harbor, GitLab Registry o AWS ECR). | `docker push ...` |
+| **Tag** | Etiqueta de versión de una imagen (`:v1`, `:3.20`). Evita `:latest` en producción porque cambia sin avisar. | `demo-segura:v1` |
 | **UID / GID** | Número identificador de usuario y grupo en Linux. `0` es `root` (administrador); `10001` es un usuario sin privilegios. | `USER 10001` |
 | **CVE** | Código oficial de una vulnerabilidad pública conocida en un software. | `CVE-2024-...` |
 | **Gate de seguridad** | Candado automático: si falla (`--exit-code 1`), bloquea que una imagen vulnerable o con secretos avance a producción. | `trivy image --exit-code 1` |
@@ -30,7 +30,7 @@
 | **Volume (Named Volume)** | Carpeta persistente administrada por Docker fuera del contenedor: sobrevive si borras el contenedor. | `-v pgdata:/var/lib/...` |
 | **Bind Mount** | Conecta una carpeta real de tu PC dentro del contenedor (útil en desarrollo, no en producción). | `-v ./src:/app` |
 | **Docker Compose** | Herramienta para levantar y conectar **varios** contenedores juntos desde un solo YAML (`compose.yaml`). | `docker compose up -d` |
-| **`Floci`** | Emulador local de servicios cloud (AWS/Azure/GCP/OCI) usado en el curso para tener registro privado y laboratorio sin nube real. | `floci aws start` |
+| **`Floci`** *(opcional)* | Emulador local de servicios cloud (AWS/Azure/GCP/OCI) usado en algunos laboratorios para practicar registros/servicios sin nube real (no es parte de Docker ni K8s). | `floci aws start` |
 | **`Kompose`** | Traductor que convierte un `compose.yaml` en YAML iniciales de Kubernetes (útil como punto de partida educativo). | `kompose convert` |
 
 ---
@@ -59,7 +59,7 @@
 | **Job / CronJob** | `Job` corre una tarea hasta terminar (`Completed`); `CronJob` la programa por horario. | `kind: CronJob` |
 | **Service** | Da **IP y nombre DNS fijos** delante de un grupo de Pods cuyas IPs cambian al recrearse. | `http://api:8000` |
 | **Labels y Selector** | Etiquetas (`app: mi-api`) en los Pods y filtros (`matchLabels`) en `Deployment`/`Service` para emparejarlos. | Pegamento de K8s |
-| **Namespace** | División lógica del clúster por área o entorno (`dev`, `qa`, `prod`). Por sí solo no bloquea tráfico de red. | `-n flota-dev` |
+| **Namespace** | División lógica del clúster por área o entorno (`dev`, `qa`, `prod`). Por sí solo no bloquea tráfico de red. | `-n demo-dev` |
 | **PVC (`PersistentVolumeClaim`)** | Solicitud de disco persistente en Kubernetes (equivalente al volumen de Docker). | `kind: PersistentVolumeClaim` |
 | **`requests` vs `limits`** | `requests` = mínimo garantizado para agendar el Pod; `limits` = techo máximo antes de frenar CPU o matar RAM (`OOMKilled`). | `cpu: 50m`, `memory: 64Mi` |
 | **`ResourceQuota`** | Presupuesto máximo total de CPU, RAM y cantidad de objetos permitido dentro de un Namespace. | `kubectl describe quota` |

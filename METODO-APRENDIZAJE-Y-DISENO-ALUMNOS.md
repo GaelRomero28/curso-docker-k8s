@@ -18,15 +18,17 @@ Cada vez que veas un tema nuevo (por ejemplo `kubeseal`, `Canary` o `KEDA`), apl
 4. **Provoca 1 error controlado y explícalo en voz alta:**  
    - Cambia una ruta del `livenessProbe` a `/404`, decodifica un `Secret` con `base64 -d`, o lanza `nginx` bajo `PSS restricted`. **Cuando ves fallar algo a propósito y encuentras la pista con `describe` o `logs`, se graba 10 veces más rápido que leyendo 50 diapositivas.**
 
-### Plan de Repaso Recomendado (5 Bloques de 30 Minutos)
+### Plan de Repaso Recomendado (7 Bloques de 30 Minutos · Curso Completo `S1–S12`)
 
 | Día | Meta concreta | Material exacto para usar | Prueba de que ya lo dominas |
 | --- | --- | --- | --- |
-| **Día 1** | Bases Linux + Docker engine + Dockerfile seguro | `M0`, `DOCKER-01`, `S1-S3-DOCKER-PULIDO-ALUMNO.md`, Bloque 1 Web | Explicas `namespaces`/`cgroups` y por qué `COPY requirements.txt` va antes de `COPY . .`. |
-| **Día 2** | Compose + K8s Control Plane + Diagnóstico 3 capas | `K8S-01`, `K8S-02`, `S4-S5-KUBERNETES-PULIDO-ALUMNO.md` | Resuelves `Pending`, `ImagePullBackOff` y `CrashLoopBackOff` sin adivinar. |
-| **Día 3** | Cuotas (`Quota`/`LimitRange`), `PSS` + Config/Secrets (`S6`) | `K8S-06`, Pestaña 4 y 5 Web, `04` y `09` YAML | Explicas por qué `Quota` no es retroactiva y por qué `envFrom` pide `rollout restart`. |
+| **Día 1** | Instalación, Linux/Git (`M0`) + Docker engine + Dockerfile seguro | `M0-INSTALACION`, `M0`, `DOCKER-01`, `S1-S3-DOCKER-PULIDO-ALUMNO.md`, Bloque 1 Web | Explicas `127.0.0.1` vs `0.0.0.0`, `namespaces`/`cgroups` y caché de capas. |
+| **Día 2** | Compose + K8s Control Plane + YAML + Diagnóstico 3 capas | `K8S-01`, `K8S-02`, `S4-S5-KUBERNETES-PULIDO-ALUMNO.md`, Lámina `19` | Resuelves `Pending`, `ImagePullBackOff` y `CrashLoopBackOff` sin adivinar. |
+| **Día 3** | Cuotas (`Quota`/`LimitRange`), `PSS` + Config/Secrets (`S6`) | `K8S-06`, Pestañas 4 y 5 Web, `04` y `09` YAML | Explicas por qué `Quota` no es retroactiva y por qué `envFrom` pide `rollout restart`. |
 | **Día 4** | Rollbacks, Blue-Green, Canary, Ingress y PVC (`S7`) | `K8S-07`, Pestaña 6 Web, `10-blue-green.yaml`, `11-canary.yaml` | Conmutas `Blue <-> Green` y explicas la trampa de `local-path` vs `Longhorn`. |
-| **Día 5** | Probes, HPA/VPA/KEDA, 3 Señales y SLO (`S8`) | `K8S-08`, `S6-S8-KUBERNETES-PULIDO-ALUMNO.md`, Pestaña 7 Web | Distinguir `liveness` vs `readiness`, regla anti-conflicto `VPA/HPA` y calcular `43.2 min/mes`. |
+| **Día 5** | Probes, HPA/VPA/KEDA, 3 Señales y SLO (`S8`) | `K8S-08`, `S6-S8-KUBERNETES-PULIDO-ALUMNO.md`, Pestaña 7 Web | Distinguir `liveness` vs `readiness`, regla anti-conflicto `VPA/HPA` y `43.2 min/mes`. |
+| **Día 6** | Seguridad (`RBAC`, `audit.log`, `Kyverno`) y CI/CD (`Trivy`, `SBOM`, `cosign`) | `K8S-09`, `K8S-10`, Pestañas 8 y 9 Web, `13` y `16` | Demuestras `can-i`, explicas `Audit` vs `Enforce`, `dependencies: []` y `sbom.cdx.json`. |
+| **Día 7** | `Helm`, `Kustomize`, `GitOps` y Defensa End-to-End (`S11–S12`) | `K8S-11`, `K8S-12`, `S9-S12-KUBERNETES-PULIDO-ALUMNO.md`, Pestañas 10–11 Web | Explicas la trampa del `selector` inmutable, haces `helm rollback` y pasas las 4 pruebas en vivo. |
 
 ---
 
@@ -40,9 +42,9 @@ No trates todos los conceptos como si tuvieran la misma urgencia el día 1. Mues
 
 | Carril | Qué entra aquí | Objetivo con el alumno |
 | --- | --- | --- |
-| **🟢 Carril 1: Supervivencia (Obligatorio)** | `docker run`, `Dockerfile`, `Compose`, `Pod`, `Deployment`, `Service`, `ConfigMap`, `Secret`, `get/describe/logs`. | Que el alumno pueda levantar, exponer y diagnosticar una app sin ayuda. |
-| **🟡 Carril 2: Producción Segura** | `USER 10001`, `PSS restricted`, `requests/limits`, `Quota`/`LimitRange`, `Probes`, `rollout undo`, `Ingress + TLS`, `PVC/Longhorn`. | Que sus despliegues no tumben el clúster ni filtren credenciales. |
-| **🔵 Carril 3: Escala y Plataforma (S7–S8)** | `Blue-Green`, `Canary`, `kubeseal`, `HPA` p95 / `VPA` / `KEDA`, `Prometheus + Loki + Tempo`, `SLO` y On-Premise HA `3×3`. | Que entiendan cómo operan las plataformas reales en equipo. |
+| **🟢 Carril 1: Supervivencia (Obligatorio)** | `WSL2/Git`, `docker run`, `Dockerfile`, `Compose`, `Pod`, `Deployment`, `Service`, `ConfigMap`, `Secret`, `get/describe/logs`. | Que el alumno pueda levantar, exponer y diagnosticar una app sin ayuda. |
+| **🟡 Carril 2: Producción Segura** | `USER 10001`, `PSS restricted`, `requests/limits`, `Quota`/`LimitRange`, `Probes`, `rollout undo`, `Ingress + TLS`, `PVC/Longhorn`, `RBAC`. | Que sus despliegues no tumben el clúster ni filtren credenciales. |
+| **🔵 Carril 3: Escala, Plataforma y GitOps (`S7–S12`)** | `Blue-Green`, `Canary`, `kubeseal`, `HPA/VPA/KEDA`, `Prometheus/Loki/Tempo`, `SLO`, `Kyverno`, `Trivy/Syft/cosign`, `Helm/Kustomize/GitOps` y HA `3×3`. | Que entiendan cómo operan las plataformas reales de principio a fin. |
 
 ### Regla 2 — Estructura de cada Bloque de Clase (Ciclo de 50 minutos)
 1. **Min 0–5 (Gancho):** Problema real + lámina visual (`assets/`) antes de enseñar comandos.
@@ -57,8 +59,9 @@ Usa el filtro **`🎓 Para Alumnos`** en la pestaña **Láminas y Guías → Gu�
 
 | Etapa de tu capacitación | Qué le entregas al alumno | Qué te guardas tú como instructor |
 | --- | --- | --- |
-| **Antes de empezar** | [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](./M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md) + [`GLOSARIO-DOCKER-K8S-DESDE-CERO.md`](./GLOSARIO-DOCKER-K8S-DESDE-CERO.md) | Script de verificación (`practicas/00-entorno/verificar-entorno.sh`) |
+| **Antes de empezar** | [`M0-INSTALACION-ENTORNO-DESDE-CERO.md`](./M0-INSTALACION-ENTORNO-DESDE-CERO.md) + [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](./M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md) + [`GLOSARIO-DOCKER-K8S-DESDE-CERO.md`](./GLOSARIO-DOCKER-K8S-DESDE-CERO.md) + [`CHEATSHEET-COMANDOS-ALUMNO.md`](./CHEATSHEET-COMANDOS-ALUMNO.md) | Script de verificación (`practicas/00-entorno/verificar-entorno.sh`) |
 | **Módulo Docker (`S1–S3`)** | [`S1-S3-DOCKER-PULIDO-ALUMNO.md`](./S1-S3-DOCKER-PULIDO-ALUMNO.md) + carpeta [`practicas/01-docker/`](./practicas/01-docker/) | [`DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./DOCKER-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md) + [`DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md`](./DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md) |
 | **Módulo K8s Base (`S4–S5`)** | [`S4-S5-KUBERNETES-PULIDO-ALUMNO.md`](./S4-S5-KUBERNETES-PULIDO-ALUMNO.md) + `00`–`03` y `06` YAML | [`K8S-01`](./K8S-01-CONTEXTO-Y-HERRAMIENTAS.md), [`K8S-02`](./K8S-02-DE-CERO-A-DOMINAR-S4-S5.md) y [`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md) |
-| **Módulo K8s Avanzado (`S6–S8`)** | [`S6-S8-KUBERNETES-PULIDO-ALUMNO.md`](./S6-S8-KUBERNETES-PULIDO-ALUMNO.md) + `04`–`12` YAML | [`K8S-06`](./K8S-06-GUIA-PREVIA-SESION-6.md), [`K8S-07`](./K8S-07-GUIA-PREVIA-SESION-7.md), [`K8S-08`](./K8S-08-GUIA-PREVIA-SESION-8.md) y [`K8S-05`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md) |
-| **Proyector en vivo y repaso** | **[Página Visual Interactiva](https://gaelromero28.github.io/curso-docker-k8s/)** (con 11 infografías, simuladores y Quizzes) | Mismos simuladores para demostrar antes de correr en terminal real |
+| **Módulo K8s Intermedio (`S6–S8`)** | [`S6-S8-KUBERNETES-PULIDO-ALUMNO.md`](./S6-S8-KUBERNETES-PULIDO-ALUMNO.md) + `04`–`12` YAML | [`K8S-06`](./K8S-06-GUIA-PREVIA-SESION-6.md), [`K8S-07`](./K8S-07-GUIA-PREVIA-SESION-7.md), [`K8S-08`](./K8S-08-GUIA-PREVIA-SESION-8.md) y [`K8S-05`](./K8S-05-PRUEBAS-VS-ONPREMISE-VS-CLOUD.md) |
+| **Módulo K8s Final (`S9–S12`)** | [`S9-S12-KUBERNETES-PULIDO-ALUMNO.md`](./S9-S12-KUBERNETES-PULIDO-ALUMNO.md) + kits `13`–`16` | [`K8S-09`](./K8S-09-GUIA-PREVIA-SESION-9.md), [`K8S-10`](./K8S-10-CICD-SEGURO-SBOM-FIRMA.md), [`K8S-11`](./K8S-11-HELM-KUSTOMIZE-GITOPS.md) y [`K8S-12`](./K8S-12-PROYECTO-INTEGRADOR-Y-DEFENSA.md) |
+| **Proyector en vivo y repaso** | **[Página Visual Interactiva](https://gaelromero28.github.io/curso-docker-k8s/)** (con **19 infografías**, simuladores y Quizzes `S1–S12`) | Mismos simuladores para demostrar antes de correr en terminal real |

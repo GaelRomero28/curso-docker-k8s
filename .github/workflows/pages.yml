@@ -28,8 +28,9 @@ jobs:
           cp CURSO-VISUAL-INTERACTIVO.html _site/CURSO-VISUAL-INTERACTIVO.html
           cp -r assets _site/assets
           cp -r practicas _site/practicas
+          cp -r archivo-historico _site/archivo-historico
           cp *.md _site/
-          python3 -c 'import glob, json, os; files = sorted(glob.glob("*.md") + [p for p in glob.glob("practicas/**/*", recursive=True) if os.path.isfile(p)]); json.dump({"files": files}, open("_site/docs-manifest.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)'
+          python3 -c 'import glob, json, os; files = sorted(glob.glob("*.md") + glob.glob("archivo-historico/*.md") + [p for p in glob.glob("practicas/**/*", recursive=True) if os.path.isfile(p)]); json.dump({"files": files}, open("_site/docs-manifest.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)'
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5

@@ -1,7 +1,8 @@
 # Bloque 2 Pulido (S4–S5) — Kubernetes desde Cero para Principiantes
 
-> **Requisitos previos:** Haber completado [`S1-S3-DOCKER-PULIDO-ALUMNO.md`](./S1-S3-DOCKER-PULIDO-ALUMNO.md) y tener claro qué es una imagen, un contenedor, un puerto y un volumen.
-> **Nota sobre carpetas del curso:** Si tu repositorio tiene `ejercicios/s08/` y `ejercicios/s09/`, corresponden a **S4** y **S5** en la versión actual de sesiones de 3 horas.
+> **Requisitos previos:** Haber completado [`S1-S3-DOCKER-PULIDO-ALUMNO.md`](./S1-S3-DOCKER-PULIDO-ALUMNO.md) y tener claro qué es una imagen, un contenedor, un puerto y un volumen. Ten a mano [`CHEATSHEET-COMANDOS-ALUMNO.md`](./CHEATSHEET-COMANDOS-ALUMNO.md).
+
+![Mapa de Herramientas del Curso por Etapas](./assets/01-mapa-herramientas-curso.jpg)
 
 ---
 
@@ -15,6 +16,8 @@
   - Si falta capacidad → crea más réplicas y reparte el tráfico.
 
 ### 2. Tabla traductora Docker → Kubernetes
+
+![Puente Visual de Docker Compose a Kubernetes](./assets/03-puente-docker-a-kubernetes.jpg)
 | Lo que ya sabes en Docker | Su equivalente en Kubernetes | Para qué sirve |
 | --- | --- | --- |
 | Contenedor (`docker run`) | **`Pod`** | Cápsula mínima con IP temporal que envuelve tu contenedor. |
@@ -26,6 +29,8 @@
 ---
 
 ### 3. Anatomía del Clúster (Control Plane vs. Workers)
+
+![La Película Paso a Paso de kubectl apply](./assets/02-pelicula-kubectl-apply.jpg)
 
 ```mermaid
 flowchart TD
@@ -47,9 +52,9 @@ flowchart TD
 
 ---
 
-### 4. Comandos clave de S4 (corregidos para evitar fallos en `minikube`)
+### 4. Comandos clave de S4 (usando tu script transparente del repo)
 
-Primero inspecciona el script de aprovisionamiento antes de ejecutarlo (`less scripts/sandbox_floci.sh`). Al ejecutar `minikube start --nodes 3 --driver=docker --profile flota-lab`:
+Primero inspecciona el script de aprovisionamiento antes de ejecutarlo (`less practicas/00-entorno/crear-cluster.sh`) y levanta tu clúster local de 3 nodos (`bash practicas/00-entorno/crear-cluster.sh mi-cluster`):
 
 ```bash
 # 1. Confirmar nodos y componentes del Control Plane
@@ -63,19 +68,21 @@ kubectl get --raw='/readyz?verbose' | head -8
 
 # 3. Experimento del Scheduler (verás qué pasa si muere)
 kubectl -n kube-system delete pod -l component=kube-scheduler
-kubectl run experimento --image=nginx:1.27-alpine
-kubectl get pods -A | grep experimento     # Estado esperado: Pending
+kubectl run experimento --image=nginxinc/nginx-unprivileged:1.27-alpine -n demo-dev
+kubectl get pods -n demo-dev | grep experimento     # Estado esperado: Pending
 # Espera ~60-90 s a que kubelet reviva el Static Pod desde /etc/kubernetes/manifests/
 sleep 90 && kubectl get pods -n kube-system | grep scheduler
-kubectl get pods -A | grep experimento     # Ahora pasa a Running
-kubectl delete pod experimento
+kubectl get pods -n demo-dev | grep experimento     # Ahora pasa a Running
+kubectl delete pod experimento -n demo-dev
 ```
 
-> **Por qué usamos `-l component=kube-apiserver`:** En las notas previas aparecía `kube-apiserver-minikube`, pero cuando creas un perfil llamado `flota-lab`, el pod se llama `kube-apiserver-flota-lab`. Filtrar por etiqueta (`-l`) funciona en cualquier perfil.
+> **Por qué usamos `-l component=kube-apiserver`:** Cuando el perfil de `minikube` se llama `mi-cluster`, el Pod se llama `kube-apiserver-mi-cluster` (y no `kube-apiserver-minikube`). Filtrar por etiqueta (`-l`) funciona en cualquier clúster.
 
 ---
 
 ### 5. Diagnóstico en 3 capas (tu receta para cualquier Pod roto)
+
+![Workloads y Acordeón de Diagnóstico en 3 Capas](./assets/04-workloads-y-diagnostico-k8s.jpg)
 
 Nunca adivines al azar; sigue siempre este orden:
 
@@ -106,6 +113,8 @@ kubectl logs <nombre-pod> -n <tu-namespace> --previous
 
 ### 1. Cómo leer un YAML de Kubernetes sin memorizarlo
 
+![Anatomía Visual de un YAML de Kubernetes: Deployment, Service y PSS](./assets/19-anatomia-yaml-k8s-labels-pss.jpg)
+
 Todo manifiesto tiene 4 bloques (`apiVersion`, `kind`, `metadata`, `spec`), y puedes generar la plantilla sin escribirla a mano:
 
 ```bash
@@ -113,8 +122,8 @@ kubectl create deployment mi-api --image=nginxinc/nginx-unprivileged:1.27-alpine
 ```
 
 **El pegamento invisible (`labels` + `selector`):**
-- En el Pod defines `metadata.labels` (ej. `app: flota-api`).
-- En el `Deployment`, `Service` y `PDB` defines `spec.selector.matchLabels` (ej. `app: flota-api`).
+- En el Pod defines `metadata.labels` (ej. `app: demo-api`).
+- En el `Deployment`, `Service` y `PDB` defines `spec.selector.matchLabels` (ej. `app: demo-api`).
 - Si te equivocas en una sola letra, **YAML no marca error de sintaxis**, pero tu `Service` quedará apuntando a **0 Pods**.
 
 ---
@@ -138,17 +147,16 @@ kubectl create deployment mi-api --image=nginxinc/nginx-unprivileged:1.27-alpine
 
 ### 3. Trampa importante de S5: `PSS restricted` vs `nginx` estándar
 
-En S5 proteges el namespace `flota-dev` con **Pod Security Standards (`enforce=restricted`)**, que **prohíbe contenedores corriendo como `root` (`UID 0`)**.
+En S5 proteges el namespace `demo-dev` con **Pod Security Standards (`enforce=restricted`)**, que **prohíbe contenedores corriendo como `root` (`UID 0`)**.
 
 - **Cuidado:** La imagen clásica `nginx` (o `nginx:1.27-alpine`) arranca como `root` para abrir el puerto `80`.
-- Si `enforce=restricted` **ya está activo** en `flota-dev`, correr `kubectl create deployment api --image=nginx ...` **fallará con `Forbidden`** (por eso en pruebas reales con `PSS restricted` conviene usar una imagen no-root como `nginxinc/nginx-unprivileged:1.27-alpine` o tu propia `flota-api:segura` con `USER 10001`).
+- Si `enforce=restricted` **ya está activo** en `demo-dev`, correr `kubectl create deployment api --image=nginx ...` **fallará con `Forbidden`** (por eso en pruebas reales con `PSS restricted` usa una imagen no-root como `nginxinc/nginx-unprivileged:1.27-alpine` o tu propia `demo-segura:v1` con `USER 10001`).
 
 ```bash
-# Prueba segura cuando enforce=restricted ya está activo en flota-dev:
-kubectl create deployment api-segura \
-  --image=nginxinc/nginx-unprivileged:1.27-alpine \
-  --requests=cpu=50m,memory=64Mi \
-  -n flota-dev --dry-run=client -o yaml
+# Prueba segura cuando enforce=restricted ya está activo en demo-dev:
+kubectl apply -f practicas/02-kubernetes/00-namespaces-cuotas.yaml
+kubectl apply -f practicas/02-kubernetes/01-deployment-service.yaml
+kubectl get deploy,pod,svc -n demo-dev
 ```
 
 ---

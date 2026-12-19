@@ -32,11 +32,12 @@ kubectl apply -f 01-deployment-service.yaml
 
 1. **[`CURSO-VISUAL-INTERACTIVO.html`](./CURSO-VISUAL-INTERACTIVO.html)** (publicado en **[GitHub Pages](https://gaelromero28.github.io/curso-docker-k8s/)** y 100% funcional offline):
    - **🐳 Bloque 1 (Docker):** Simulador animado de `docker run` y ciclo de vida, Inspector de `Dockerfile` multi-stage + simulador de caché de capas, topología interactiva de redes/volúmenes/`Compose`, y Quiz Docker.
-   - **☸️ Bloque 2 (Kubernetes):** Mapa de las **17+ herramientas por 3 Carriles (`S1–S12`)**, película animada paso a paso de `kubectl apply`, traductor Docker → K8s e Inspector YAML, Workloads + gobernanza S5 (`requests/limits/Quota/LimitRange`) + errores reales en 3 capas, laboratorio S6 (`ConfigMap`, `Secret`, `kubeseal`, rotación), simulador S7 (**Rollbacks, Blue-Green, Canary 90/10, Ingress + MetalLB y PVC/Longhorn**), módulo S8 (**Probes, HPA/VPA/KEDA, 3 Señales, SLO + Promtail `logs-loki:3100`**), seguridad S9 (**RBAC `can-i`, `audit.log`, Kyverno y `cosign`**), **CI/CD Seguro S10 (Trivy Gate, Secretos `dependencies: []`, SBOM CycloneDX y Cosign)**, **Helm/Kustomize/GitOps S11 (trampa del `selector` inmutable y `git revert`)**, **Proyecto Integrador y Defensa S12 (Rúbrica 40%/60% y 4 pruebas en vivo)**, calculadora Cloud/On-Premise HA 3×3 y Quiz K8s de **20 preguntas**.
-   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las **17 infografías** y lector integrado de guías y código.
+   - **☸️ Bloque 2 (Kubernetes):** Mapa de las **22 herramientas por 3 Carriles (`S1–S12`)**, película animada paso a paso de `kubectl apply`, traductor Docker → K8s e Inspector YAML, Workloads + gobernanza S5 (`requests/limits/Quota/LimitRange`) + errores reales en 3 capas, laboratorio S6 (`ConfigMap`, `Secret`, `kubeseal`, rotación), simulador S7 (**Rollbacks, Blue-Green, Canary 90/10, Ingress + MetalLB y PVC/Longhorn**), módulo S8 (**Probes, HPA/VPA/KEDA, 3 Señales, SLO + Promtail `logs-loki:3100`**), seguridad S9 (**RBAC `can-i`, `audit.log`, Kyverno y `cosign`**), **CI/CD Seguro S10 (Trivy Gate, Secretos `dependencies: []`, SBOM CycloneDX y Cosign)**, **Helm/Kustomize/GitOps S11 (trampa del `selector` inmutable y `git revert`)**, **Proyecto Integrador y Defensa S12 (Rúbrica 40%/60% y 4 pruebas en vivo)**, calculadora Cloud/On-Premise HA 3×3 y Quiz K8s de **20 preguntas**.
+   - **🖼️ Láminas y Guías:** Galería con zoom a pantalla completa (modo proyector) de las **19 infografías** y lector integrado de guías y código.
 
-2. **17 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
-   - Docker:
+2. **19 Infografías en `./assets/`** (integradas en los documentos y en el proyector de la web):
+   - Bases y Docker:
+     - [`18-m0-wsl2-redes-puertos-yaml.jpg`](./assets/18-m0-wsl2-redes-puertos-yaml.jpg)
      - [`05-docker-engine-y-ciclo-vida.jpg`](./assets/05-docker-engine-y-ciclo-vida.jpg)
      - [`06-dockerfile-multistage-y-seguridad.jpg`](./assets/06-dockerfile-multistage-y-seguridad.jpg)
      - [`07-redes-volumenes-y-compose.jpg`](./assets/07-redes-volumenes-y-compose.jpg)
@@ -44,6 +45,7 @@ kubectl apply -f 01-deployment-service.yaml
      - [`01-mapa-herramientas-curso.jpg`](./assets/01-mapa-herramientas-curso.jpg)
      - [`02-pelicula-kubectl-apply.jpg`](./assets/02-pelicula-kubectl-apply.jpg)
      - [`03-puente-docker-a-kubernetes.jpg`](./assets/03-puente-docker-a-kubernetes.jpg)
+     - [`19-anatomia-yaml-k8s-labels-pss.jpg`](./assets/19-anatomia-yaml-k8s-labels-pss.jpg)
      - [`04-workloads-y-diagnostico-k8s.jpg`](./assets/04-workloads-y-diagnostico-k8s.jpg)
      - [`08-pruebas-vs-onpremise-vs-cloud.jpg`](./assets/08-pruebas-vs-onpremise-vs-cloud.jpg)
      - [`09-sesion-6-config-secrets-kubeseal.jpg`](./assets/09-sesion-6-config-secrets-kubeseal.jpg)
@@ -64,18 +66,35 @@ kubectl apply -f 01-deployment-service.yaml
 
 | Tipo de archivo | Para quién es | Qué incluye (y qué NO) | Sesiones cubiertas |
 | --- | --- | --- | --- |
-| **`*-PULIDO-ALUMNO.md`** (`S1-S3`, `S4-S5`, `S6-S8`, `S9-S12`) + `M0` + `GLOSARIO` | **Para entregar directo al alumno** | Versiones limpias y directas: analogía, comandos esenciales, retos sin copiar/pegar y preguntas con respuesta oculta (`<details>`). **No** trae notas internas ni guion de pizarrón. | `S1–S12` completos *(Nota: **Blue-Green y Canary** están en `S6-S8`; **CI/CD, Helm/GitOps y Defensa** en `S9-S12`)* |
-| **`DOCKER-01`, `02`, `04`** y **`K8S-01`..`K8S-12`** | **Tu material de estudio a fondo** | Explican el *"por qué"* completo, errores reales de Bitácora (#1–#17), On-Premise HA `3×3`, Cloud (`EKS/AKS/GKE`), kits YAML/Helm/Kustomize/CI `00`–`16`, y guías profundas desde S4 hasta S12. | `S1–S12` al 100% |
-| **`DOCKER-03` y `K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`** | **Tu guion para dar la clase** | Qué decir en 15 segundos, qué dibujar, demos en vivo con salida esperada (`00`–`16`), preguntas difíciles y acordeón de emergencias. | Lecciones 0 a 25 (`S1–S12`, 27 emergencias) |
-| **`00-DIAGNOSTICO...`** y **`PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md`** | **Respaldo histórico inicial** | Auditoría original del día 1 antes de desdoblar el curso en las guías actuales; consúltalos solo como archivo histórico. | Inicial (`S1–S5`) |
+| **`*-PULIDO-ALUMNO.md`** (`S1-S3`, `S4-S5`, `S6-S8`, `S9-S12`) + `M0*` + `GLOSARIO` + `CHEATSHEET` | **Para entregar directo al alumno** | Instalación desde cero, versiones limpias y directas: analogía, infografías, comandos ejecutables en este repo, acordeón de 1 página, retos y preguntas ocultas (`<details>`). | `M0` y `S1–S12` completos |
+| **`DOCKER-01`, `02`, `04`** y **`K8S-01`..`K8S-12`** | **Tu material de estudio a fondo** | Explican el *"por qué"* completo, errores reales (#1–#17), On-Premise HA `3×3`, Cloud (`EKS/AKS/GKE`), kits YAML/Helm/Kustomize/CI `00`–`16`, y guías profundas desde S4 hasta S12. | `S1–S12` al 100% |
+| **`DOCKER-03` y `K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`** | **Tu guion para dar la clase** | Qué decir en 15 segundos, qué dibujar, demos en vivo con rutas exactas (`00`–`16`), preguntas difíciles en las 25 lecciones, retos y acordeón de **27 emergencias**. | Lecciones 0 a 25 (`S1–S12`) |
+| **`archivo-historico/`** (`00-DIAGNOSTICO...`, `PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md`) | **Respaldo histórico inicial** | Auditoría original del día 1 movida fuera de la raíz para mantener limpio el curso para alumnos. | Inicial (`S1–S5`) |
+
+### Tabla Maestra Única (`M0` y `S1–S12`: qué abrir en cada sesión sin confundir numeraciones)
+
+| Sesión | Lecciones Playbook | Cuadernillo Alumno | Guía de Estudio | Plantillas `practicas/` | Infografía (`assets/`) | Pestaña Web |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`M0`** | `L0` | `M0-INSTALACION`, `M0-PRERREQUISITOS`, `CHEATSHEET` | — | `00-entorno/verificar-entorno.sh` | `18` | `Láminas y Guías` |
+| **`S1–S3`** | `L1–L8` (`DOCKER-03`) | `S1-S3-DOCKER-PULIDO-ALUMNO.md` | `DOCKER-01`, `02`, `04` | `01-docker/*` (`app.py`, `test_app.py`) | `05`, `06`, `07` | `Bloque 1 (1–4)` |
+| **`S4–S5`** | `L9–L16` (`K8S-03`) | `S4-S5-KUBERNETES-PULIDO-ALUMNO.md` | `K8S-01`, `02`, `04` | `00-entorno/crear-cluster.sh`, `00`–`03`, `06` | `01`, `02`, `03`, `19`, `04`, `12` | `K8s: 1–4` |
+| **`S6`** | `L17` (`K8S-03`) | `S6-S8-KUBERNETES-PULIDO-ALUMNO.md` | `K8S-06` | `04-configmap-secret.yaml`, `09-s6-env-y-volumen.yaml` | `09` | `K8s: 5` |
+| **`S7`** | `L18–L20` (`K8S-03`) | `S6-S8-KUBERNETES-PULIDO-ALUMNO.md` | `K8S-07` | `05`, `07`, `08`, `10-blue-green`, `11-canary` | `10` | `K8s: 6` |
+| **`S8`** | `L21` (`K8S-03`) | `S6-S8-KUBERNETES-PULIDO-ALUMNO.md` | `K8S-08` | `12-probes-hpa.yaml` + `app.py` (`/metrics`) | `11` | `K8s: 7` |
+| **`S9`** | `L22` (`K8S-03`) | `S9-S12-KUBERNETES-PULIDO-ALUMNO.md` | `K8S-09` | `13-rbac-kyverno-ejemplo.yaml` | `14` | `K8s: 8` |
+| **`S10`** | `L23` (`K8S-03`) | `S9-S12-KUBERNETES-PULIDO-ALUMNO.md` | `K8S-10` | `16-pipeline-ci-cd-ejemplo.yml`, `test_app.py` | `15` | `K8s: 9` |
+| **`S11`** | `L24` (`K8S-03`) | `S9-S12-KUBERNETES-PULIDO-ALUMNO.md` | `K8S-11` | `14-kustomize-base-overlays/`, `15-helm-demo-chart/` | `16` | `K8s: 10` |
+| **`S12`** | `L25` (`K8S-03`) | `S9-S12-KUBERNETES-PULIDO-ALUMNO.md` | `K8S-12`, `K8S-05` | Todos los kits `00`–`16` homologados | `17`, `08`, `13` | `K8s: 11–13` |
 
 > **Atajo rápido — ¿Dónde están Blue-Green y Canary?**  
 > - **Web interactiva:** Botón **`☸️ Bloque 2: Kubernetes (S4–S12)`** → pestaña **`6. Blue-Green y Canary (S7)`** *(haz `Ctrl + F5` si no refresca)* + lámina **`K8s 07`** en Galería.  
 > - **Guías y YAML:** [`K8S-07-GUIA-PREVIA-SESION-7.md`](./K8S-07-GUIA-PREVIA-SESION-7.md) (estudio), [`K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md`](./K8S-03-PLAYBOOK-COMPLETO-PARA-IMPARTIR.md) (Lección 19 para impartir), [`S6-S8-KUBERNETES-PULIDO-ALUMNO.md`](./S6-S8-KUBERNETES-PULIDO-ALUMNO.md) (alumnos), [`10-blue-green.yaml`](./practicas/02-kubernetes/10-blue-green.yaml) y [`11-canary.yaml`](./practicas/02-kubernetes/11-canary.yaml).
 
 ### Bloque 0 — Bases para Principiantes Absolutos
-- [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](./M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md) — WSL2, comandos esenciales de terminal, `127.0.0.1` vs `0.0.0.0`, puertos, YAML y Git.
+- [`M0-INSTALACION-ENTORNO-DESDE-CERO.md`](./M0-INSTALACION-ENTORNO-DESDE-CERO.md) — Instalación paso a paso en Windows + WSL2 (`Oracle Linux 9` / `Ubuntu`) + Docker Engine, alternativa Docker Desktop, Linux y macOS.
+- [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](./M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md) — WSL2, comandos esenciales de terminal, `127.0.0.1` vs `0.0.0.0`, puertos, YAML y Git esencial (con lámina `18`).
 - [`GLOSARIO-DOCKER-K8S-DESDE-CERO.md`](./GLOSARIO-DOCKER-K8S-DESDE-CERO.md) — Diccionario en español simple de todos los términos del curso.
+- [`CHEATSHEET-COMANDOS-ALUMNO.md`](./CHEATSHEET-COMANDOS-ALUMNO.md) — Acordeón rápido imprimible de 1 página (`M0–S12`).
 
 ### Bloque 1 — Docker (`S1–S3` / Lecciones 0–8)
 1. **[`DOCKER-01-CONTEXTO-Y-ARQUITECTURA.md`](./DOCKER-01-CONTEXTO-Y-ARQUITECTURA.md)** — VM vs Contenedor, `namespaces` + `cgroups`, qué pasa al correr `docker run` (`CLI → dockerd → containerd+shim → runC`) y los tropiezos reales de WSL2/Oracle Linux 9.
@@ -101,10 +120,11 @@ kubectl apply -f 01-deployment-service.yaml
 
 ## 3. Kit Directo para Alumnos, Método de Estudio y Respaldo
 
-- **[`METODO-APRENDIZAJE-Y-DISENO-ALUMNOS.md`](./METODO-APRENDIZAJE-Y-DISENO-ALUMNOS.md)** — Rutina de estudio en 4 pasos (5 días × 30 min) y guía de diseño por **"3 Carriles"** para armar tu futura capacitación sin abrumar.
-- **[`S1-S3-DOCKER-PULIDO-ALUMNO.md`](./S1-S3-DOCKER-PULIDO-ALUMNO.md)** — Cuadernillo limpio del Bloque 1 para entregar a alumnos (`S1–S3`).
-- **[`S4-S5-KUBERNETES-PULIDO-ALUMNO.md`](./S4-S5-KUBERNETES-PULIDO-ALUMNO.md)** — Cuadernillo limpio de K8s Base para entregar a alumnos (`S4–S5`).
+- **[`METODO-APRENDIZAJE-Y-DISENO-ALUMNOS.md`](./METODO-APRENDIZAJE-Y-DISENO-ALUMNOS.md)** — Rutina de estudio en 4 pasos (7 días × 30 min para `S1–S12`) y guía de diseño por **"3 Carriles"** para armar tu futura capacitación sin abrumar.
+- **[`CHEATSHEET-COMANDOS-ALUMNO.md`](./CHEATSHEET-COMANDOS-ALUMNO.md)** — Acordeón rápido imprimible de 1 página para tener junto a la terminal.
+- **[`S1-S3-DOCKER-PULIDO-ALUMNO.md`](./S1-S3-DOCKER-PULIDO-ALUMNO.md)** — Cuadernillo limpio del Bloque 1 para entregar a alumnos (`S1–S3`, con infografías `05`–`07`).
+- **[`S4-S5-KUBERNETES-PULIDO-ALUMNO.md`](./S4-S5-KUBERNETES-PULIDO-ALUMNO.md)** — Cuadernillo limpio de K8s Base para entregar a alumnos (`S4–S5`, con infografías `01`–`04`, `12` y `19`).
 - **[`S6-S8-KUBERNETES-PULIDO-ALUMNO.md`](./S6-S8-KUBERNETES-PULIDO-ALUMNO.md)** — Cuadernillo limpio de K8s Avanzado para alumnos (`S6–S8`: Secrets/kubeseal, Blue-Green/Canary/Ingress/PVC, Probes/HPA/VPA/KEDA/3 Señales/SLO + 3 retos + 6 preguntas).
 - **[`S9-S12-KUBERNETES-PULIDO-ALUMNO.md`](./S9-S12-KUBERNETES-PULIDO-ALUMNO.md)** — Cuadernillo limpio de K8s Final para entregar a alumnos (`S9–S12`: RBAC/Kyverno, CI/CD Trivy/SBOM/Cosign, Helm/Kustomize/GitOps, Defensa End-to-End + 4 retos + 6 preguntas).
-- [`00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md`](./00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md) — Auditoría pedagógica original del curso.
-- [`PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md`](./PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md) — Notas iniciales de mejora al Playbook.
+- [`archivo-historico/00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md`](./archivo-historico/00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md) — Auditoría pedagógica original del curso (archivo histórico).
+- [`archivo-historico/PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md`](./archivo-historico/PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md) — Notas iniciales de mejora al Playbook (archivo histórico).

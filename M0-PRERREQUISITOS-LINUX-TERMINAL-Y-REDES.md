@@ -1,6 +1,8 @@
 # M0 — Prerrequisitos desde Cero: Terminal Linux, Redes, YAML y Git
 
-> **Para quién es este módulo:** Para ti si **nunca has usado Linux, Docker ni Kubernetes**. Léelo y practica los ejercicios de 10 minutos **antes de la Sesión 1** para que ningún comando básico te frene en clase.
+> **Para quién es este módulo:** Para ti si **nunca has usado Linux, Git, Docker ni Kubernetes**. Si todavía no has instalado WSL2, Docker o `kubectl`, completa primero [`M0-INSTALACION-ENTORNO-DESDE-CERO.md`](./M0-INSTALACION-ENTORNO-DESDE-CERO.md). Luego lee este módulo y practica los ejercicios de 10 minutos **antes de la Sesión 1**.
+
+![M0 desde cero: Windows, WSL2, Puertos y Redes Docker](./assets/18-m0-wsl2-redes-puertos-yaml.jpg)
 
 ---
 
@@ -28,10 +30,10 @@ No necesitas memorizar Linux completo. Solo necesitas reconocer estas piezas cua
 | Comando | Qué hace en español | Ejemplo |
 | --- | --- | --- |
 | `pwd` | Muestra tu ruta actual | `pwd` |
-| `cd <carpeta>` | Cambia de carpeta (`cd ..` sube un nivel, `cd ~` va a tu inicio) | `cd ~/kpb` |
-| `ls` / `ls -la` | Lista archivos (`-l` muestra permisos y tamaño, `-a` incluye ocultos como `.env`) | `ls -la app/` |
-| `cat <archivo>` | Imprime todo el archivo en pantalla | `cat app/Dockerfile` |
-| `less <archivo>` | Muestra archivo largo página por página (salir presionando **`q`**) | `less scripts/sandbox_floci.sh` |
+| `cd <carpeta>` | Cambia de carpeta (`cd ..` sube un nivel, `cd ~` va a tu inicio) | `cd ~/curso-docker-k8s` |
+| `ls` / `ls -la` | Lista archivos (`-l` muestra permisos y tamaño, `-a` incluye ocultos como `.env`) | `ls -la practicas/01-docker/` |
+| `cat <archivo>` | Imprime todo el archivo en pantalla | `cat practicas/01-docker/Dockerfile.seguro` |
+| `less <archivo>` | Muestra archivo largo página por página (salir presionando **`q`**) | `less practicas/00-entorno/crear-cluster.sh` |
 | `mkdir -p <ruta>` | Crea una carpeta (y subcarpetas si faltan, sin fallar si ya existe) | `mkdir -p /tmp/salida` |
 | `rm -f` / `rm -rf` | Borra archivos o carpetas (¡cuidado con `rm -rf`, no va a la papelera!) | `rm -f prueba.txt` |
 
@@ -39,7 +41,7 @@ No necesitas memorizar Linux completo. Solo necesitas reconocer estas piezas cua
 | Comando / Símbolo | Qué significa | Ejemplo |
 | --- | --- | --- |
 | `sudo` | Ejecuta el comando con permisos de administrador (`root`) | `sudo systemctl start docker` |
-| `grep <texto>` | Filtra líneas que contienen una palabra | `docker images \| grep flota` |
+| `grep <texto>` | Filtra líneas que contienen una palabra | `docker images \| grep demo` |
 | `head -n 10` / `tail -n 10` | Muestra solo las primeras 10 o las últimas 10 líneas | `docker logs api \| tail -20` |
 | `echo $?` | Muestra si el comando anterior salió bien (`0`) o falló (cualquier número `!= 0`) | `echo $?` |
 
@@ -53,9 +55,9 @@ No necesitas memorizar Linux completo. Solo necesitas reconocer estas piezas cua
    - `cd ~ && pwd`
 
 ### Variables de entorno y `$(...)`
-- Una **variable** guarda texto para reutilizarlo: `NOMBRE="flota"` y luego se lee con `$NOMBRE`.
+- Una **variable** guarda texto para reutilizarlo: `NOMBRE="demo"` y luego se lee con `$NOMBRE`.
 - **`$USER`** es una variable automática con tu nombre de usuario actual.
-- **`$(comando)`** ejecuta lo que está adentro y pega su resultado en el texto. Por ejemplo: `eval "$(floci aws env -o text)"` carga variables de configuración en tu sesión actual de terminal.
+- **`$(comando)`** ejecuta lo que está adentro y pega su resultado en el texto. Por ejemplo: `echo "IP del clúster: $(minikube ip -p mi-cluster)"` inserta la IP real directamente dentro del mensaje.
 
 ### ¿Qué es `systemd`, `PID 1`, un `socket` y un `enlace simbólico`?
 - **`PID 1`:** Todo programa en ejecución en Linux tiene un número llamado **PID** (*Process ID*). El proceso **`PID 1`** es el "jefe raíz". En tu WSL2 debe ser `systemd` (arranca servicios como Docker). Dentro de un contenedor, el `PID 1` es tu propia aplicación.
@@ -107,14 +109,32 @@ services:              # Mapa / diccionario (tiene hijos indentados)
 
 ---
 
-## 5. Python del host vs. Python del contenedor (duda clásica)
+## 5. Git Esencial para DevOps (Los 7 Comandos que Usarás en `S1–S12`)
 
-En `01 Guía de Referencia`, Oracle Linux 9.5 trae instalado `python3` versión `3.9.25`, mientras que en `Dockerfile` verás `FROM python:3.12-alpine`.
-- **No hay error ni conflicto:** el Python `3.9.25` vive en tu Oracle Linux para correr scripts locales (`gate_secretos.py`); el Python `3.12` vive **aislado dentro de la imagen del contenedor**. Cada uno vive en su propio mundo.
+En este curso **todo vive en Git** (desde tu `Dockerfile` hasta GitOps en S11). Si nunca has usado Git, estos 7 comandos cubren el 95% de lo que harás:
+
+| Comando | Qué hace en español simple | Cuándo lo usas |
+| --- | --- | --- |
+| `git clone <url>` | Descarga una copia completa de un repositorio remoto en tu carpeta actual. | Al empezar (`cd ~ && git clone ...`). |
+| `git status -s` | Muestra qué archivos editaste o dejaste sin rastrear (`??`). | **SIEMPRE** antes de hacer `git add` (evita subir `secret.yaml` o `.env` por error!). |
+| `git checkout -b <rama>` | Crea una rama nueva para trabajar sin romper `main`. | Antes de subir cambios a un pipeline CI/CD (S10). |
+| `git add <archivo>` | Prepara archivos específicos para guardar una foto (*commit*). | Mejor elegir archivos puntuales que abusar de `git add .`. |
+| `git commit -m "mensaje"` | Guarda la foto en tu historial local con una descripción clara. | Cada cambio lógico completo. |
+| `git push -u origin <rama>` | Sube tus commits al servidor (GitHub / GitLab). | Si pide clave por HTTPS, usa **Personal Access Token (PAT)**, no tu contraseña web. |
+| `git revert HEAD --no-edit` | Crea un commit nuevo que **deshace** exactamente el último cambio sin borrar historial. | Rollback seguro en GitOps (S11). |
+
+> **Regla de oro con `.gitignore`:** Crea siempre un archivo `.gitignore` listando `.env`, `secret.yaml`, `*.pem` y `*.key` para que Git nunca te deje filtrar credenciales a un repositorio.
 
 ---
 
-## 6. Mini-Lab de Comprobación (10 minutos antes de la Sesión 1)
+## 6. Python del host vs. Python del contenedor (duda clásica)
+
+En tu sistema Linux puedes tener instalado `python3` versión `3.9` o `3.11`, mientras que en el `Dockerfile` verás `FROM python:3.12-alpine`.
+- **No hay error ni conflicto:** el Python del host corre tus utilidades locales; el Python `3.12` vive **aislado dentro de la imagen del contenedor**. Cada uno vive en su propio mundo.
+
+---
+
+## 7. Mini-Lab de Comprobación (10 minutos antes de la Sesión 1)
 
 Ejecuta esto en tu terminal de **Oracle Linux 9.5** y verifica que todo responde como se espera:
 
@@ -139,7 +159,7 @@ echo "Código de salida: $?"
 ```
 
 ### Checklist antes de pasar a S1
-- [ ] Sé abrir la terminal de Oracle Linux 9.5 y ubicarme con `cd ~ && pwd`.
-- [ ] Entiendo qué hace `|`, `sudo`, `echo $?` y la diferencia entre `127.0.0.1` y `0.0.0.0`.
+- [ ] Sé abrir mi terminal Linux (WSL2) y ubicarme con `cd ~ && pwd`.
+- [ ] Entiendo qué hace `|`, `sudo`, `echo $?`, `git status -s` y la diferencia entre `127.0.0.1` y `0.0.0.0`.
 - [ ] Comprendo que en `-p A:B`, `A` es el puerto de mi PC y `B` el puerto real dentro del contenedor.
-- [ ] `docker version` me muestra `Client` y `Server` sin pedir `sudo`.
+- [ ] `bash practicas/00-entorno/verificar-entorno.sh` confirma Docker `Client` y `Server` activos sin `sudo`.

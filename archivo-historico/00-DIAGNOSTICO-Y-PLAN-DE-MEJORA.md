@@ -59,8 +59,8 @@ Al revisar los 12 archivos completos aparecieron discrepancias concretas que con
 En esta misma carpeta quedaron listos los siguientes `.md` pulidos (listos para importar a Notion o usar directo en clase):
 
 1. [`00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md`](./00-DIAGNOSTICO-Y-PLAN-DE-MEJORA.md) — Este diagnóstico y plan de correcciones.
-2. [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](./M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md) — **Módulo 0 faltante** para alumnos con 0 experiencia en Linux, terminal, YAML, HTTP, puertos y Git.
-3. [`GLOSARIO-DOCKER-K8S-DESDE-CERO.md`](./GLOSARIO-DOCKER-K8S-DESDE-CERO.md) — Glosario completo en español simple de todos los términos usados en `S1–S5`.
-4. [`S1-S3-DOCKER-PULIDO-ALUMNO.md`](./S1-S3-DOCKER-PULIDO-ALUMNO.md) — **Bloque 1 (Docker) reescrito para principiantes desde cero**, con progresión gradual, corrección de inconsistencias, mini-retos y quiz de verificación.
-5. [`S4-S5-KUBERNETES-PULIDO-ALUMNO.md`](./S4-S5-KUBERNETES-PULIDO-ALUMNO.md) — **Bloque 2 (Kubernetes S4–S5) reescrito para principiantes desde cero**, con ejemplos consistentes, trampa de `PSS restricted` resuelta, guía de errores y quiz de verificación.
+2. [`M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md`](../M0-PRERREQUISITOS-LINUX-TERMINAL-Y-REDES.md) — **Módulo 0 faltante** para alumnos con 0 experiencia en Linux, terminal, YAML, HTTP, puertos y Git.
+3. [`GLOSARIO-DOCKER-K8S-DESDE-CERO.md`](../GLOSARIO-DOCKER-K8S-DESDE-CERO.md) — Glosario completo en español simple de todos los términos usados en `S1–S5`.
+4. [`S1-S3-DOCKER-PULIDO-ALUMNO.md`](../S1-S3-DOCKER-PULIDO-ALUMNO.md) — **Bloque 1 (Docker) reescrito para principiantes desde cero**, con progresión gradual, corrección de inconsistencias, mini-retos y quiz de verificación.
+5. [`S4-S5-KUBERNETES-PULIDO-ALUMNO.md`](../S4-S5-KUBERNETES-PULIDO-ALUMNO.md) — **Bloque 2 (Kubernetes S4–S5) reescrito para principiantes desde cero**, con ejemplos consistentes, trampa de `PSS restricted` resuelta, guía de errores y quiz de verificación.
 6. [`PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md`](./PLAYBOOK-INSTRUCTOR-PULIDO-MEJORAS.md) — Mejoras concretas al `Playbook Propio` del instructor (unificación de kits, tiempos por sesión de 3 h, puente `ConfigMap`/`Secret`/`Ingress`/`Probes` y reglas de aula).

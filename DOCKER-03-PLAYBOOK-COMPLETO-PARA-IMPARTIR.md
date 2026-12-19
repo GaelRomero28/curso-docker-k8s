@@ -8,7 +8,7 @@
 
 - **Carpeta de trabajo local:** [`./practicas/01-docker/`](./practicas/01-docker/) (archivos ejecutables listos en este repo, comentados línea por línea en [`DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md`](./DOCKER-04-PLANTILLAS-DOCKERFILE-Y-COMPOSE.md)). Scripts de entorno en [`./practicas/00-entorno/`](./practicas/00-entorno/).
 - **Imagen segura de clase:** `demo-segura:v1` (Python + Flask/Gunicorn escuchando en `0.0.0.0:8000`, `USER 10001`). *(Equivale a `flota-api:segura` en tu curso de oficina).*
-- **Puertos de prueba:** En tu laptop `18080:8000` (y `80:80` para el proxy NGINX).
+- **Puertos de prueba:** En tu laptop `18080:8000` (y `18081:80` para el proxy NGINX, evitando chocar con el puerto `80` en Windows).
 - **Redes y volumen:** `red-frontend`, `red-backend`, volumen `datos_db`. *(Equivalen a `fa-frontend`, `fa-backend` y `pgdata`).*
 
 ---
@@ -197,7 +197,7 @@ docker network create red-frontend
 docker run -d --name db --network red-backend -e POSTGRES_PASSWORD=demo123 -e POSTGRES_DB=appdb postgres:16-alpine
 docker run -d --name api --network red-frontend --network-alias api -p 18080:8000 demo-segura:v1
 docker network connect red-backend api
-docker run -d --name proxy --network red-frontend -p 80:80 nginx:alpine
+docker run -d --name proxy --network red-frontend -p 18081:80 nginx:1.27-alpine
 
 # Proxy SÍ alcanza a api por nombre DNS interno:
 docker exec proxy wget -qO- http://api:8000/healthz

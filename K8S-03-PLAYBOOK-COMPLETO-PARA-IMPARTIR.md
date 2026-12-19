@@ -190,7 +190,7 @@ kubectl delete pod experimento -n demo-dev
 > "Nunca memorices YAML ni adivines errores: usa `--dry-run=client -o yaml` para generar plantillas y sigue la receta **`get → describe → logs`**."
 
 #### 🗣️ Qué explicar
-- Muestra la lámina [`./assets/04-workloads-y-diagnostico-k8s.jpg`](./assets/04-workloads-y-diagnostico-k8s.jpg).
+- Muestra las láminas [`./assets/19-anatomia-yaml-k8s-labels-pss.jpg`](./assets/19-anatomia-yaml-k8s-labels-pss.jpg) y [`./assets/04-workloads-y-diagnostico-k8s.jpg`](./assets/04-workloads-y-diagnostico-k8s.jpg).
 - Explica las **4 llaves del YAML** (`apiVersion`, `kind`, `metadata`, `spec`).
 - Desarma **`jsonpath`** en 1 minuto: `range .items[*]` recorre la lista de nodos, `{.metadata.name}` saca el nombre y `{end}` cierra el ciclo.
 - Configura **alias seguros** (`k`, `kgp`, `kdp`, `kl`, `kaf`) explicando por qué **no** creamos alias para `delete`.
@@ -229,9 +229,9 @@ kubectl delete pod pod-roto -n demo-dev
 - **Aclaración clave ("No retroactivo"):** Ni `ResourceQuota`, ni `LimitRange`, ni `PSS restricted` matan Pods viejos que ya existían antes (por eso `quota` puede marcar `pods: 2` con `requests: 0`). Si borras esos Pods viejos, el `ReplicaSet` intenta recrearlos bajo las reglas nuevas y se atora en `CURRENT: 0` (`FailedCreate` en `kubectl describe rs`) si le faltan los **4 campos obligatorios de `PSS restricted`**: `runAsNonRoot: true`, `seccompProfile: RuntimeDefault`, `allowPrivilegeEscalation: false` y `capabilities.drop: ["ALL"]`.
 - **`CoreDNS`:** Mismo namespace → `http://demo-api`; otro namespace → `http://demo-api.demo-dev`. (Aclara que **Namespace NO bloquea tráfico de red**; para eso existe `NetworkPolicy`).
 
-#### 💻 Demo en vivo (Usando `00-namespaces-cuotas.yaml`)
+#### 💻 Demo en vivo (Usando `practicas/02-kubernetes/00-namespaces-cuotas.yaml`)
 ```bash
-kubectl apply -f 00-namespaces-cuotas.yaml
+kubectl apply -f practicas/02-kubernetes/00-namespaces-cuotas.yaml
 kubectl describe quota quota-dev -n demo-dev
 kubectl describe limitrange limites-dev -n demo-dev
 # Al desplegar demo-api verás cómo sube el campo "Used" en la cuota
@@ -269,8 +269,8 @@ spec:
 EOF
 # Salida esperada: Error from server (Forbidden): ... violates PodSecurity "restricted:latest"
 
-# 3. Aplicar y revisar PDB (usando 02-pdb.yaml)
-kubectl apply -f 02-pdb.yaml
+# 3. Aplicar y revisar PDB (usando practicas/02-kubernetes/02-pdb.yaml)
+kubectl apply -f practicas/02-kubernetes/02-pdb.yaml
 kubectl get pdb -n demo-dev
 ```
 
@@ -288,9 +288,9 @@ Usa la mitad superior de [`./assets/04-workloads-y-diagnostico-k8s.jpg`](./asset
 - **`DaemonSet`:** Guardia por puerta (1 en cada Nodo).
 - **`Job` / `CronJob`:** Mensajero por encargo (1 vez o por horario).
 
-#### 💻 Demo en vivo (Usando `03-workloads.yaml`)
+#### 💻 Demo en vivo (Usando `practicas/02-kubernetes/03-workloads.yaml`)
 ```bash
-kubectl apply -f 03-workloads.yaml
+kubectl apply -f practicas/02-kubernetes/03-workloads.yaml
 kubectl get sts,ds,cronjob,pods,pvc -n demo-dev -o wide
 
 # Disparar un Job manual desde el CronJob sin esperar el reloj
@@ -299,7 +299,7 @@ kubectl logs -n demo-dev -l job-name=prueba-manual
 
 # Limpiar (notando que los PVCs del StatefulSet sobreviven hasta borrarlos aparte)
 kubectl delete job prueba-manual -n demo-dev
-kubectl delete -f 03-workloads.yaml
+kubectl delete -f practicas/02-kubernetes/03-workloads.yaml
 kubectl delete pvc -n demo-dev -l app=demo-db
 ```
 
@@ -367,9 +367,9 @@ kubectl exec deploy/demo-s6-app -n demo-dev -- cat /etc/secrets/DB_PASS; echo
 3. **`LoadBalancer` (+ `MetalLB`):** En AWS/Azure te da una IP pública; en nuestro clúster local, **MetalLB** le regala una IP dedicada.
 4. **`Ingress` (NGINX Ingress Controller):** Un único recepcionista HTTP/HTTPS que lee el dominio y ruta (`/api` → `svc-api`, `/` → `svc-web`) sin gastar una IP pública por cada microservicio.
 
-#### 💻 Demo en vivo (Usando `05-ingress.yaml`)
+#### 💻 Demo en vivo (Usando `practicas/02-kubernetes/05-ingress.yaml`)
 ```bash
-kubectl apply -f 05-ingress.yaml
+kubectl apply -f practicas/02-kubernetes/05-ingress.yaml
 kubectl get ingress -n demo-dev
 # Probar simulando el dominio con header Host o dominio *.nip.io (TLS con Secret: kubectl create secret tls ...)
 curl -H "Host: demo.local" http://$(minikube ip -p mi-cluster)/
@@ -433,6 +433,9 @@ for i in $(seq 1 20); do curl -s http://localhost:8083/version; done | sort | un
   - **`StorageClass`:** El aprovisionador automático (en `minikube` viene `standard` o `local-path` en 1 solo nodo — si el Pod renace en **otro** Worker pierde acceso a ese disco local; por eso en producción on-premise multi-nodo se usa **Longhorn**, Ceph o NFS).
 - **Por qué en `StatefulSet` sobrevivieron los `PVC`:** Al borrar un `Deployment` o `StatefulSet`, Kubernetes protege tus datos dejando intacto el `PVC` hasta que tú lo borres conscientemente (`kubectl delete pvc`).
 
+#### ❓ Pregunta típica de alumno
+- ***"Si mi Pod con `PVC` muere y revive en otro Worker distinto, ¿por qué en `minikube` funcionó pero en varios servidores podría fallar?"*** → *"Porque `standard` o `local-path` guardan el disco en un solo servidor físico. En producción multi-nodo necesitas almacenamiento replicado/compartido como **Longhorn**, Ceph o discos administrados en la nube (EBS/Azure Disk)."*
+
 ---
 
 ### Lección 21 (S8) — Probes Sanos, Autoescalado (`HPA` / `VPA` / `KEDA`), 3 Señales y `SLO`
@@ -460,6 +463,9 @@ kubectl describe pod -l app=demo-api-s8 -n demo-dev | grep -A4 Liveness
 python3 -c "print(30*24*60*0.001, 'minutos/mes')"
 ```
 
+#### ❓ Pregunta típica de alumno
+- ***"¿Por qué no puedo encender `HPA` y `VPA` en modo `Auto` al mismo tiempo para tener lo mejor de ambos mundos?"*** → *"Porque si sube la CPU, `HPA` agrega más Pods mientras `VPA Auto` mata y recrea los Pods más grandes: pelean por la misma métrica y desestabilizan el servicio. Usa **`VPA` en modo `Off`** solo como recomendador de `requests`."*
+
 ---
 
 ### Lección 22 (S9) — Seguridad: `RBAC`, Auditoría, `Kyverno` y `cosign`
@@ -481,6 +487,9 @@ kubectl auth can-i delete deployments --as=system:serviceaccount:demo-dev:demo-s
 kubectl auth can-i get secrets --as=system:anonymous -n demo-dev                              # no
 ```
 
+#### ❓ Pregunta típica de alumno
+- ***"Si ya tengo `PSS restricted` en el namespace, ¿para qué necesito también `Kyverno`?"*** → *"`PSS` solo cubre estándares base de seguridad de Pods (como no ser `root`). `Kyverno` te permite imponer reglas propias de negocio: prohibir `:latest`, exigir etiquetas de dueño/equipo, exigir `requests`/`limits` y bloquear imágenes que no vengan firmadas con `cosign`."*
+
 ---
 
 ### Lección 23 (S10) — CI/CD Seguro: Pipeline, Gate Duro `Trivy`, `SBOM` y `cosign`
@@ -500,6 +509,9 @@ git status -s
 trivy config --severity HIGH,CRITICAL practicas/02-kubernetes/14-kustomize-base-overlays/base/
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/syft docker:demo-segura:v1 -o cyclonedx-json > /tmp/sbom.cdx.json
 ```
+
+#### ❓ Pregunta típica de alumno
+- ***"Si el gate de `Trivy` ya pasó en verde hoy, ¿de qué me sirve guardar el archivo `sbom.cdx.json`?"*** → *"Porque una vulnerabilidad crítica nueva (día cero) puede descubrirse la próxima semana. Con el `SBOM` archivado sabes en 10 segundos qué microservicios llevan la librería afectada sin tener que descargar ni reconstruir imágenes."*
 
 ---
 
@@ -521,6 +533,9 @@ helm lint practicas/02-kubernetes/15-helm-demo-chart/
 helm template demo-app practicas/02-kubernetes/15-helm-demo-chart/ --values practicas/02-kubernetes/15-helm-demo-chart/values-prod.yaml | head -n 30
 ```
 
+#### ❓ Pregunta típica de alumno
+- ***"¿En una empresa real elijo `Helm` o `Kustomize`, o puedo usar ambos?"*** → *"Se usan ambos: **`Helm`** para instalar software empaquetado de terceros (Prometheus, Loki, Kyverno) o apps distribuibles versionadas, y **`Kustomize`** para ajustar YAML propios por entorno (`dev`/`qa`/`prod`) sin pelear con sintaxis de plantillas Go."*
+
 ---
 
 ### Lección 25 (S12) — Proyecto Integrador End-to-End y Defensa en Vivo (`40% + 60%`)
@@ -533,6 +548,18 @@ Apóyate en la lámina [`./assets/17-sesion-12-arquitectura-integradora-defensa.
 1. **Homologación antes del examen:** Un solo directorio limpio, namespaces consistentes (`demo-dev`/`qa`/`prod`), 4 candados `PSS restricted`, e indispensable **`name: http`** en los puertos del `Service`.
 2. **Las 4 pruebas obligatorias en vivo:** (1) Matar un Pod y verlo recrearse, (2) Borrar un Pod con `PVC` y leer el archivo recuperado, (3) Subir cambio y revertir con `kubectl rollout undo`, (4) Generar carga con `hey` y mostrar métricas + `HPA` escalando.
 3. **Cierre honesto:** Si algo quedó parcial, dilo con evidencia en tu plan de adopción a **30 días**; la honestidad técnica con métricas vale más que prometer código que no corre.
+
+#### ❓ Pregunta típica de alumno
+- ***"¿Qué pasa si durante la defensa en vivo falla algo pequeño?"*** → *"Se evalúa tu criterio de diagnóstico: usa inmediatamente **Diagnóstico en 3 Capas** (`get → describe → logs`), explica la causa raíz con evidencia real y no improvises comandos al azar."*
+
+---
+
+## Retos Sin Plantilla para Tus Alumnos (Bloque 2: `S4–S12`)
+
+1. **Reto S4–S5 (Diagnóstico y PSS):** Crea un namespace `reto-ns` con `PSS enforce=restricted`, intenta desplegar `nginx:1.27-alpine`, explica por qué falla, y corrígelo usando `nginxinc/nginx-unprivileged:1.27-alpine` + los 4 campos obligatorios.
+2. **Reto S6–S7 (Secreto y Corte 0 caída):** Demuestra `base64 -d` sobre un `Secret`, aplica `10-blue-green.yaml` y realiza el cambio de `blue` a `green` (y vuelta atrás) con `kubectl patch svc`.
+3. **Reto S8 (Probe roto):** Cambia el `livenessProbe` de `12-probes-hpa.yaml` a `/404`, documenta el evento en `describe pod` y demuestra por qué el proceso sano cayó en `CrashLoopBackOff`.
+4. **Reto S9–S12 (Blindaje + GitOps):** Verifica mínimo privilegio con `kubectl auth can-i`, compara `overlays/dev` vs `overlays/prod` con `kubectl kustomize` + `diff -u`, instala `15-helm-demo-chart` y demuestra `helm rollback` + las 4 pruebas de recuperación.
 
 ---
 

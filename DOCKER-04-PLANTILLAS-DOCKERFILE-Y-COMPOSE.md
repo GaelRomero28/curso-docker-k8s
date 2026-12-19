@@ -14,9 +14,9 @@ Y guarda los archivos siguientes en esa misma carpeta.
 
 ---
 
-## 1. La Aplicación de Ejemplo (`app.py` + `requirements.txt`)
+## 1. La Aplicación de Ejemplo (`app.py`, `test_app.py` y `requirements.txt`)
 
-Pequeña API HTTP en Python + Flask + Gunicorn que escucha en **`0.0.0.0:8000`** y expone `/healthz` y `/api/unidades`.
+Pequeña API HTTP en Python + Flask + Gunicorn que escucha en **`0.0.0.0:8000`** y te sirve de punta a punta en todo el curso (`S2 → S8 → S10 → S12`): expone `/healthz` (`liveness`), `/readyz` (`readiness`), `/api/unidades` y `/metrics` en formato Prometheus (sin librerías pesadas extra).
 
 ### `requirements.txt`
 ```text
@@ -27,26 +27,54 @@ gunicorn==23.0.0
 ### `app.py`
 ```python
 import os
-from flask import Flask, jsonify
+import time
+from flask import Flask, Response, jsonify
 
 app = Flask(__name__)
+START_TIME = time.time()
+REQUEST_COUNT = 0
 
 @app.route("/healthz")
 def healthz():
-    # Endpoint ligero para HEALTHCHECK de Docker y Probes de Kubernetes
+    # Liveness probe / Docker HEALTHCHECK: proceso vivo
     return jsonify({"status": "ok", "env": os.getenv("APP_ENV", "local")}), 200
+
+@app.route("/readyz")
+def readyz():
+    # Readiness probe (S8): controla si recibe trafico sin reiniciar el Pod
+    if os.getenv("APP_READY", "true").lower() != "true":
+        return jsonify({"ready": False, "reason": "APP_READY=false"}), 503
+    return jsonify({"ready": True, "env": os.getenv("APP_ENV", "local")}), 200
 
 @app.route("/api/unidades")
 def unidades():
+    global REQUEST_COUNT
+    REQUEST_COUNT += 1
     return jsonify([
         {"id": 101, "nombre": "Unidad Norte", "estado": "activa"},
         {"id": 102, "nombre": "Unidad Centro", "estado": "en_ruta"},
     ]), 200
 
+@app.route("/metrics")
+def metrics():
+    # Formato texto de Prometheus para ServiceMonitor (S8) y Defensa (S12)
+    uptime = round(time.time() - START_TIME, 2)
+    body = (
+        "# HELP demo_api_requests_total Total de peticiones a /api/unidades\n"
+        "# TYPE demo_api_requests_total counter\n"
+        f"demo_api_requests_total {REQUEST_COUNT}\n"
+        "# HELP demo_api_uptime_seconds Segundos desde el arranque del contenedor\n"
+        "# TYPE demo_api_uptime_seconds gauge\n"
+        f"demo_api_uptime_seconds {uptime}\n"
+    )
+    return Response(body, status=200, mimetype="text/plain; version=0.0.4")
+
 if __name__ == "__main__":
     # IMPORTANTE: 0.0.0.0 (no 127.0.0.1) para aceptar conexiones fuera del contenedor
     app.run(host="0.0.0.0", port=8000)
 ```
+
+> **Pruebas unitarias (`test_app.py`):** Corre `python3 -m unittest discover -s practicas/01-docker -v` (o `pytest -q` en CI de S10) para validar `/healthz`, `/readyz` y `/metrics` automáticamente.
 
 ---
 
